@@ -24,6 +24,7 @@
 ## Next
 
 - Begin Phase 2 (teams, players, demo match/rosters, scorecard engine, and ball feed).
+- Verify the responsive auth and dashboard layouts at 390px and 1440px during Phase 2 frontend work.
 
 ## Decisions log
 
@@ -60,4 +61,5 @@
 - [x] Normalized frontend auth errors: 401 responses show invalid credentials, 409 responses show duplicate-account feedback, and 500 responses show internal-server feedback only.
 - [x] Added a clear `EADDRINUSE` startup message when another API process already occupies the configured port.
 - [x] Moved Docker PostgreSQL to host port `5433` because the local PostgreSQL service occupied `5432`, then aligned the API connection URL.
+- [x] Improved the frontend with phone-first responsive auth and dashboard layouts, safe-area spacing, full-width controls, and 44px+ touch targets.
 
