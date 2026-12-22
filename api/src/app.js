@@ -1,12 +1,20 @@
 import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
 import { authRouter } from './routes/auth.js';
+import { config } from './config.js';
+import { errorHandler } from './middleware/errorHandler.js';
 
-/** @returns {import('express').Express} The configured Express application. */
-export function createApp() {
+/** @param {{ authRoutes?: import('express').Router }} [options] @returns {import('express').Express} The configured Express application. */
+export function createApp({ authRoutes = authRouter } = {}) {
   const app = express();
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(cors({ origin: config.CORS_ORIGIN, credentials: true }));
   app.use(express.json());
   app.get('/api/health', (_request, response) => response.json({ status: 'ok' }));
-  app.use('/api/auth', authRouter);
+  app.use('/api/auth', authRoutes);
+  app.use(errorHandler);
   return app;
 }
 

@@ -1,10 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { App } from './App.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 import './index.css';
 
-function App() {
-  return <h1 className="p-4 text-2xl font-bold">Krikbuzz Live</h1>;
-}
-
-createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>);
-
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  </StrictMode>,
+);

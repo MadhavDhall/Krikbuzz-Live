@@ -20,8 +20,15 @@ incrementally over five days.
 - `docs/`: project progress and decisions.
 - `docker-compose.yml`: local PostgreSQL and Redis services.
 
+The API accepts the optional `CORS_ORIGIN` environment variable for the web
+frontend origin; it defaults to `*` for local development when omitted.
+
 ## Conventions
 
+- The frontend is mobile-first. Design and verify phone layouts before desktop
+  layouts; form inputs must use the available width, body text must remain
+  readable at phone sizes, and interactive controls must have comfortable
+  touch targets.
 - Use English for code, comments, commit messages, README, and docs.
 - Keep code simple and readable; comments explain why, not what.
 - Add JSDoc to exported functions with params and return values.

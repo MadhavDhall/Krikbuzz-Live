@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { login, signup } from '../auth.js';
+import { login, logout, me, requireAuth, signup } from '../auth.js';
 import { firstValidationMessage, loginSchema, signupSchema } from '../validation/auth.js';
 
 const authRouter = Router();
@@ -15,6 +15,8 @@ function validateBody(schema) {
 
 authRouter.post('/signup', validateBody(signupSchema), signup);
 authRouter.post('/login', validateBody(loginSchema), login);
+authRouter.get('/me', requireAuth, me);
+authRouter.post('/logout', logout);
 
 export { authRouter };
 
