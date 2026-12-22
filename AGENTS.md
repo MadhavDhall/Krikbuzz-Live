@@ -7,7 +7,7 @@ incrementally over five days.
 
 ## Tech stack
 
-- `api/`: Node.js 20+, plain JavaScript ES modules, Express, PostgreSQL via `pg`.
+- `api/`: Node.js 20+, plain JavaScript ES modules, Express, PostgreSQL via Prisma ORM.
 - `web/`: React, Vite, plain JavaScript/JSX, Tailwind CSS.
 - Local infrastructure: Docker Compose with PostgreSQL and Redis.
 - Testing: Vitest and Supertest in `api/`.
@@ -15,6 +15,7 @@ incrementally over five days.
 ## Folder structure
 
 - `api/`: backend application and tests.
+- `api/prisma/`: Prisma schema and generated database migrations.
 - `web/`: frontend application.
 - `docs/`: project progress and decisions.
 - `docker-compose.yml`: local PostgreSQL and Redis services.
@@ -28,8 +29,21 @@ incrementally over five days.
 - Overs are 1-based (over 1 to 20) everywhere.
 - Roles are only `fan` and `admin`; signup must never accept a role from its body.
 - Validate request input explicitly because there is no type checking.
-- Do not add unrequested features, libraries, or folders.
+- Add libraries, folders, and supporting improvements when they provide clear value
+  for security, performance, maintainability, or developer experience. Explain the
+  reason before or alongside the change.
 - Do not create database tables or auth code until planned.
+- Authentication uses bcrypt password hashes, JWT bearer tokens, and a users table with `joined_at` and `is_admin`.
+- Admin status is controlled only by the database `is_admin` column; no admin email or secret is read from environment variables.
+- Use Prisma ORM and Prisma migrations for database access and schema changes; do not add raw SQL for application queries unless explicitly justified.
+- Use Zod for request validation; keep route definitions in route modules and mount them from `app.js`.
+- Prefer modern, production-proven libraries and practices when they improve the
+  project. Proactively suggest relevant improvements, risks, and trade-offs instead
+  of silently assuming the current approach is sufficient.
+- When a request is ambiguous or has meaningful architectural trade-offs, ask a
+  focused clarifying question and refine the implementation with the user's answer.
+- Prioritize secure defaults, efficient database access, fast request handling,
+  clear error handling, observability, and maintainable code.
 
 ## Standing rules
 

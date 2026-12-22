@@ -1,7 +1,4 @@
-import pg from 'pg';
-import { config } from './config.js';
+import { PrismaClient } from '@prisma/client';
 
-const { Pool } = pg;
-
-export const pool = new Pool({ connectionString: config.DATABASE_URL });
+export const prisma = new PrismaClient();
 
