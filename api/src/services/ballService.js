@@ -1,0 +1,181 @@
+import { prisma } from '../db.js';
+import { buildScorecard } from '../domain/scorecard.js';
+import { resolveDelivery } from '../domain/delivery.js';
+import { simulateDelivery } from '../simulator/model.js';
+
+function serviceError(message, status) {
+  return Object.assign(new Error(message), { status });
+}
+
+function createDelivery(override, over, random) {
+  const extraType = override?.extraType;
+  const defaults = {
+    runsOffBat: 0,
+    extras: ['wide', 'no_ball', 'bye', 'leg_bye'].includes(extraType) ? 1 : 0,
+    extraType: 'none',
+  };
+  const delivery = override && Object.keys(override).length
+    ? { ...defaults, ...override }
+    : simulateDelivery(over, random);
+
+  if (delivery.runsOffBat < 0 || delivery.runsOffBat > 6 || delivery.extras < 0 || delivery.extras > 5) {
+    throw serviceError('Invalid delivery runs', 400);
+  }
+  if (delivery.extraType === 'none' && delivery.extras !== 0) {
+    throw serviceError('A delivery without extras cannot have extra runs', 400);
+  }
+  if (delivery.extraType !== 'none' && delivery.extras === 0) {
+    throw serviceError('An extra delivery must include at least one extra run', 400);
+  }
+  if (delivery.wicketType && ['wide', 'no_ball'].includes(delivery.extraType) && delivery.wicketType !== 'run_out') {
+    throw serviceError('Only a run out can occur on a wide or no-ball', 400);
+  }
+
+  return delivery;
+}
+
+function deliveryCommentary(delivery, batterName) {
+  if (delivery.wicketType) return `WICKET! ${batterName} is out (${delivery.wicketType.replaceAll('_', ' ')}).`;
+  if (delivery.extraType === 'wide') return 'Wide ball.';
+  if (delivery.extraType === 'no_ball') return delivery.runsOffBat === 4
+    ? 'No-ball, driven away for four.'
+    : `No-ball. ${delivery.runsOffBat + delivery.extras} runs.`;
+  if (delivery.runsOffBat === 6) return 'SIX! Cleanly struck over the ropes.';
+  if (delivery.runsOffBat === 4) return 'FOUR! Finds the boundary.';
+  if (delivery.runsOffBat === 0 && delivery.extras === 0) return 'Dot ball.';
+  const runs = delivery.runsOffBat + delivery.extras;
+  return `${runs} ${runs === 1 ? 'run' : 'runs'}.`;
+}
+
+function chooseBowler(bowlingOrder, balls, over, formatOvers) {
+  const bowlingOptions = bowlingOrder.filter(({ player }) => ['bowler', 'all_rounder'].includes(player.role));
+  const minOptions = Math.ceil(formatOvers / 4);
+  const candidates = bowlingOptions.length >= minOptions ? bowlingOptions : bowlingOrder;
+  const options = candidates.filter((player) => {
+    const legalBalls = balls.reduce((count, ball) => count + (
+      String(ball.bowlerId) === String(player.playerId) && ball.legalBall ? 1 : 0
+    ), 0);
+    return legalBalls < 24;
+  });
+  if (!options.length) throw serviceError('No eligible bowler is available for this over', 409);
+
+  const ballsInOver = balls.filter((ball) => ball.over === over);
+  if (ballsInOver.length) return ballsInOver.at(-1).bowlerId;
+
+  const previousBowlerId = balls.at(-1)?.bowlerId;
+  const available = options.filter((player) => String(player.playerId) !== String(previousBowlerId));
+  const rotation = available.length ? available : options;
+  return rotation[(over - 1) % rotation.length].playerId;
+}
+
+async function appendDelivery(tx, matchId, override, random, allowPaused) {
+  const match = await tx.match.findUnique({ where: { id: matchId } });
+  if (!match) throw serviceError('Match not found', 404);
+  if (match.status !== 'live' && !(allowPaused && match.status === 'paused')) {
+    throw serviceError(`Match is ${match.status}; start it before recording a delivery`, 409);
+  }
+
+  const squads = await tx.matchSquad.findMany({
+    where: { matchId, teamId: match.battingTeamId },
+    include: { player: true },
+    orderBy: { battingOrder: 'asc' },
+  });
+  const bowlingSquads = await tx.matchSquad.findMany({
+    where: { matchId, teamId: match.bowlingTeamId },
+    include: { player: true },
+    orderBy: { battingOrder: 'asc' },
+  });
+  const inningsBalls = await tx.ball.findMany({
+    where: { matchId, cycle: match.cycle, innings: match.currentInnings },
+    orderBy: { seq: 'asc' },
+  });
+  const battingState = buildScorecard(inningsBalls, {
+    formatOvers: match.formatOvers,
+    battingOrder: squads,
+  });
+
+  if (squads.length < 2 || bowlingSquads.length < 1) {
+    throw serviceError('Match rosters are incomplete', 409);
+  }
+  if (!battingState.current.strikerId || !battingState.current.nonStrikerId) {
+    throw serviceError('No eligible batter is available', 409);
+  }
+
+  const legalBalls = inningsBalls.reduce((count, ball) => count + Number(ball.legalBall), 0);
+  const over = Math.floor(legalBalls / 6) + 1;
+  const delivery = createDelivery(override, over, random);
+  const bowlerId = chooseBowler(bowlingSquads, inningsBalls, over, match.formatOvers);
+  const striker = squads.find((squad) => String(squad.playerId) === battingState.current.strikerId);
+  const nonStriker = squads.find((squad) => String(squad.playerId) === battingState.current.nonStrikerId);
+  if (!striker || !nonStriker) throw serviceError('Current batters are not on the match roster', 409);
+  const resolved = resolveDelivery(match, inningsBalls, {
+    ...delivery,
+    commentary: deliveryCommentary(delivery, striker.player.name),
+    strikerId: BigInt(battingState.current.strikerId),
+    nonStrikerId: BigInt(battingState.current.nonStrikerId),
+    bowlerId: BigInt(bowlerId),
+    dismissedPlayerId: delivery.wicketType ? BigInt(battingState.current.strikerId) : null,
+  });
+
+  const updatedMatch = await tx.match.update({
+    where: { id: matchId },
+    data: { lastSeq: { increment: 1 }, ...resolved.next },
+  });
+  const ball = await tx.ball.create({
+    data: {
+      ...resolved.ball,
+      matchId,
+      cycle: match.cycle,
+      seq: updatedMatch.lastSeq,
+    },
+  });
+
+  return { match: updatedMatch, ball };
+}
+
+/**
+ * Atomically appends a simulated or overridden delivery and updates match state.
+ * @param {string} matchId
+ * @param {object|null} [override]
+ * @param {{ random?: () => number, allowPaused?: boolean }} [options]
+ * @returns {Promise<object>}
+ */
+export async function recordDelivery(matchId, override = null, { random = Math.random, allowPaused = false } = {}) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await prisma.$transaction(
+        (tx) => appendDelivery(tx, matchId, override, random, allowPaused),
+        { isolationLevel: 'Serializable' },
+      );
+    } catch (error) {
+      if (['P2034', 'P2002'].includes(error.code) && attempt < 2) continue;
+      throw error;
+    }
+  }
+  throw serviceError('Could not append delivery after concurrent updates', 409);
+}
+
+/**
+ * Starts a new demo cycle after a completed match while preserving feed sequence.
+ * @param {string} matchId
+ * @returns {Promise<object|null>}
+ */
+export async function restartCompletedMatch(matchId) {
+  return prisma.$transaction(async (tx) => {
+    const match = await tx.match.findUnique({ where: { id: matchId } });
+    if (!match || match.status !== 'completed') return match;
+    return tx.match.update({
+      where: { id: matchId },
+      data: {
+        status: 'live',
+        cycle: { increment: 1 },
+        currentInnings: 1,
+        battingTeamId: match.teamAId,
+        bowlingTeamId: match.teamBId,
+        winnerTeamId: null,
+        targetRuns: null,
+        resultText: null,
+      },
+    });
+  }, { isolationLevel: 'Serializable' });
+}

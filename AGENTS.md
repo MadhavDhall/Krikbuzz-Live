@@ -21,7 +21,13 @@ incrementally over five days.
 - `docker-compose.yml`: local PostgreSQL and Redis services.
 
 The API accepts the optional `CORS_ORIGIN` environment variable for the web
-frontend origin; it defaults to `*` for local development when omitted.
+frontend origin; it defaults to `http://localhost:5173` for local development.
+`RUN_SIMULATOR=true` enables the demo-match loop, and `SIMULATOR_INTERVAL_MS`
+controls its 250-3000 ms interval (default 2500 ms). In multi-instance
+deployments, enable the simulator on exactly one API instance.
+Admin match controls are mounted at `/api/admin`; they require both a valid
+session and the database-backed `is_admin` flag. The web admin portal lives at
+`/admin`.
 
 ## Conventions
 

@@ -7,8 +7,17 @@ if (missingVariables.length > 0) {
   throw new Error(`Missing required environment variables: ${missingVariables.join(', ')}`);
 }
 
-/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string }} */
+/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean }} */
 export function getConfig() {
+  const simulatorIntervalMs = Number(process.env.SIMULATOR_INTERVAL_MS ?? 2500);
+  if (!Number.isInteger(simulatorIntervalMs) || simulatorIntervalMs < 250 || simulatorIntervalMs > 3000) {
+    throw new Error('SIMULATOR_INTERVAL_MS must be an integer between 250 and 3000');
+  }
+  const runSimulator = process.env.RUN_SIMULATOR ?? 'false';
+  if (!['true', 'false'].includes(runSimulator)) {
+    throw new Error('RUN_SIMULATOR must be either true or false');
+  }
+
   return {
     PORT: Number(process.env.PORT),
     DATABASE_URL: process.env.DATABASE_URL,
@@ -16,6 +25,8 @@ export function getConfig() {
     JWT_SECRET: process.env.JWT_SECRET,
     CORS_ORIGIN: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
     NODE_ENV: process.env.NODE_ENV ?? 'development',
+    SIMULATOR_INTERVAL_MS: simulatorIntervalMs,
+    RUN_SIMULATOR: runSimulator === 'true',
   };
 }
 

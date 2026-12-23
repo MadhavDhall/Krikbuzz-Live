@@ -3,7 +3,7 @@
 ## 5-day plan
 
 - [x] Day 1: setup, DB schema, auth (signup/login/roles)
-- [ ] Day 2: ball simulator, balls API, scorecard logic, `?since=` replay
+- [x] Day 2: ball simulator, balls API, scorecard logic, `?since=` replay
 - [ ] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx, first deploy to EC2
 - [ ] Day 4: predictions, leaderboard, chat with rate limit
 - [ ] Day 5: AI features (commentary, ask, moderation), UI polish, docs, fixes
@@ -21,11 +21,13 @@
 - [x] Reviewed the planned ball schema: removed redundant per-ball team IDs and the duplicate wicket boolean; team attribution comes from match squads and wicket state from dismissal details.
 - [x] Completed Phase 0 API hardening: async error handling, centralized JSON errors, Helmet, CORS, role-aware public users, DB-backed admin middleware, and HTTP server factory.
 - [x] Added Phase 0 integration coverage for malformed JSON (400), missing bearer auth (401), non-admin access (403), unexpected async errors (500), and security headers.
+- [x] Added an admin-only match operations portal with status, start/pause, and manual delivery controls.
+- [x] Promoted the existing local account to admin, enabled the simulator on one API instance, and verified that the live demo score advances automatically.
 
 ## Next
 
-- Begin Phase 2 (teams, players, demo match/rosters, scorecard engine, and ball feed).
-- Verify the responsive auth and dashboard layouts at 390px and 1440px during Phase 2 frontend work.
+- Begin Phase 3: WebSocket hub, reconnect replay, Redis Pub/Sub, and load-test baseline.
+- Verify the responsive match centre at 390px and 1440px during the Phase 3 UI integration.
 
 ## Decisions log
 
@@ -49,6 +51,7 @@
 - The web app uses a responsive auth screen and authenticated live-centre shell, with `/api/auth/me` validation on reload so stale tokens fail cleanly.
 - Cookie authentication uses an explicit frontend origin for credentialed CORS; the local default is `http://localhost:5173`.
 - The frontend is mobile-first, with responsive phone verification, full-width form controls, readable text, and comfortable touch targets as project conventions.
+- The admin portal is client-routed at `/admin`, while every admin API control independently enforces the database-backed role.
 
 ## Phase 1 completed
 
@@ -58,9 +61,28 @@
 - [x] Added responsive signup/login UI, token reload validation, role badge, sign-out, and authenticated Phase 2 preview cards.
 - [x] Refactored the frontend into focused app, API, storage, auth-form, brand, and dashboard modules; login now accepts any non-empty password and shows clear account/password errors.
 - [x] Fixed local PostgreSQL resolution by using `127.0.0.1` instead of IPv6-sensitive `localhost`.
-- [x] Replaced browser token storage with an HttpOnly session cookie, credentialed CORS, logout endpoint, and React `AuthProvider` containing only fan name/email details.
+- [x] Replaced browser token storage with an HttpOnly session cookie, credentialed CORS, logout endpoint, and React `AuthProvider` containing identity/role details only (never tokens).
 - [x] Normalized frontend auth errors: 401 responses show invalid credentials, 409 responses show duplicate-account feedback, and 500 responses show internal-server feedback only.
 - [x] Added a clear `EADDRINUSE` startup message when another API process already occupies the configured port.
 - [x] Moved Docker PostgreSQL to host port `5433` because the local PostgreSQL service occupied `5432`, then aligned the API connection URL.
 - [x] Improved the frontend with phone-first responsive auth and dashboard layouts, safe-area spacing, full-width controls, and 44px+ touch targets.
+
+## Phase 2 completed
+
+- [x] Added and applied the Prisma migration for teams, players, matches, squads, and balls.
+- [x] Seeded India and Australia, 22 players, both playing XIs, and the demo match with an idempotent seed.
+- [x] Implemented pure scorecard aggregation for innings totals, extras, batter/bowler figures, fall of wickets, partnerships, strike changes, overs, and run rates.
+- [x] Added serializable transactional ball recording, legal-ball/innings/chase resolution, batter replacement, and bowler rotation.
+- [x] Added a phase-aware demo simulator with a non-overlapping interval runner and single-instance `RUN_SIMULATOR` control.
+- [x] Added match list/detail, full innings scorecards, validated match-wide `?since=` replay, and admin-only delivery overrides.
+- [x] Replaced the Phase 1 preview dashboard with a responsive live match centre and 2.5-second score refresh.
+- [x] Added domain, simulator, and API contract tests; verified migration, repeatable seed, and live database-backed endpoints.
+- [x] Added scheduled/live/paused match controls, server-side admin status APIs, and an admin-only portal entry point.
+
+## Decisions log (Phase 2)
+
+- Match feed `since` is a match-wide monotonic sequence cursor; cycles remain represented on each ball so replay can cross demo resets.
+- Scorecard is a pure aggregation helper over persisted delivery records; no database reads or writes occur in the domain module.
+- `RUN_SIMULATOR` defaults to off and must be enabled on one API instance only, preventing duplicate demo deliveries without pulling Phase 3 Redis coordination forward.
+- The dashboard polls every 2.5 seconds until Phase 3 replaces polling with WebSockets, keeping Phase 2 deployable as a standalone feature.
 
