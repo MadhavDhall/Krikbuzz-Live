@@ -18,6 +18,7 @@
 - [x] Added modular auth routes and Zod request validation for API and future web validation.
 
 - [x] Finalized the full-stack architecture, normalized Prisma schema, and phased plan in `docs/PLAN.md`.
+- [x] Reviewed the planned ball schema: removed redundant per-ball team IDs and the duplicate wicket boolean; team attribution comes from match squads and wicket state from dismissal details.
 - [x] Completed Phase 0 API hardening: async error handling, centralized JSON errors, Helmet, CORS, role-aware public users, DB-backed admin middleware, and HTTP server factory.
 - [x] Added Phase 0 integration coverage for malformed JSON (400), missing bearer auth (401), non-admin access (403), unexpected async errors (500), and security headers.
 
@@ -39,7 +40,7 @@
 - Use Groq behind a swappable LLM interface (+ mock mode) for low-latency commentary, chat moderation, and grounded Q&A.
 - Strip unknown fields on signup (always forcing `isAdmin: false` / `role: "fan"`) so tampering fails silently and contract tests expecting `201` remain safe.
 - Fail open to a fast local profanity/abuse filter on chat moderation LLM timeouts so live chat stays responsive.
-- Normalize the database with `teams`, `players.team_id`, `match_squads`, and `balls` carrying `striker_id`, `non_striker_id`, `bowler_id`, `dismissed_player_id`, `batting_team_id`, and `bowling_team_id`.
+- Normalize the database with `teams`, `players.team_id`, `match_squads`, and balls carrying batter/bowler/dismissal references; derive delivery teams from match squads and represent wickets with dismissal details.
 - Target AWS EC2 + Docker Compose + Nginx with 2 API replicas and Redis Pub/Sub for deployment.
 - Use a classic crisp light Cricbuzz-inspired scorecard UI; ship Offline PWA and Wicket Web Push bonuses before Voice "Ask the match".
 - Use an explicit API-local Vitest config so tests are isolated from unrelated parent workspace configuration.
