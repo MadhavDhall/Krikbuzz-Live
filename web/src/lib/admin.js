@@ -1,6 +1,4 @@
-import { ApiError } from './api.js';
-
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
+import { API_URL, ApiError } from './api.js';
 
 async function request(path, options = {}) {
   let response;

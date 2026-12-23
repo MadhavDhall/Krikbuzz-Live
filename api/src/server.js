@@ -4,10 +4,14 @@ import { app } from './app.js';
 import { config } from './config.js';
 import { prisma } from './db.js';
 import { startSimulator } from './simulator/runner.js';
+import { attachWebSocketHub } from './ws/hub.js';
+import { realtimeBus, matchCache } from './realtime/index.js';
 
 /** @returns {import('node:http').Server} An HTTP server that can later host WebSockets. */
 export function createHttpServer() {
-  return createServer(app);
+  const server = createServer(app);
+  server.realtimeHub = attachWebSocketHub({ server, bus: realtimeBus });
+  return server;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -29,6 +33,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.once(signal, () => {
       stopSimulator();
       server.close(async () => {
+        await server.realtimeHub?.close();
+        await Promise.all([realtimeBus.close(), matchCache.close()]);
         await prisma.$disconnect();
         process.exit(0);
       });

@@ -22,6 +22,9 @@ incrementally over five days.
 
 The API accepts the optional `CORS_ORIGIN` environment variable for the web
 frontend origin; it defaults to `http://localhost:5173` for local development.
+Vite proxies `/api` and `/ws` to the local API; use `npm run dev -- --host
+0.0.0.0` in `web/` for trusted-LAN device testing. Compose publishes PostgreSQL
+and Redis on loopback only.
 `RUN_SIMULATOR=true` enables the demo-match loop, and `SIMULATOR_INTERVAL_MS`
 controls its 250-3000 ms interval (default 2500 ms). In multi-instance
 deployments, enable the simulator on exactly one API instance.

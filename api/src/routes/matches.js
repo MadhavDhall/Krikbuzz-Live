@@ -6,6 +6,7 @@ import { requireAdmin } from '../middleware/roles.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { buildScorecard } from '../domain/scorecard.js';
 import { recordDelivery } from '../services/ballService.js';
+import { matchCache } from '../realtime/index.js';
 
 export const matchesRouter = Router();
 const deliverySchema = z.object({
@@ -82,6 +83,8 @@ matchesRouter.get('/:id/balls', asyncHandler(async (request, response) => {
 }));
 
 matchesRouter.get('/:id', asyncHandler(async (request, response) => {
+  const cached = await matchCache.getMatch(request.params.id);
+  if (cached) return response.json(cached);
   const match = await prisma.match.findUnique({
     where: { id: request.params.id },
     include: {
@@ -118,7 +121,7 @@ matchesRouter.get('/:id', asyncHandler(async (request, response) => {
   });
   const activeInnings = innings[match.currentInnings - 1];
 
-  response.json(jsonSafe({
+  const payload = jsonSafe({
     match: {
       ...match,
       score: activeInnings.score,
@@ -126,7 +129,9 @@ matchesRouter.get('/:id', asyncHandler(async (request, response) => {
       players: match.squads,
       recentBalls: balls.slice(-12).reverse(),
     },
-  }));
+  });
+  await matchCache.setMatch(request.params.id, payload);
+  response.json(payload);
 }));
 
 matchesRouter.post('/:id/simulate', requireAuth, requireAdmin, asyncHandler(async (request, response) => {

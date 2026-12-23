@@ -2,6 +2,7 @@ import { prisma } from '../db.js';
 import { buildScorecard } from '../domain/scorecard.js';
 import { resolveDelivery } from '../domain/delivery.js';
 import { simulateDelivery } from '../simulator/model.js';
+import { realtimeBus, matchCache } from '../realtime/index.js';
 
 function serviceError(message, status) {
   return Object.assign(new Error(message), { status });
@@ -143,10 +144,17 @@ async function appendDelivery(tx, matchId, override, random, allowPaused) {
 export async function recordDelivery(matchId, override = null, { random = Math.random, allowPaused = false } = {}) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      return await prisma.$transaction(
+      const result = await prisma.$transaction(
         (tx) => appendDelivery(tx, matchId, override, random, allowPaused),
         { isolationLevel: 'Serializable' },
       );
+      await matchCache.invalidateMatch(matchId);
+      await realtimeBus.publish(`match:${matchId}`, {
+        type: 'ball',
+        matchId,
+        ball: JSON.parse(JSON.stringify(result.ball, (_key, item) => typeof item === 'bigint' ? String(item) : item)),
+      });
+      return result;
     } catch (error) {
       if (['P2034', 'P2002'].includes(error.code) && attempt < 2) continue;
       throw error;
@@ -161,7 +169,7 @@ export async function recordDelivery(matchId, override = null, { random = Math.r
  * @returns {Promise<object|null>}
  */
 export async function restartCompletedMatch(matchId) {
-  return prisma.$transaction(async (tx) => {
+  const restarted = await prisma.$transaction(async (tx) => {
     const match = await tx.match.findUnique({ where: { id: matchId } });
     if (!match || match.status !== 'completed') return match;
     return tx.match.update({
@@ -178,4 +186,14 @@ export async function restartCompletedMatch(matchId) {
       },
     });
   }, { isolationLevel: 'Serializable' });
+  if (restarted?.status === 'live') {
+    await matchCache.invalidateMatch(matchId);
+    await realtimeBus.publish(`match:${matchId}`, {
+      type: 'match_reset',
+      matchId,
+      cycle: restarted.cycle,
+      seq: restarted.lastSeq,
+    });
+  }
+  return restarted;
 }

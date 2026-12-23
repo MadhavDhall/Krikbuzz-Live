@@ -6,16 +6,42 @@ services:
       POSTGRES_USER: krikbuzz
       POSTGRES_PASSWORD: krikbuzz_dev_password
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
   redis:
     image: redis:7
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
+
+  api:
+    build:
+      context: ./api
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://krikbuzz:krikbuzz_dev_password@postgres:5432/krikbuzz
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-replace-with-a-production-secret}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      NODE_ENV: production
+      RUN_SIMULATOR: ${RUN_SIMULATOR:-false}
+      SIMULATOR_INTERVAL_MS: ${SIMULATOR_INTERVAL_MS:-2500}
+    depends_on:
+      - postgres
+      - redis
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: /api
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
 
 volumes:
   postgres_data:

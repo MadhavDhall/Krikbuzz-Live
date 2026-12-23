@@ -4,7 +4,7 @@
 
 - [x] Day 1: setup, DB schema, auth (signup/login/roles)
 - [x] Day 2: ball simulator, balls API, scorecard logic, `?since=` replay
-- [ ] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx, first deploy to EC2
+- [x] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx, first deploy to EC2
 - [ ] Day 4: predictions, leaderboard, chat with rate limit
 - [ ] Day 5: AI features (commentary, ask, moderation), UI polish, docs, fixes
 
@@ -23,11 +23,14 @@
 - [x] Added Phase 0 integration coverage for malformed JSON (400), missing bearer auth (401), non-admin access (403), unexpected async errors (500), and security headers.
 - [x] Added an admin-only match operations portal with status, start/pause, and manual delivery controls.
 - [x] Promoted the existing local account to admin, enabled the simulator on one API instance, and verified that the live demo score advances automatically.
+- [x] Enabled trusted-LAN device testing through Vite's same-origin API and WebSocket proxies.
+- [x] Simplified the match centre, put ball-by-ball updates ahead of scorecards, and moved account details into the navbar profile menu.
 
 ## Next
 
-- Begin Phase 3: WebSocket hub, reconnect replay, Redis Pub/Sub, and load-test baseline.
-- Verify the responsive match centre at 390px and 1440px during the Phase 3 UI integration.
+- Begin Phase 4: predictions, automatic over scoring, fan leaderboard, and locked-over rules.
+- Continue responsive match-centre verification at 390px and 1440px with the WebSocket path.
+- Recreate existing PostgreSQL and Redis containers to apply their loopback-only port bindings.
 
 ## Decisions log
 
@@ -52,6 +55,12 @@
 - Cookie authentication uses an explicit frontend origin for credentialed CORS; the local default is `http://localhost:5173`.
 - The frontend is mobile-first, with responsive phone verification, full-width form controls, readable text, and comfortable touch targets as project conventions.
 - The admin portal is client-routed at `/admin`, while every admin API control independently enforces the database-backed role.
+- Phase 3 uses `/ws` with `matchId` and `since` cursors, Redis Pub/Sub, replay catch-up, heartbeat, presence, and slow-client backpressure.
+- Redis owns cross-instance match event fan-out and hot match-detail caching; match cache entries expire after 5 seconds and invalidate after deliveries.
+- The demo simulator uses a Redis distributed lock so only one API replica advances the match.
+- Proxy LAN browser traffic through Vite on the same origin; this avoids device-local `localhost` URLs and credentialed CORS configuration.
+- Bind Compose PostgreSQL and Redis ports to loopback to avoid exposing development databases on the network.
+- Keep the live feed directly below the score and account actions in the navbar so match updates remain the focus.
 
 ## Phase 1 completed
 
@@ -85,4 +94,20 @@
 - Scorecard is a pure aggregation helper over persisted delivery records; no database reads or writes occur in the domain module.
 - `RUN_SIMULATOR` defaults to off and must be enabled on one API instance only, preventing duplicate demo deliveries without pulling Phase 3 Redis coordination forward.
 - The dashboard polls every 2.5 seconds until Phase 3 replaces polling with WebSockets, keeping Phase 2 deployable as a standalone feature.
+
+## Phase 3 completed
+
+- [x] Added `ws` and `ioredis` realtime infrastructure with a Redis Pub/Sub bus and isolated-test fallback.
+- [x] Added WebSocket rooms, `match_reset`, ball fan-out, presence, heartbeat/pong, replay catch-up, deduplication, and buffered-client backpressure.
+- [x] Added Redis hot-read caching for match details with invalidation on each delivery and match reset.
+- [x] Replaced frontend 2.5-second match polling with a reconnecting WebSocket stream and cursor-based replay.
+- [x] Added a distributed Redis lock for the demo simulator across API replicas.
+- [x] Added API/Web Dockerfiles, Nginx proxying for `/api` and `/ws`, and Docker Compose API/Web services.
+- [x] Added and passed the 50-client WebSocket load/reconnect benchmark.
+
+## Decisions log (Phase 3)
+
+- WebSocket delivery uses the existing match-wide monotonic `seq` cursor; reconnect replay catches the database before draining live events.
+- A slow socket is closed with a backpressure code instead of allowing buffered output to stall other rooms.
+- Redis cache entries are short-lived (5 seconds) and are invalidated after every delivery or cycle reset.
 

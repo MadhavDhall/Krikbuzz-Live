@@ -1,6 +1,4 @@
-import { ApiError } from './api.js';
-
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
+import { API_URL, ApiError } from './api.js';
 
 async function request(path) {
   let response;
@@ -32,4 +30,40 @@ export async function getMatches() {
 export async function getMatch(matchId) {
   const { match } = await request(`/matches/${encodeURIComponent(matchId)}`);
   return match;
+}
+
+/** @param {string} matchId @param {(event: object) => void} onEvent @param {number} [initialSince] @returns {{ close: () => void }} */
+export function openMatchStream(matchId, onEvent, initialSince = 0) {
+  let socket;
+  let stopped = false;
+  let since = Number.isSafeInteger(initialSince) ? initialSince : 0;
+  let timer;
+
+  function connect() {
+    if (stopped) return;
+    const apiUrl = new URL(API_URL, window.location.origin);
+    apiUrl.protocol = apiUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+    socket = new WebSocket(`${apiUrl.protocol}//${apiUrl.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`);
+    socket.addEventListener('message', (message) => {
+      try {
+        const event = JSON.parse(message.data);
+        if (event.type === 'ball' && Number.isSafeInteger(event.ball?.seq)) since = event.ball.seq;
+        onEvent(event);
+      } catch {
+        // Ignore malformed realtime events; the next refresh or reconnect will recover state.
+      }
+    });
+    socket.addEventListener('close', () => {
+      if (!stopped) timer = window.setTimeout(connect, 1000);
+    });
+  }
+
+  connect();
+  return {
+    close() {
+      stopped = true;
+      window.clearTimeout(timer);
+      socket?.close();
+    },
+  };
 }

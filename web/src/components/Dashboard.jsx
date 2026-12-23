@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
-import { getMatch, getMatches } from '../lib/matches.js';
+import { useEffect, useRef, useState } from 'react';
+import { getMatch, getMatches, openMatchStream } from '../lib/matches.js';
 import { BrandMark } from './BrandMark.jsx';
 
 function MatchHeader({ match, onChange, matches }) {
   return (
     <div className="match-heading">
       <div>
-        <p className="eyebrow">LIVE MATCH CENTRE</p>
-        <h2>{match.title}</h2>
-        <p className="match-venue">{match.venue} · {match.formatOvers}-over match</p>
+        <h1>{match.title}</h1>
+        <p className="match-venue">{match.venue}</p>
       </div>
       {matches.length > 1 && (
         <label className="match-picker">
@@ -142,12 +141,41 @@ function InningsSummary({ innings, currentInnings }) {
   );
 }
 
-function AccountStrip({ user }) {
+function ProfileMenu({ user, onSignOut }) {
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    function dismiss(event) {
+      if (event.type === 'keydown' && event.key === 'Escape' && menuRef.current?.open) {
+        menuRef.current.open = false;
+        menuRef.current.querySelector('summary')?.focus();
+      } else if (event.type === 'pointerdown' && menuRef.current && !menuRef.current.contains(event.target)) {
+        menuRef.current.open = false;
+      }
+    }
+
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', dismiss);
+    };
+  }, []);
+
   return (
-    <footer className="account-strip">
-      <div><span>ACCOUNT</span><strong>{user.name}</strong></div>
-      <div><span>EMAIL</span><strong>{user.email}</strong></div>
-    </footer>
+    <details className="profile-menu" ref={menuRef}>
+      <summary aria-label="Profile">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M5 20a7 7 0 0 1 14 0" />
+        </svg>
+      </summary>
+      <div className="profile-popover">
+        <strong>{user.name}</strong>
+        <span>{user.email}</span>
+        <button type="button" onClick={onSignOut}>Log out</button>
+      </div>
+    </details>
   );
 }
 
@@ -190,7 +218,7 @@ export function Dashboard({ user, onSignOut }) {
       return undefined;
     }
     let active = true;
-    let timer;
+    let stream;
 
     async function refreshMatch() {
       try {
@@ -199,12 +227,26 @@ export function Dashboard({ user, onSignOut }) {
           setMatch(nextMatch);
           setError('');
         }
+        if (active) {
+          const initialSince = nextMatch.recentBalls?.reduce(
+            (highest, ball) => Math.max(highest, Number(ball.seq) || 0),
+            0,
+          ) ?? 0;
+          stream = openMatchStream(selectedId, (event) => {
+            if (event.type === 'ball' || event.type === 'match_reset') {
+              void getMatch(selectedId).then((nextMatch) => {
+                if (active) setMatch(nextMatch);
+              }).catch((loadError) => {
+                if (active) setError(loadError.message);
+              });
+            }
+          }, initialSince);
+        }
       } catch (loadError) {
         if (active) setError(loadError.message);
       } finally {
         if (active) {
           setIsLoading(false);
-          timer = setTimeout(refreshMatch, 2500);
         }
       }
     }
@@ -213,11 +255,10 @@ export function Dashboard({ user, onSignOut }) {
     void refreshMatch();
     return () => {
       active = false;
-      clearTimeout(timer);
+      stream?.close();
     };
   }, [selectedId]);
 
-  const firstName = user.name.split(' ')[0];
   const activeMatch = match?.id === selectedId ? match : null;
   const currentInnings = activeMatch?.innings?.[activeMatch.currentInnings - 1];
 
@@ -226,33 +267,21 @@ export function Dashboard({ user, onSignOut }) {
       <header className="topbar">
         <BrandMark />
         <div className="top-actions">
-          <span className="role-badge">{user.isAdmin ? 'Admin' : 'Fan centre'}</span>
           {user.isAdmin && <a className="admin-portal-link" href="/admin">Admin portal</a>}
-          <button className="signout" onClick={onSignOut} type="button">Sign out</button>
+          <ProfileMenu user={user} onSignOut={onSignOut} />
         </div>
       </header>
       <div className="match-content">
-        <section className="welcome match-welcome">
-          <div>
-            <p className="eyebrow">YOUR LIVE CENTRE</p>
-            <h1>Welcome back, {firstName}.</h1>
-            <p>Every delivery, the full scorecard, all in one place.</p>
-          </div>
-          <span className="refresh-indicator"><i /> SCORE UPDATES AUTOMATICALLY</span>
-        </section>
-
         {error && <div className="match-error" role="alert">{error}</div>}
         {activeMatch && (
           <>
             <MatchHeader match={activeMatch} matches={matches} onChange={setSelectedId} />
             <ScoreSummary match={activeMatch} />
+            <BallFeed balls={activeMatch.recentBalls ?? []} />
             <InningsSummary innings={activeMatch.innings} currentInnings={activeMatch.currentInnings} />
-            <div className="match-grid">
-              <div className="scorecards">
-                {currentInnings && <BattingCard score={currentInnings.score} />}
-                {currentInnings && <BowlingCard score={currentInnings.score} />}
-              </div>
-              <BallFeed balls={activeMatch.recentBalls ?? []} />
+            <div className="scorecards">
+              {currentInnings && <BattingCard score={currentInnings.score} />}
+              {currentInnings && <BowlingCard score={currentInnings.score} />}
             </div>
           </>
         )}
@@ -260,7 +289,6 @@ export function Dashboard({ user, onSignOut }) {
           <section className="empty-match"><h2>No matches are available yet.</h2><p>The match centre will appear here as soon as a match is scheduled.</p></section>
         )}
         {isLoading && !activeMatch && <p className="match-loading">Loading match centre…</p>}
-        <AccountStrip user={user} />
       </div>
     </main>
   );
