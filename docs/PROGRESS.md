@@ -6,7 +6,7 @@
 - [x] Day 2: ball simulator, balls API, scorecard logic, `?since=` replay
 - [x] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx, first deploy to EC2
 - [x] Day 4: predictions, leaderboard, chat with rate limit
-- [ ] Day 5: AI features (commentary, ask, moderation), UI polish, docs, fixes
+- [x] Day 5: AI features (commentary, ask, moderation), UI polish, docs, fixes
 
 ## Done so far
 
@@ -31,6 +31,9 @@
 - [x] Completed Phase 6: grounded AI match fact sheets, numeric guardrails, async ball commentary, and innings summaries.
 - [x] Added the match AI frontend with questions, innings recaps, and live commentary updates.
 - [x] Fixed Groq JSON-mode requests and made live commentary visible in the Match AI view.
+- [x] Completed Phase 7: added WebSocket connection/catch-up state, exponential reconnect backoff, cursor replay, and realtime event deduplication.
+- [x] Added mobile-first match UX improvements: sticky live score, viewer/connection pill, over strip, loading skeletons, retry actions, visible focus rings, live score regions, and a fixed bottom view navigation.
+- [x] Verified the frontend production build and all 51 API tests.
 
 ## Next
 
@@ -181,4 +184,10 @@
 - Generate ball commentary and innings summaries asynchronously so ball writes and fan traffic are never blocked.
 - Keep AI questions and recaps in a dedicated match view, so fans can find them without disrupting the scorecard.
 - Show the latest commentary in Match AI as well as the Live feed, so it is discoverable alongside the other AI features.
+
+## Decisions log (Phase 7)
+
+- Reconnect sockets use the latest exact ball sequence, bounded exponential backoff, and capped event deduplication so replay and live events converge without duplicates.
+- The match shell shows connection and catch-up state explicitly, with `aria-live` score/wicket regions and visible keyboard focus for broadcast-grade accessibility.
+- Mobile navigation is fixed at the bottom while the live score stays sticky, keeping match state visible and primary views reachable at thumb distance.
 

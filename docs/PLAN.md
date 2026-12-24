@@ -238,6 +238,7 @@ Each phase is sized to stay shippable, testable, and aligned with `AGENTS.md` (o
 - **Exit gate**: Automated grounding tests (e.g., "who is the top scorer?" matches exact DB value; "what's the weather in Mumbai?" refused; "who won the 2011 World Cup?" refused; simulated LLM hallucination caught by numeric verifier).
 
 ### Phase 7 — Broadcast-Grade Mobile-First Frontend (M7)
+- **Status: COMPLETED**
 Visual & interaction goals so it looks like a flagship competition entry:
 - **Design language (Locked)**: **Classic crisp light cricket scorecard style (Cricbuzz-inspired)** — clean white/soft-gray cards, sharp hairline borders, iconic cricket-green (`#009270`-style) header & live accents, crisp dark ink typography, high-contrast ball badges (`4`, `6`, `W`, `WD`, `NB`), and `tabular-nums` on every score/rate/over so digits never jump.
 - **Mobile-first layout** (responsive desktop split-pane: Scoreboard + Feed left, Predictions/Chat/Ask/Leaderboard tabbed right; clean sticky bottom nav on phone):

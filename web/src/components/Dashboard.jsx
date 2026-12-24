@@ -26,6 +26,55 @@ function MatchHeader({ match, onChange, matches }) {
   );
 }
 
+function ConnectionPill({ connection }) {
+  const status = connection.status;
+  const label = status === 'live'
+    ? `Live${connection.viewers ? ` · ${connection.viewers} watching` : ''}`
+    : status === 'catching-up'
+      ? `Catching up +${connection.count || 0}`
+      : status === 'reconnecting'
+        ? 'Reconnecting'
+        : 'Connecting';
+  return (
+    <span className={`connection-pill is-${status}`} role="status" aria-live="polite">
+      <i aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
+function OverStrip({ balls, openOver }) {
+  const overs = new Map();
+  for (const ball of balls ?? []) {
+    const key = `${ball.innings}:${ball.over}`;
+    if (!overs.has(key)) overs.set(key, { innings: ball.innings, over: ball.over, runs: 0, balls: [] });
+    const item = overs.get(key);
+    item.runs += Number(ball.runsOffBat ?? 0) + Number(ball.extras?.total ?? 0);
+    item.balls.push(ball);
+  }
+  const rows = [...overs.values()].sort((a, b) => a.over - b.over).slice(-6);
+  if (!rows.length) return <section className="over-strip" aria-label="Over-by-over runs"><span>OVERS</span><p>No deliveries yet</p></section>;
+  return (
+    <section className="over-strip" aria-label="Over-by-over runs">
+      <span>OVERS</span>
+      <div>
+        {rows.map((row) => (
+          <div
+            key={`${row.innings}-${row.over}`}
+            className={openOver?.innings === row.innings && openOver?.over === row.over ? 'is-open' : ''}
+          >
+            <strong>{row.runs}</strong>
+            <small>{row.over}</small>
+            <i aria-hidden="true">
+              {row.balls.slice(-6).map((ball) => <b key={ball.seq} className={describeBall(ball).tone}>{describeBall(ball).label}</b>)}
+            </i>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function TeamScore({ team, score, isBatting }) {
   return (
     <div className={`team-score${isBatting ? ' is-batting' : ''}`}>
@@ -36,7 +85,7 @@ function TeamScore({ team, score, isBatting }) {
   );
 }
 
-function ScoreSummary({ match }) {
+function ScoreSummary({ match, connection }) {
   const score = match.score;
   return (
     <section className="score-panel" aria-label="Current match score">
@@ -45,8 +94,15 @@ function ScoreSummary({ match }) {
           {match.status === 'live' && <i />}
           {match.status.toUpperCase()}
         </span>
+        <ConnectionPill connection={connection} />
         <span>INNINGS {match.currentInnings}</span>
       </div>
+      <div className="score-live-regions" aria-live="polite" aria-atomic="true">
+        {match.battingTeam.shortName} {score.runs} for {score.wickets} in {score.overs} overs
+      </div>
+      {score.wickets > 0 && <div className="sr-only" aria-live="assertive" aria-atomic="true">
+        {match.battingTeam.shortName} has lost {score.wickets} wicket{score.wickets === 1 ? '' : 's'}
+      </div>}
       <div className="team-scores">
         <TeamScore team={match.teamA} score={match.innings[0].score} isBatting={match.currentInnings === 1} />
         <span className="versus">VS</span>
@@ -207,6 +263,8 @@ export function Dashboard({ user, onSignOut }) {
   const [resultsVersion, setResultsVersion] = useState(0);
   const [summariesVersion, setSummariesVersion] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [connection, setConnection] = useState({ status: 'connecting', count: 0, viewers: 0 });
+  const [retryVersion, setRetryVersion] = useState(0);
   const activeMatch = match?.id === selectedId ? match : null;
   const chat = useMatchChat(selectedId, activeMatch?.cycle ?? null);
   const { add: addChat, reload: reloadChat } = chat;
@@ -275,6 +333,13 @@ export function Dashboard({ user, onSignOut }) {
           0,
         ) ?? 0;
         stream = openMatchStream(selectedId, (event) => {
+          if (event.type === 'connection' && active) {
+            setConnection((current) => ({
+              status: event.status,
+              count: event.count ?? (event.status === 'catching-up' ? current.count : 0),
+              viewers: event.viewers ?? current.viewers,
+            }));
+          }
           if (event.type === 'leaderboard' && active) setResultsVersion((version) => version + 1);
           if (event.type === 'subscribed' && active) {
             void updateMatch();
@@ -298,6 +363,7 @@ export function Dashboard({ user, onSignOut }) {
           if (event.type === 'match_reset' && active && event.cycle > latestCycle) {
             latestCycle = event.cycle;
             commentaryUpdates.clear();
+            stream?.resetCursor(0);
             setMatch(null);
             setIsLoading(true);
           }
@@ -312,7 +378,7 @@ export function Dashboard({ user, onSignOut }) {
       active = false;
       stream?.close();
     };
-  }, [selectedId, addChat, reloadChat]);
+  }, [selectedId, addChat, reloadChat, retryVersion]);
 
   const currentInnings = activeMatch?.innings?.[activeMatch.currentInnings - 1];
 
@@ -326,11 +392,21 @@ export function Dashboard({ user, onSignOut }) {
         </div>
       </header>
       <div className="match-content">
-        {error && <div className="match-error" role="alert">{error}</div>}
+        {error && (
+          <div className="match-error" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => {
+              setError('');
+              setIsLoading(true);
+              setRetryVersion((version) => version + 1);
+            }}>Retry</button>
+          </div>
+        )}
         {activeMatch && (
           <>
             <MatchHeader match={activeMatch} matches={matches} onChange={setSelectedId} />
-            <ScoreSummary match={activeMatch} />
+            <ScoreSummary match={activeMatch} connection={connection} />
+            <OverStrip balls={activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
             <nav className="view-switch" aria-label="Match centre view">
               <button type="button" aria-pressed={view === 'live'} onClick={() => setView('live')}>Live</button>
               <button type="button" aria-pressed={view === 'predict'} onClick={() => setView('predict')}>Predict &amp; ranks</button>
@@ -358,7 +434,14 @@ export function Dashboard({ user, onSignOut }) {
         {!activeMatch && !isLoading && !error && (
           <section className="empty-match"><h2>No matches are available yet.</h2><p>The match centre will appear here as soon as a match is scheduled.</p></section>
         )}
-        {isLoading && !activeMatch && <p className="match-loading">Loading match centre…</p>}
+        {isLoading && !activeMatch && (
+          <div className="match-skeleton" role="status" aria-label="Loading match centre">
+            <div className="skeleton-heading" />
+            <div className="skeleton-score" />
+            <div className="skeleton-row" />
+            <div className="skeleton-row" />
+          </div>
+        )}
       </div>
       {activeMatch && (
         <ChatWidget

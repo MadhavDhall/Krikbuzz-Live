@@ -93,21 +93,59 @@ export function openMatchStream(matchId, onEvent, initialSince = 0) {
   let stopped = false;
   let since = Number.isSafeInteger(initialSince) ? initialSince : 0;
   let timer;
+  let retryDelay = 1000;
+  let reconnectSince = since;
+  let catchingUpCount = 0;
+  let subscribed = false;
+  const seenEvents = new Map();
+
+  function deduplicate(event) {
+    let key;
+    if (event.type === 'ball' && Number.isSafeInteger(event.ball?.seq)) key = `ball:${event.ball.seq}`;
+    else if (event.type === 'chat' && event.message?.clientId) key = `chat:${event.message.clientId}`;
+    else if (event.type === 'match_reset' && Number.isSafeInteger(event.cycle)) key = `reset:${event.cycle}`;
+    else if (event.type === 'commentary' && Number.isSafeInteger(event.seq)) key = `commentary:${event.seq}`;
+    else if (event.type === 'leaderboard' && Number.isSafeInteger(event.cycle)) key = `leaderboard:${event.cycle}`;
+    else if (event.type === 'innings_summary' && Number.isSafeInteger(event.cycle)) key = `summary:${event.cycle}:${event.innings}`;
+    if (!key) return true;
+    if (seenEvents.has(key)) return false;
+    seenEvents.set(key, true);
+    if (seenEvents.size > 500) seenEvents.delete(seenEvents.keys().next().value);
+    return true;
+  }
 
   function connect() {
     if (stopped) return;
+    subscribed = false;
+    catchingUpCount = 0;
+    reconnectSince = since;
+    onEvent({ type: 'connection', status: timer ? 'reconnecting' : 'connecting' });
     const apiUrl = new URL(API_URL, window.location.origin);
     apiUrl.protocol = apiUrl.protocol === 'https:' ? 'wss:' : 'ws:';
     socket = new WebSocket(`${apiUrl.protocol}//${apiUrl.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`);
-    let subscribed = false;
+    socket.addEventListener('open', () => {
+      onEvent({ type: 'connection', status: 'connecting' });
+    });
     socket.addEventListener('message', (message) => {
       try {
         const event = JSON.parse(message.data);
-        if (event.type === 'ball' && Number.isSafeInteger(event.ball?.seq)) since = event.ball.seq;
+        if (event.type === 'ball' && Number.isSafeInteger(event.ball?.seq)) {
+          since = Math.max(since, event.ball.seq);
+          if (!subscribed && event.ball.seq > reconnectSince) {
+            catchingUpCount += 1;
+            onEvent({ type: 'connection', status: 'catching-up', count: catchingUpCount });
+          }
+        }
+        if (event.type === 'match_reset' && Number.isSafeInteger(event.cycle)) {
+          since = 0;
+        }
+        if (!deduplicate(event)) return;
         // The server sends presence once this socket has joined the room, so anything
         // fetched from now on cannot miss a live event.
         if (event.type === 'presence' && !subscribed) {
           subscribed = true;
+          retryDelay = 1000;
+          onEvent({ type: 'connection', status: 'live', viewers: event.viewers });
           onEvent({ type: 'subscribed' });
         }
         onEvent(event);
@@ -116,16 +154,39 @@ export function openMatchStream(matchId, onEvent, initialSince = 0) {
       }
     });
     socket.addEventListener('close', () => {
-      if (!stopped) timer = window.setTimeout(connect, 1000);
+      if (stopped) return;
+      onEvent({ type: 'connection', status: 'reconnecting' });
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        connect();
+      }, retryDelay);
+      retryDelay = Math.min(retryDelay * 2, 30000);
+    });
+    socket.addEventListener('error', () => {
+      socket?.close();
     });
   }
+
+  function goOnline() {
+    if (!stopped && socket?.readyState !== WebSocket.OPEN) {
+      window.clearTimeout(timer);
+      timer = undefined;
+      retryDelay = 1000;
+      connect();
+    }
+  }
+  window.addEventListener('online', goOnline);
 
   connect();
   return {
     close() {
       stopped = true;
+      window.removeEventListener('online', goOnline);
       window.clearTimeout(timer);
       socket?.close();
+    },
+    resetCursor(nextSince = 0) {
+      since = Number.isSafeInteger(nextSince) ? nextSince : 0;
     },
   };
 }
