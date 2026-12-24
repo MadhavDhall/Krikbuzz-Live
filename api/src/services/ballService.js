@@ -4,6 +4,7 @@ import { resolveDelivery } from '../domain/delivery.js';
 import { simulateDelivery } from '../simulator/model.js';
 import { realtimeBus, matchCache } from '../realtime/index.js';
 import { settleAndBroadcast } from './predictionService.js';
+import { aiService } from './aiService.js';
 
 function serviceError(message, status) {
   return Object.assign(new Error(message), { status });
@@ -156,9 +157,24 @@ export async function recordDelivery(matchId, override = null, { random = Math.r
         matchId,
         ball: JSON.parse(JSON.stringify(result.ball, (_key, item) => typeof item === 'bigint' ? String(item) : item)),
       });
+      void aiService.generateCommentary(matchId, result.ball).catch((error) => {
+        console.error('Ball commentary generation failed', error);
+      });
       const overEnded = result.ball.legalBall && result.ball.ballInOver === 6;
       const inningsEnded = result.match.status === 'completed' || result.match.currentInnings !== result.ball.innings;
       if (overEnded || inningsEnded) await settleAndBroadcast(matchId);
+      if (inningsEnded) {
+        if (result.ball.innings === 1) {
+          void aiService.generateSummary(matchId, 1).catch((error) => {
+            console.error('Innings 1 summary generation failed', error);
+          });
+        }
+        if (result.match.status === 'completed') {
+          void aiService.generateSummary(matchId, 2).catch((error) => {
+            console.error('Match summary generation failed', error);
+          });
+        }
+      }
       return result;
     } catch (error) {
       if (['P2034', 'P2002'].includes(error.code) && attempt < 2) continue;

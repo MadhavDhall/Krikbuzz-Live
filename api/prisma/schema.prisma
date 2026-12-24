@@ -117,9 +117,25 @@ model Match {
   balls          Ball[]
   predictions    Prediction[]
   chatMessages   ChatMessage[]
+  inningsSummaries InningsSummary[]
 
   @@index([status, updatedAt])
   @@map("matches")
+}
+
+model InningsSummary {
+  id        BigInt   @id @default(autoincrement())
+  matchId   String   @map("match_id")
+  cycle     Int
+  innings   Int
+  summary   String
+  highlights Json
+  createdAt DateTime @default(now()) @map("created_at")
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, cycle, innings])
+  @@index([matchId, cycle, createdAt])
+  @@map("innings_summaries")
 }
 
 model MatchSquad {

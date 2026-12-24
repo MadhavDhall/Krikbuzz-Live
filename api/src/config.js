@@ -7,7 +7,7 @@ if (missingVariables.length > 0) {
   throw new Error(`Missing required environment variables: ${missingVariables.join(', ')}`);
 }
 
-/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean, GROQ_API_KEY: string|null, GROQ_MODERATION_MODEL: string }} */
+/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean, GROQ_API_KEY: string|null, GROQ_MODERATION_MODEL: string, GROQ_COMMENTARY_MODEL: string, GROQ_ANSWER_MODEL: string }} */
 export function getConfig() {
   const simulatorIntervalMs = Number(process.env.SIMULATOR_INTERVAL_MS ?? 2500);
   if (!Number.isInteger(simulatorIntervalMs) || simulatorIntervalMs < 250 || simulatorIntervalMs > 3000) {
@@ -29,6 +29,8 @@ export function getConfig() {
     RUN_SIMULATOR: runSimulator === 'true',
     GROQ_API_KEY: process.env.GROQ_API_KEY || null,
     GROQ_MODERATION_MODEL: process.env.GROQ_MODERATION_MODEL || 'openai/gpt-oss-20b',
+    GROQ_COMMENTARY_MODEL: process.env.GROQ_COMMENTARY_MODEL || 'openai/gpt-oss-20b',
+    GROQ_ANSWER_MODEL: process.env.GROQ_ANSWER_MODEL || 'openai/gpt-oss-20b',
   };
 }
 

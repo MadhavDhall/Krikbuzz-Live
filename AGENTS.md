@@ -46,6 +46,11 @@ Posting is limited to 5 messages per 10 seconds per user through Redis, then
 moderated by a local filter and, when `GROQ_API_KEY` is set, a Groq classifier
 (`GROQ_MODERATION_MODEL`, default `openai/gpt-oss-20b`) that fails open to the
 local filter. LLM clients live in `api/src/ai/`.
+Match AI uses `POST /api/matches/:id/ask` and
+`GET /api/matches/:id/summaries`. The web match centre exposes questions and
+current-cycle recaps and the latest commentary in the Match AI view, and applies
+`commentary` events to the Live ball feed. `innings_summary` events and
+WebSocket reconnects refresh the recaps.
 
 ## Conventions
 

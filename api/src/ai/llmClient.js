@@ -19,7 +19,7 @@ export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = 
           // Only the reasoning models accept this; low effort keeps chat responsive.
           ...(model.includes('gpt-oss') && { reasoning_effort: 'low' }),
           messages: [
-            { role: 'system', content: system },
+            { role: 'system', content: `${system}\nRespond with a JSON object.` },
             { role: 'user', content: user },
           ],
         }),
@@ -28,6 +28,26 @@ export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = 
       if (!response.ok) throw new Error(`Groq request failed with status ${response.status}`);
       const data = await response.json();
       return JSON.parse(data.choices?.[0]?.message?.content);
+    },
+  };
+}
+
+/**
+ * Creates a deterministic mock for tests and no-key local runs.
+ * @param {{ mode?: 'commentary'|'answer'|'summary', value?: object }} [options]
+ * @returns {{ completeJson: (prompt: { system: string, user: string }) => Promise<object> }}
+ */
+export function createMockLlmClient({ mode = 'commentary', value } = {}) {
+  return {
+    async completeJson({ user }) {
+      if (value) return value;
+      if (mode === 'answer') return { answer: 'That fact is available in the current match fact sheet.' };
+      if (mode === 'summary') return { summary: 'A competitive innings.', highlights: ['Runs were scored', 'Wickets fell', 'The innings ended'] };
+      const parsed = JSON.parse(user);
+      if (parsed.wicketType) return { commentary: `Wicket. ${parsed.wicketType.replaceAll('_', ' ')}.` };
+      if (parsed.runsOffBat === 6) return { commentary: 'A clean six.' };
+      if (parsed.runsOffBat === 4) return { commentary: 'Driven to the boundary.' };
+      return { commentary: 'Ball played.' };
     },
   };
 }

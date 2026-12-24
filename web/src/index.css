@@ -245,6 +245,7 @@ button { touch-action: manipulation; }
 .partnership { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #eef2f0; color: #71807d; font-size: 11px; }
 .partnership strong { color: #152322; margin-left: 5px; }
 .ball-feed { margin-top: 16px; }
+.commentary-view-all { min-height: 44px; margin: -10px -8px -10px 0; padding: 8px; border: 0; background: transparent; color: #148568; font-size: 13px; font-weight: 800; cursor: pointer; }
 .ball-feed ol { list-style: none; padding: 0; margin: 0; }
 .ball-feed li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 28px; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid #eef2f0; color: #384b45; font-size: 14px; line-height: 1.5; }
 .ball-feed li:first-child { border-top: 0; }
@@ -255,9 +256,37 @@ button { touch-action: manipulation; }
 .empty-match { background: white; border: 1px solid #e2e9e6; border-radius: 8px; padding: 32px; }
 .empty-match h2 { font-size: 20px; margin: 0 0 8px; }
 .empty-match p { color: #71807d; margin: 0; font-size: 13px; line-height: 1.5; }
-.view-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 16px; padding: 4px; background: #e8f3ef; border: 1px solid #d6e8e1; border-radius: 8px; }
+.view-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 16px; padding: 4px; background: #e8f3ef; border: 1px solid #d6e8e1; border-radius: 8px; }
 .view-switch button { min-height: 44px; border: 0; border-radius: 6px; background: transparent; color: #306c5d; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .view-switch button[aria-pressed="true"] { background: #073d36; color: white; }
+.match-ai { display: grid; gap: 12px; min-width: 0; margin-top: 12px; }
+.ai-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ai-heading h2 { margin: 0; color: #152322; font-size: 20px; letter-spacing: -.03em; }
+.ai-eyebrow { margin: 0 0 6px; color: #148568; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.ai-badge { padding: 6px 9px; border-radius: 20px; background: #e8f3ef; color: #306c5d; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.ai-intro, .ai-empty, .ai-status, .ai-disclaimer { color: #536b64; font-size: 14px; line-height: 1.5; }
+.ai-intro { margin: 10px 0 16px; }
+.ai-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-suggestions button, .ai-summary-error button { min-height: 44px; padding: 8px 12px; border: 1px solid #cfe2da; border-radius: 7px; background: #f5faf7; color: #286d5c; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+.ai-suggestions button:disabled { opacity: .6; cursor: wait; }
+.ai-form { gap: 8px; margin-top: 20px; }
+.ai-form label { color: #536b64; }
+.ai-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.ai-input-row input { width: 100%; min-height: 48px; font-size: 16px; }
+.ai-input-row button { min-width: 72px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 6px; background: #148568; color: white; font-weight: 800; cursor: pointer; }
+.ai-input-row button:disabled { opacity: .55; cursor: default; }
+.ai-answer { margin-top: 16px; padding: 14px; border: 1px solid #d6e8e1; border-radius: 7px; background: #f2faf6; overflow-wrap: anywhere; }
+.ai-answer span { color: #148568; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.ai-answer p { margin: 7px 0 0; font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
+.ai-disclaimer { margin: 14px 0 0; font-size: 12px; }
+.ai-empty, .ai-status { margin: 14px 0 0; }
+.ai-error, .ai-summary-error { margin: 14px 0 0; color: #ad3d32; font-size: 14px; line-height: 1.5; }
+.ai-summary-error p { margin: 0 0 8px; }
+.ai-recap { margin-top: 16px; padding-top: 16px; border-top: 1px solid #eef2f0; overflow-wrap: anywhere; }
+.ai-recap h3 { margin: 0; color: #286d5c; font-size: 15px; }
+.ai-recap p, .ai-recap li { font-size: 14px; line-height: 1.55; }
+.ai-recap p { margin: 8px 0; }
+.ai-recap ul { margin: 8px 0 0; padding-left: 20px; color: #536b64; }
 .prediction-panel { display: grid; gap: 12px; min-width: 0; margin-top: 12px; }
 .prediction-panel .match-error { margin: 0; }
 .bucket-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

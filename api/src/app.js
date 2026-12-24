@@ -8,9 +8,10 @@ import { matchesRouter } from './routes/matches.js';
 import { predictionsRouter } from './routes/predictions.js';
 import { adminRouter } from './routes/admin.js';
 import { chatRouter } from './routes/chat.js';
+import { aiRouter } from './routes/ai.js';
 
-/** @param {{ authRoutes?: import('express').Router, chatRoutes?: import('express').Router }} [options] @returns {import('express').Express} The configured Express application. */
-export function createApp({ authRoutes = authRouter, chatRoutes = chatRouter } = {}) {
+/** @param {{ authRoutes?: import('express').Router, chatRoutes?: import('express').Router, aiRoutes?: import('express').Router }} [options] @returns {import('express').Express} The configured Express application. */
+export function createApp({ authRoutes = authRouter, chatRoutes = chatRouter, aiRoutes = aiRouter } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
@@ -21,6 +22,7 @@ export function createApp({ authRoutes = authRouter, chatRoutes = chatRouter } =
   app.use('/api/matches', matchesRouter);
   app.use('/api/matches', predictionsRouter);
   app.use('/api/matches', chatRoutes);
+  app.use('/api/matches', aiRoutes);
   app.use('/api/admin', adminRouter);
   app.use(errorHandler);
   return app;

@@ -28,11 +28,13 @@
 - [x] Completed Phase 4: over predictions, automatic scoring, and a live fan leaderboard.
 - [x] Completed Phase 5: live fan chat, a Redis rate limit, and two-layer moderation.
 - [x] Scoped chat, picks, and leaderboard to each demo-match cycle while retaining older records.
+- [x] Completed Phase 6: grounded AI match fact sheets, numeric guardrails, async ball commentary, and innings summaries.
+- [x] Added the match AI frontend with questions, innings recaps, and live commentary updates.
+- [x] Fixed Groq JSON-mode requests and made live commentary visible in the Match AI view.
 
 ## Next
 
-- Begin Phase 6: AI commentary, "Ask the match", and innings summaries.
-- This Groq key allows only 10 requests a minute and 100 a day per model; upgrade the tier before real traffic and before Phase 6, or AI features will mostly fall back.
+- The Groq key remains quota-limited (10 requests/minute and 100/day in the current tier); upgrade before real traffic or AI features will fall back to grounded templates.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 - Run `prisma migrate deploy` and regenerate the Prisma client on EC2 before starting the updated API.
 - Recreate existing PostgreSQL and Redis containers to apply their loopback-only port bindings.
@@ -157,4 +159,26 @@
 - Clients reload chat history after each WebSocket subscribe, so reconnecting fans do not miss messages.
 - Archive legacy chat with an unknown cycle instead of guessing its match; keep older predictions and messages in the database.
 - Keep chat open across a match reset but clear its previous-cycle contents, so fans can continue following the match.
+
+## Phase 6 completed
+
+- [x] Added the `innings_summaries` Prisma table and migration.
+- [x] Added deterministic fact-sheet building for the current match cycle.
+- [x] Added `/api/matches/:id/ask` with scope checks, grounded synthesis, fallback answers, and numeric claim verification.
+- [x] Added async, concurrency-limited ball commentary generation with persisted fallback templates and WebSocket events.
+- [x] Added persisted innings summaries with exactly three highlights and `/api/matches/:id/summaries`.
+- [x] Added grounded-AI unit and API contract tests for off-topic questions, top-scorer facts, hallucinated numbers, and summary lookup.
+- [x] Added a mobile-first Match AI view with example questions, answer and error states, and current-cycle innings recaps.
+- [x] Connected commentary and innings-summary WebSocket events to the match centre, with recap reload after reconnect.
+- [x] Fixed provider JSON requests and commentary response shape; commentary now uses delivery-time facts and refreshes the match cache.
+
+## Decisions log (Phase 6)
+
+- Keep AI answers behind a deterministic fact sheet derived from persisted deliveries and the current match cycle.
+- Refuse off-topic or future/history questions before calling the LLM.
+- Reject synthesized answers containing numeric values absent from the fact sheet.
+- Use Groq behind the existing swappable LLM client; no-key and test runs use templates or deterministic mock behavior.
+- Generate ball commentary and innings summaries asynchronously so ball writes and fan traffic are never blocked.
+- Keep AI questions and recaps in a dedicated match view, so fans can find them without disrupting the scorecard.
+- Show the latest commentary in Match AI as well as the Live feed, so it is discoverable alongside the other AI features.
 

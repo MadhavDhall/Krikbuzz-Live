@@ -72,7 +72,7 @@ multiple instances.
 Admins can open `http://localhost:5173/admin` to view the match state, start or
 pause it, and manually add a delivery while the simulator is disabled or paused.
 The API still enforces the admin role for every control. Match/player editing,
-user management, chat moderation tools, and match AI are not available yet.
+user management, and chat moderation tools are not available yet.
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -163,6 +163,33 @@ Apply pending migrations with `npm run db:migrate` in `api/`, or
 `npx prisma migrate deploy` for a deployed database, then regenerate the Prisma
 client and restart the API. Chat saved before cycle tracking remains in the
 database but is hidden because its original cycle cannot be determined.
+
+## Phase 6 grounded match AI
+
+Open **Match AI** in the match centre to see the latest three commentary entries,
+ask a question, or read innings recaps and their highlights. Select **View all**
+for the full recent ball-by-ball feed. Recaps appear after an innings ends and
+refresh when the match updates or reconnects.
+
+The API builds match answers only from the current cycle's persisted deliveries,
+scorecards, roster data and recent ball facts. It refuses off-topic, historical,
+weather, salary and future-result questions. Every LLM numeric claim is checked
+against the fact sheet; ungrounded numbers are replaced with a safe refusal.
+
+Ball commentary is generated asynchronously after each delivery and persisted on
+the ball before a `commentary` WebSocket event is published. It uses a template
+fallback if Groq is rate-limited, unavailable or times out. Groq's free-tier
+quota can be exhausted quickly by a ball-by-ball simulator. Innings summaries are generated
+after innings and match endings and stored in the database.
+
+Set `GROQ_API_KEY` to enable LLM synthesis. `GROQ_COMMENTARY_MODEL` and
+`GROQ_ANSWER_MODEL` can select separate models; both default to
+`openai/gpt-oss-20b`.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/matches/:id/ask` | Grounded match question `{ question }`; returns `{ answer, grounded, factsUsed }` |
+| `GET /api/matches/:id/summaries` | Current-cycle innings summaries and exactly three highlights |
 
 ### Upgrading a database created before Phase 4
 

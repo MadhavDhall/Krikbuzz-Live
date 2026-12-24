@@ -52,6 +52,21 @@ export async function getMatch(matchId) {
   return match;
 }
 
+/** @param {string} matchId @param {string} question @returns {Promise<{answer: string, grounded: boolean, factsUsed: Array<string>}>} */
+export function askMatch(matchId, question) {
+  return request(`/matches/${encodeURIComponent(matchId)}/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question }),
+  });
+}
+
+/** @param {string} matchId @returns {Promise<Array<object>>} Summaries for the current cycle. */
+export async function getInningsSummaries(matchId) {
+  const { summaries } = await request(`/matches/${encodeURIComponent(matchId)}/summaries`);
+  return summaries;
+}
+
 /** @param {string} matchId @returns {Promise<Array<object>>} Top fans for the match. */
 export async function getLeaderboard(matchId) {
   const { leaderboard } = await request(`/matches/${encodeURIComponent(matchId)}/leaderboard`);

@@ -5,6 +5,7 @@ import { useMatchChat } from '../lib/useMatchChat.js';
 import { BrandMark } from './BrandMark.jsx';
 import { ChatWidget } from './ChatWidget.jsx';
 import { PredictionPanel } from './PredictionPanel.jsx';
+import { MatchAI } from './MatchAI.jsx';
 
 function MatchHeader({ match, onChange, matches }) {
   return (
@@ -114,11 +115,16 @@ function BowlingCard({ score }) {
   );
 }
 
-function BallFeed({ balls, squads }) {
+function BallFeed({ balls, squads, onViewAll }) {
   const surnames = new Map(squads.map(({ player }) => [player.id, player.name.split(' ').at(-1)]));
   return (
     <section className="data-card ball-feed">
-      <div className="section-title"><h3>Ball-by-ball</h3><span>Latest deliveries</span></div>
+      <div className="section-title">
+        <h3>Live commentary</h3>
+        {onViewAll
+          ? <button className="commentary-view-all" type="button" onClick={onViewAll}>View all</button>
+          : <span>Ball-by-ball updates</span>}
+      </div>
       {balls.length ? (
         <ol>
           {balls.map((ball) => {
@@ -199,6 +205,7 @@ export function Dashboard({ user, onSignOut }) {
   const [isLoading, setIsLoading] = useState(true);
   const [view, setView] = useState('live');
   const [resultsVersion, setResultsVersion] = useState(0);
+  const [summariesVersion, setSummariesVersion] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const activeMatch = match?.id === selectedId ? match : null;
   const chat = useMatchChat(selectedId, activeMatch?.cycle ?? null);
@@ -237,13 +244,19 @@ export function Dashboard({ user, onSignOut }) {
     let active = true;
     let stream;
     let latestCycle = 0;
+    const commentaryUpdates = new Map();
 
     async function updateMatch() {
       try {
         const nextMatch = await getMatch(selectedId);
         if (!active || nextMatch.cycle < latestCycle) return null;
         latestCycle = nextMatch.cycle;
-        setMatch(nextMatch);
+        setMatch({
+          ...nextMatch,
+          recentBalls: nextMatch.recentBalls?.map((ball) => commentaryUpdates.has(ball.seq)
+            ? { ...ball, commentary: commentaryUpdates.get(ball.seq) }
+            : ball),
+        });
         setError('');
         return nextMatch;
       } catch (loadError) {
@@ -266,10 +279,25 @@ export function Dashboard({ user, onSignOut }) {
           if (event.type === 'subscribed' && active) {
             void updateMatch();
             void reloadChat(selectedId);
+            setSummariesVersion((version) => version + 1);
           }
           if (event.type === 'chat' && active) addChat(selectedId, [event.message]);
+          if (event.type === 'commentary' && active && Number.isSafeInteger(event.seq) && typeof event.commentary === 'string') {
+            commentaryUpdates.set(event.seq, event.commentary);
+            if (commentaryUpdates.size > 100) commentaryUpdates.delete(commentaryUpdates.keys().next().value);
+            setMatch((current) => current?.id === selectedId ? {
+              ...current,
+              recentBalls: current.recentBalls?.map((ball) => ball.seq === event.seq
+                ? { ...ball, commentary: event.commentary }
+                : ball),
+            } : current);
+          }
+          if (event.type === 'innings_summary' && active && event.cycle === latestCycle) {
+            setSummariesVersion((version) => version + 1);
+          }
           if (event.type === 'match_reset' && active && event.cycle > latestCycle) {
             latestCycle = event.cycle;
+            commentaryUpdates.clear();
             setMatch(null);
             setIsLoading(true);
           }
@@ -306,9 +334,15 @@ export function Dashboard({ user, onSignOut }) {
             <nav className="view-switch" aria-label="Match centre view">
               <button type="button" aria-pressed={view === 'live'} onClick={() => setView('live')}>Live</button>
               <button type="button" aria-pressed={view === 'predict'} onClick={() => setView('predict')}>Predict &amp; ranks</button>
+              <button type="button" aria-pressed={view === 'ai'} onClick={() => setView('ai')}>Match AI</button>
             </nav>
             {view === 'predict' ? (
               <PredictionPanel key={`${activeMatch.id}:${activeMatch.cycle}`} match={activeMatch} resultsVersion={resultsVersion} />
+            ) : view === 'ai' ? (
+              <>
+                <BallFeed balls={(activeMatch.recentBalls ?? []).slice(0, 3)} squads={activeMatch.squads} onViewAll={() => setView('live')} />
+                <MatchAI key={`${activeMatch.id}:${activeMatch.cycle}`} match={activeMatch} summariesVersion={summariesVersion} />
+              </>
             ) : (
               <>
                 <BallFeed balls={activeMatch.recentBalls ?? []} squads={activeMatch.squads} />
