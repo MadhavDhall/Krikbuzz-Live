@@ -5,6 +5,7 @@ const AuthContext = createContext(null);
 
 function userDetails(user) {
   return user ? {
+    id: user.id,
     name: user.name,
     email: user.email,
     isAdmin: Boolean(user.isAdmin),
@@ -46,7 +47,7 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/** @returns {{ user: { name: string, email: string, isAdmin: boolean, role: string } | null, isLoading: boolean, login: Function, signup: Function, logout: Function }} */
+/** @returns {{ user: { id: string, name: string, email: string, isAdmin: boolean, role: string } | null, isLoading: boolean, login: Function, signup: Function, logout: Function }} */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used inside AuthProvider');

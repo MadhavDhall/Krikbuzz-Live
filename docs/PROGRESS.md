@@ -5,7 +5,7 @@
 - [x] Day 1: setup, DB schema, auth (signup/login/roles)
 - [x] Day 2: ball simulator, balls API, scorecard logic, `?since=` replay
 - [x] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx, first deploy to EC2
-- [ ] Day 4: predictions, leaderboard, chat with rate limit
+- [x] Day 4: predictions, leaderboard, chat with rate limit
 - [ ] Day 5: AI features (commentary, ask, moderation), UI polish, docs, fixes
 
 ## Done so far
@@ -26,12 +26,15 @@
 - [x] Enabled trusted-LAN device testing through Vite's same-origin API and WebSocket proxies.
 - [x] Simplified the match centre, put ball-by-ball updates ahead of scorecards, and moved account details into the navbar profile menu.
 - [x] Completed Phase 4: over predictions, automatic scoring, and a live fan leaderboard.
+- [x] Completed Phase 5: live fan chat, a Redis rate limit, and two-layer moderation.
+- [x] Scoped chat, picks, and leaderboard to each demo-match cycle while retaining older records.
 
 ## Next
 
-- Begin Phase 5: fan chat, Redis rate limit, and moderation.
+- Begin Phase 6: AI commentary, "Ask the match", and innings summaries.
+- This Groq key allows only 10 requests a minute and 100 a day per model; upgrade the tier before real traffic and before Phase 6, or AI features will mostly fall back.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
-- Run `prisma migrate deploy` on the EC2 database before starting the Phase 4 API there.
+- Run `prisma migrate deploy` and regenerate the Prisma client on EC2 before starting the updated API.
 - Recreate existing PostgreSQL and Redis containers to apply their loopback-only port bindings.
 
 ## Decisions log
@@ -126,7 +129,32 @@
 
 - Scoring runs after the ball commits, not inside its transaction, so fan traffic cannot abort a ball write; it is idempotent and catches up if a run is missed.
 - An over cut short by the innings ending scores the runs it had; an over never bowled is void, so no pick stays pending.
-- The leaderboard totals every cycle of a match, so the looping demo does not wipe fans' points.
+- The leaderboard shows only the current match cycle, so each new demo match starts with a fresh board.
 - A demo restart takes its own simulator tick so fans can predict the first over of the new cycle.
 - `actual_runs` is stored on each prediction so results can be shown without rereading the ball log.
+
+## Phase 5 completed
+
+- [x] Added the `chat_messages` table and migration.
+- [x] Added chat history and posting endpoints, with `chat` events fanned out to viewers across API replicas.
+- [x] Added a Redis sliding-window limit of 5 messages per 10 seconds per fan (`429` with `Retry-After`).
+- [x] Added a local moderation filter and an optional Groq classifier (`422`, never stored).
+- [x] Added the floating "Chat" widget with a live score header, unread badge, instant sending with retry, and a cooldown countdown.
+- [x] Verified Groq moderation against the real API (about 0.4-0.6 s per message).
+- [x] Fixed API shutdown hanging while a WebSocket was open, which stopped `node --watch` from restarting.
+- [x] Added cycle-scoped chat and predictions, reset/reconnect refresh, and stale-send protection.
+
+## Decisions log (Phase 5)
+
+- Chat floats over the match centre instead of being a tab, so fans can follow the score and predict while chatting.
+- Every abusive message gets the same "Inappropriate language" reason, because model-written labels such as "hate" or "personal" were often wrong.
+- The local Hindi/Hinglish list is the main guard, since the Groq quota is too small to check every message.
+- Messages show before moderation finishes and are marked if rejected, so chat does not feel slow.
+- Use `obscenity` for the local filter because it handles leetspeak and repeated letters; cricket words such as "Cummins" and "hooker" are exempted, and Hindi abuse and threats are added.
+- The rate limit is checked before moderation, so rejected messages count too and floods cannot run up LLM calls.
+- The limiter falls back to per-process memory if Redis is unavailable, so chat stays limited.
+- Use `openai/gpt-oss-20b` for moderation because Groq retired the Llama 8B model for free and developer tiers in August 2026.
+- Clients reload chat history after each WebSocket subscribe, so reconnecting fans do not miss messages.
+- Archive legacy chat with an unknown cycle instead of guessing its match; keep older predictions and messages in the database.
+- Keep chat open across a match reset but clear its previous-cycle contents, so fans can continue following the match.
 

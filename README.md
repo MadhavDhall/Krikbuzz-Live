@@ -49,7 +49,7 @@ them to the public internet. Stop the network-facing servers when finished.
 
 Open `http://localhost:5173` to use the responsive signup/login UI. The API
 stores the JWT in an HttpOnly cookie and validates it against
-`GET /api/auth/me` on reload. The web client keeps only the fan's name and
+`GET /api/auth/me` on reload. The web client keeps only the fan's id, name,
 email and the database-provided role in React Context. Signup always creates a
 `fan`; admin access is controlled only by the database `users.is_admin` column.
 
@@ -72,7 +72,7 @@ multiple instances.
 Admins can open `http://localhost:5173/admin` to view the match state, start or
 pause it, and manually add a delivery while the simulator is disabled or paused.
 The API still enforces the admin role for every control. Match/player editing,
-user management, chat, and AI tools are not available yet.
+user management, chat moderation tools, and match AI are not available yet.
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -121,17 +121,48 @@ neighbouring range 3, and anything else 0. Each fan gets one pick per over, and
 it locks when the over's first ball is recorded.
 
 Overs are scored after the sixth legal ball. If an innings ends mid-over, the
-runs scored so far count; picks for overs that were never bowled are void. The
-leaderboard adds up points across every cycle of a match.
+runs scored so far count; picks for overs that were never bowled are void. Each
+new demo-match cycle starts fresh: chat, picks and leaderboard show only the
+current cycle. Earlier records remain in the database.
 
 | Endpoint | Purpose |
 | --- | --- |
-| `POST /api/matches/:id/predictions` | Signed-in pick `{ innings, over, bucket }`; `409` if locked or already made |
+| `POST /api/matches/:id/predictions` | Signed-in pick `{ innings, over, bucket, cycle? }`; `409` if locked, already made, or the supplied cycle is stale |
 | `GET /api/matches/:id/predictions/me` | Signed-in fan's recent picks and leaderboard position |
 | `GET /api/matches/:id/leaderboard?limit=20` | Top fans (limit 1-100) |
 
 The WebSocket feed sends a `leaderboard` event with the scored overs and the new
 top 20 after picks are settled.
+
+## Phase 5 fan chat
+
+The round chat button stays in the bottom-right corner of the match centre. It
+opens a sheet on phones and a side panel on wide screens, so fans can follow the
+score and make predictions while chatting. The chat header keeps the live score
+visible, and the button shows an unread count while closed. Messages appear
+immediately and are marked if they could not be sent. Every viewer receives them
+as a `chat` WebSocket event, across API replicas. Each fan can send
+5 messages per 10 seconds; the limit is a sliding window shared through Redis.
+
+Every message is screened by a local filter (English and Hindi/Hinglish abuse,
+threats, links and floods).
+Set `GROQ_API_KEY` in `api/.env` (or in the shell for Docker Compose) to add a
+second, LLM-based check with `openai/gpt-oss-20b`, or the model named in
+`GROQ_MODERATION_MODEL`. Restart the API after changing `.env`; the dev watcher
+does not reload it. Messages that pass the local filter are then sent to
+Groq. If Groq is slow, rate limited or unavailable, the local filter's decision
+stands. Free-tier quotas are small (check your Groq limits), so repeated messages
+reuse the earlier verdict.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/matches/:id/chat?limit=50` | Current cycle and recent messages, oldest first (limit 1-100): `{ cycle, messages }` |
+| `POST /api/matches/:id/chat` | Signed-in message `{ text, clientId?, cycle? }`, up to 280 characters; `409` for a stale cycle, `422` if rejected, `429` with `Retry-After` if too fast |
+
+Apply pending migrations with `npm run db:migrate` in `api/`, or
+`npx prisma migrate deploy` for a deployed database, then regenerate the Prisma
+client and restart the API. Chat saved before cycle tracking remains in the
+database but is hidden because its original cycle cannot be determined.
 
 ### Upgrading a database created before Phase 4
 

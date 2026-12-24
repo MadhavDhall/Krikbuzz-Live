@@ -39,14 +39,15 @@ function createDelivery(override, over, random) {
 function deliveryCommentary(delivery, batterName) {
   if (delivery.wicketType) return `WICKET! ${batterName} is out (${delivery.wicketType.replaceAll('_', ' ')}).`;
   if (delivery.extraType === 'wide') return 'Wide ball.';
+  const runs = delivery.runsOffBat + delivery.extras;
+  const runsText = `${runs} ${runs === 1 ? 'run' : 'runs'}.`;
   if (delivery.extraType === 'no_ball') return delivery.runsOffBat === 4
     ? 'No-ball, driven away for four.'
-    : `No-ball. ${delivery.runsOffBat + delivery.extras} runs.`;
+    : `No-ball. ${runsText}`;
   if (delivery.runsOffBat === 6) return 'SIX! Cleanly struck over the ropes.';
   if (delivery.runsOffBat === 4) return 'FOUR! Finds the boundary.';
   if (delivery.runsOffBat === 0 && delivery.extras === 0) return 'Dot ball.';
-  const runs = delivery.runsOffBat + delivery.extras;
-  return `${runs} ${runs === 1 ? 'run' : 'runs'}.`;
+  return runsText;
 }
 
 function chooseBowler(bowlingOrder, balls, over, formatOvers) {

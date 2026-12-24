@@ -281,6 +281,64 @@ button { touch-action: manipulation; }
 .data-card table.leaderboard-table td:first-child { overflow: hidden; text-overflow: ellipsis; }
 .leaderboard-table tr.is-you { background: #e8f3ef; }
 .match-dashboard .account-strip { margin-top: 38px; }
+.ball-feed li small { display: block; color: #71807d; font-size: 12px; }
+.ball-chip { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 15px; background: #eef2f0; color: #152322; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ball-feed li strong.ball-chip { text-align: center; }
+.ball-chip.four, .ball-feed li strong.ball-chip.four { background: #1668b8; color: white; }
+.ball-chip.six, .ball-feed li strong.ball-chip.six { background: #6d3fb5; color: white; }
+.ball-chip.wicket, .ball-feed li strong.ball-chip.wicket { background: #c0392b; color: white; }
+
+.match-dashboard .match-content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.chat-launcher { position: fixed; z-index: 25; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 58px; height: 58px; border: 0; border-radius: 50%; background: #148568; color: white; box-shadow: 0 8px 22px rgba(7,61,54,.35); cursor: pointer; }
+.chat-launcher svg { width: 27px; height: 27px; }
+.chat-launcher span { position: absolute; top: -3px; right: -3px; min-width: 22px; height: 22px; padding: 0 5px; border: 2px solid white; border-radius: 11px; background: #d9443a; font-size: 11px; font-weight: 800; line-height: 18px; }
+.chat-sheet { position: fixed; z-index: 25; left: 0; right: 0; bottom: var(--keyboard-inset, 0px); display: flex; flex-direction: column; height: min(max(60dvh, 420px), var(--viewport-height, 100dvh)); overflow: hidden; border-radius: 16px 16px 0 0; background: white; box-shadow: 0 -8px 30px rgba(7,61,54,.22); outline: none; animation: chat-in .2s ease-out; }
+@keyframes chat-in { from { transform: translateY(24px); opacity: 0; } }
+.chat-header { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 16px; background: #073d36; color: white; }
+.chat-header > div { flex: 1; min-width: 0; }
+.chat-header h2 { margin: 0 0 3px; font-size: 14px; }
+.chat-header > button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: white; cursor: pointer; }
+.chat-header svg { width: 24px; height: 24px; }
+.chat-score { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0; color: #b8d2cc; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chat-score strong { color: #ffcf58; font-size: 13px; }
+.chat-last { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+.chat-score .ball-chip { min-width: 22px; height: 22px; font-size: 11px; }
+.chat-body { position: relative; flex: 1; min-height: 0; background: #f5f7f6; }
+.chat-messages { height: 100%; margin: 0; padding: 4px 12px 10px; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.chat-messages li { display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; }
+.chat-messages li.is-grouped { margin-top: 3px; }
+.chat-messages li.is-own { align-items: flex-end; }
+.chat-messages li.chat-empty { align-items: center; padding: 28px 12px; color: #71807d; font-size: 13px; text-align: center; }
+.chat-bubble { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 8px; max-width: 85%; padding: 7px 11px; border: 1px solid #e2e9e6; border-radius: 14px; background: white; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.chat-bubble strong { flex-basis: 100%; color: #286d5c; font-size: 12px; }
+.chat-bubble span { min-width: 0; }
+.chat-bubble time { margin-left: auto; color: #8b9b97; font-size: 10px; line-height: 1.8; white-space: nowrap; }
+.is-own .chat-bubble { border-color: #d3ece2; background: #dcf3e9; }
+.is-sending .chat-bubble { opacity: .65; }
+.is-failed .chat-bubble { border-color: #f0b9b2; background: #fff5f3; }
+.chat-messages small { margin-top: 2px; color: #8b9b97; font-size: 11px; text-align: right; }
+.chat-messages .is-failed small { color: #ad3d32; }
+.chat-messages small button { min-height: 32px; margin-left: 4px; padding: 0 8px; border: 0; background: transparent; color: #148568; font: inherit; font-weight: 800; cursor: pointer; }
+.chat-messages small button:disabled { opacity: .5; }
+.chat-jump { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); min-height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #073d36; color: white; font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.chat-notice { margin: 0; padding: 7px 16px; background: #fffaf0; color: #805d12; font-size: 12px; }
+.chat-composer { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid #e2e9e6; }
+.chat-composer input { min-height: 44px; padding: 9px 16px; border-radius: 22px; font-size: 16px; }
+.chat-composer button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #148568; color: white; cursor: pointer; }
+.chat-composer button:disabled { background: #cad7d2; cursor: default; }
+.chat-composer svg { width: 20px; height: 20px; }
+
+@media (max-width: 800px) {
+  .view-switch { position: sticky; top: 68px; z-index: 15; box-shadow: 0 6px 16px rgba(7,61,54,.08); }
+}
+
+/* Room to scroll everything above the sheet, so predictions stay usable while chatting. */
+.match-dashboard:has(.chat-sheet) .match-content { padding-bottom: calc(max(60dvh, 420px) + 16px); }
+
+@media (min-width: 900px) {
+  .chat-sheet { left: auto; right: 20px; bottom: 20px; width: 360px; height: min(560px, calc(100dvh - 110px)); border: 1px solid #e2e9e6; border-radius: 14px; }
+  .match-dashboard:has(.chat-sheet) .match-content { width: min(920px, calc(100% - 420px)); margin-right: 396px; padding-bottom: 56px; }
+}
 
 @media (max-width: 800px) {
   .match-content { width: 100%; padding: 30px 20px max(32px, env(safe-area-inset-bottom)); }

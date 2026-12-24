@@ -89,7 +89,6 @@ function AuthPanel({ mode, form, error, isSubmitting, onChange, onSubmit, onMode
           </button>
         </p>
       </div>
-      <small className="footer-note">SECURE AUTHENTICATION · FAN ACCOUNTS ARE ALWAYS NON-ADMIN</small>
     </section>
   );
 }
@@ -138,7 +137,7 @@ export function AuthForm() {
           <p>Follow the score, read the moment, and make every over count.</p>
         </div>
         <div className="hero-score">
-          <span className="live-dot" /> LIVE CENTRE <strong>·</strong> PHASE 1 PREVIEW
+          <span className="live-dot" /> LIVE CENTRE <strong>·</strong> T20 CRICKET
         </div>
       </section>
       <AuthPanel

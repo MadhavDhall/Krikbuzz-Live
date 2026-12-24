@@ -35,6 +35,17 @@ Predictions use `POST /api/matches/:id/predictions`,
 `GET /api/matches/:id/predictions/me`, and `GET /api/matches/:id/leaderboard`.
 Over scoring runs after the delivery is committed and is idempotent, so fan
 traffic never blocks or rolls back a ball write.
+Picks, leaderboard, and chat history are scoped to the current match cycle;
+older records remain stored. Prediction and chat POSTs accept an optional
+expected `cycle` and return `409` if it is stale. Chat history returns
+`{ cycle, messages }`; legacy chat without a known cycle remains archived.
+Fan chat uses `GET`/`POST /api/matches/:id/chat` and a `chat` WebSocket event.
+On the web it is a floating widget (not a tab) available across match views; sent
+messages render optimistically and are reconciled by the echoed `clientId`.
+Posting is limited to 5 messages per 10 seconds per user through Redis, then
+moderated by a local filter and, when `GROQ_API_KEY` is set, a Groq classifier
+(`GROQ_MODERATION_MODEL`, default `openai/gpt-oss-20b`) that fails open to the
+local filter. LLM clients live in `api/src/ai/`.
 
 ## Conventions
 

@@ -17,8 +17,27 @@ async function request(path, options = {}) {
   } catch {
     throw new ApiError('The live match service returned an unreadable response.', response.status);
   }
-  if (!response.ok) throw new ApiError(data.error ?? 'Unable to load match data.', response.status);
+  if (!response.ok) {
+    const error = new ApiError(data.error ?? 'Unable to load match data.', response.status);
+    error.retryAfterSeconds = data.retryAfterSeconds;
+    throw error;
+  }
   return data;
+}
+
+/** @param {string} matchId @returns {Promise<{cycle: number, messages: Array<object>}>} Recent chat messages, oldest first. */
+export function getChatMessages(matchId) {
+  return request(`/matches/${encodeURIComponent(matchId)}/chat`);
+}
+
+/** @param {string} matchId @param {string} text @param {string} clientId @param {number} cycle @returns {Promise<object>} The stored message. */
+export async function sendChatMessage(matchId, text, clientId, cycle) {
+  const { message } = await request(`/matches/${encodeURIComponent(matchId)}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, clientId, cycle }),
+  });
+  return message;
 }
 
 /** @returns {Promise<Array<object>>} Current match summaries. */
@@ -44,7 +63,7 @@ export function getMyPredictions(matchId) {
   return request(`/matches/${encodeURIComponent(matchId)}/predictions/me`);
 }
 
-/** @param {string} matchId @param {{ innings: number, over: number, bucket: string }} prediction @returns {Promise<object>} */
+/** @param {string} matchId @param {{ innings: number, over: number, bucket: string, cycle?: number }} prediction @returns {Promise<object>} */
 export function submitPrediction(matchId, prediction) {
   return request(`/matches/${encodeURIComponent(matchId)}/predictions`, {
     method: 'POST',
@@ -65,10 +84,17 @@ export function openMatchStream(matchId, onEvent, initialSince = 0) {
     const apiUrl = new URL(API_URL, window.location.origin);
     apiUrl.protocol = apiUrl.protocol === 'https:' ? 'wss:' : 'ws:';
     socket = new WebSocket(`${apiUrl.protocol}//${apiUrl.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`);
+    let subscribed = false;
     socket.addEventListener('message', (message) => {
       try {
         const event = JSON.parse(message.data);
         if (event.type === 'ball' && Number.isSafeInteger(event.ball?.seq)) since = event.ball.seq;
+        // The server sends presence once this socket has joined the room, so anything
+        // fetched from now on cannot miss a live event.
+        if (event.type === 'presence' && !subscribed) {
+          subscribed = true;
+          onEvent({ type: 'subscribed' });
+        }
         onEvent(event);
       } catch {
         // Ignore malformed realtime events; the next refresh or reconnect will recover state.

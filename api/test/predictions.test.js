@@ -13,7 +13,9 @@ const original = {
   ballFindMany: prisma.ball.findMany,
   predictionCreate: prisma.prediction.create,
   predictionFindMany: prisma.prediction.findMany,
+  predictionGroupBy: prisma.prediction.groupBy,
   predictionUpdateMany: prisma.prediction.updateMany,
+  userFindMany: prisma.user.findMany,
   transaction: prisma.$transaction,
 };
 
@@ -23,7 +25,9 @@ afterEach(() => {
   prisma.ball.findMany = original.ballFindMany;
   prisma.prediction.create = original.predictionCreate;
   prisma.prediction.findMany = original.predictionFindMany;
+  prisma.prediction.groupBy = original.predictionGroupBy;
   prisma.prediction.updateMany = original.predictionUpdateMany;
+  prisma.user.findMany = original.userFindMany;
   prisma.$transaction = original.transaction;
 });
 
@@ -83,7 +87,7 @@ describe('prediction API', () => {
 
     await request(createApp()).post('/api/matches/demo/predictions').send(pick).expect(401);
     await submit({ ...pick, bucket: '7' }).expect(400);
-    const response = await submit({ ...pick, userId: '99', cycle: 1 }).expect(201);
+    const response = await submit({ ...pick, userId: '99', cycle: 2 }).expect(201);
 
     expect(response.body.prediction).toMatchObject({ ...pick, cycle: 2, status: 'pending' });
     expect(prisma.prediction.create.mock.calls[0][0].data).toMatchObject({ userId: 7n, cycle: 2 });
@@ -101,6 +105,34 @@ describe('prediction API', () => {
 
     prisma.ball.findFirst = vi.fn().mockResolvedValue({ id: 1n });
     expect((await submit({ ...pick, innings: 2 }).expect(409)).body.error).toMatch(/locked/);
+  });
+
+  it('rejects a pick submitted for an earlier cycle', async () => {
+    prisma.match.findUnique = vi.fn().mockResolvedValue(match);
+    prisma.ball.findFirst = vi.fn();
+    expect((await submit({ ...pick, cycle: 1 }).expect(409)).body.error).toMatch(/restarted/);
+    expect(prisma.ball.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('scopes leaderboard and own picks to the current cycle', async () => {
+    prisma.match.findUnique = vi.fn().mockResolvedValue(match);
+    prisma.prediction.groupBy = vi.fn().mockResolvedValue([]);
+    prisma.prediction.findMany = vi.fn().mockResolvedValue([]);
+    prisma.user.findMany = vi.fn().mockResolvedValue([]);
+
+    const leaderboard = await request(createApp()).get('/api/matches/demo/leaderboard').expect(200);
+    const mine = await request(createApp()).get('/api/matches/demo/predictions/me')
+      .set('Authorization', authorization).expect(200);
+
+    expect(leaderboard.body.leaderboard).toEqual([]);
+    expect(mine.body).toEqual({ predictions: [], standing: null });
+    expect(prisma.prediction.groupBy).toHaveBeenCalledTimes(2);
+    expect(prisma.prediction.groupBy).toHaveBeenCalledWith(expect.objectContaining({
+      where: { matchId: 'demo', cycle: 2, pointsAwarded: { not: null } },
+    }));
+    expect(prisma.prediction.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { matchId: 'demo', cycle: 2, userId: 7n },
+    }));
   });
 
   it('settles only finished overs and never rescored rows', async () => {

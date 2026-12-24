@@ -16,6 +16,7 @@ const predictionSchema = z.object({
   innings: z.number().int().min(1).max(2),
   over: z.number().int().min(1).max(20),
   bucket: z.enum(BUCKETS),
+  cycle: z.number().int().positive().optional(),
 });
 const limitSchema = z.coerce.number().int().min(1).max(100).default(LEADERBOARD_DEFAULT_LIMIT);
 

@@ -5,7 +5,7 @@ import { config } from './config.js';
 import { prisma } from './db.js';
 import { startSimulator } from './simulator/runner.js';
 import { attachWebSocketHub } from './ws/hub.js';
-import { realtimeBus, matchCache } from './realtime/index.js';
+import { realtimeBus, matchCache, chatRateLimiter } from './realtime/index.js';
 
 /** @returns {import('node:http').Server} An HTTP server that can later host WebSockets. */
 export function createHttpServer() {
@@ -30,14 +30,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   });
 
   for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.once(signal, () => {
+    process.once(signal, async () => {
       stopSimulator();
-      server.close(async () => {
-        await server.realtimeHub?.close();
-        await Promise.all([realtimeBus.close(), matchCache.close()]);
-        await prisma.$disconnect();
-        process.exit(0);
-      });
+      // `node --watch` cannot restart until this process exits, so never wait for long.
+      setTimeout(() => process.exit(0), 3000).unref();
+      const closed = new Promise((resolve) => server.close(resolve));
+      // Open WebSockets keep the server from closing, so the hub has to go first.
+      await server.realtimeHub?.close();
+      await closed;
+      await Promise.all([realtimeBus.close(), matchCache.close(), chatRateLimiter.close()]);
+      await prisma.$disconnect();
+      process.exit(0);
     });
   }
 }

@@ -29,11 +29,14 @@ async function findMatch(matchId) {
  * Records one fan's prediction for an over that has not started.
  * @param {string} userId
  * @param {string} matchId
- * @param {{ innings: number, over: number, bucket: string }} input
+ * @param {{ innings: number, over: number, bucket: string, cycle?: number }} input
  * @returns {Promise<object>} The stored prediction.
  */
-export async function submitPrediction(userId, matchId, { innings, over, bucket }) {
+export async function submitPrediction(userId, matchId, { innings, over, bucket, cycle: expectedCycle }) {
   const match = await findMatch(matchId);
+  if (expectedCycle !== undefined && expectedCycle !== match.cycle) {
+    throw serviceError('The match has restarted. Please make a new prediction.', 409);
+  }
   if (over > match.formatOvers) throw serviceError(`over must be at most ${match.formatOvers}`, 400);
 
   // A request that passes this check was received before the over's first ball was committed.
@@ -57,10 +60,10 @@ export async function submitPrediction(userId, matchId, { innings, over, bucket 
   }
 }
 
-async function rankedFans(matchId) {
+async function rankedFans(matchId, cycle) {
   const groups = await prisma.prediction.groupBy({
     by: ['userId', 'pointsAwarded'],
-    where: { matchId, pointsAwarded: { not: null } },
+    where: { matchId, cycle, pointsAwarded: { not: null } },
     _count: { _all: true },
   });
   return rankLeaderboard(groups);
@@ -76,14 +79,14 @@ async function withNames(fans) {
 }
 
 /**
- * Returns the top fans for a match across all of its cycles.
+ * Returns the top fans for the current match cycle.
  * @param {string} matchId
  * @param {number} [limit]
  * @returns {Promise<Array<object>>}
  */
 export async function getLeaderboard(matchId, limit = LEADERBOARD_DEFAULT_LIMIT) {
-  await findMatch(matchId);
-  return withNames((await rankedFans(matchId)).slice(0, limit));
+  const { cycle } = await findMatch(matchId);
+  return withNames((await rankedFans(matchId, cycle)).slice(0, limit));
 }
 
 /**
@@ -93,14 +96,14 @@ export async function getLeaderboard(matchId, limit = LEADERBOARD_DEFAULT_LIMIT)
  * @returns {Promise<{ predictions: Array<object>, standing: object|null }>}
  */
 export async function getFanPredictions(userId, matchId) {
-  await findMatch(matchId);
+  const { cycle } = await findMatch(matchId);
   const [predictions, ranked] = await Promise.all([
     prisma.prediction.findMany({
-      where: { matchId, userId: BigInt(userId) },
-      orderBy: [{ cycle: 'desc' }, { innings: 'desc' }, { over: 'desc' }],
+      where: { matchId, cycle, userId: BigInt(userId) },
+      orderBy: [{ innings: 'desc' }, { over: 'desc' }],
       take: 50,
     }),
-    rankedFans(matchId),
+    rankedFans(matchId, cycle),
   ]);
   const own = ranked.find((fan) => fan.userId === String(userId));
   const [standing = null] = own ? await withNames([own]) : [];

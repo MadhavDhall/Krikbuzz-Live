@@ -56,7 +56,7 @@ function PredictionCard({ match, prediction, isBusy, message, onPick }) {
   );
 }
 
-function PredictionHistory({ predictions, cycle }) {
+function PredictionHistory({ predictions }) {
   return (
     <section className="data-card">
       <div className="section-title"><h3>Your picks</h3><span>Latest 8</span></div>
@@ -66,7 +66,7 @@ function PredictionHistory({ predictions, cycle }) {
             <li key={prediction.id}>
               <span>
                 <strong>Over {prediction.over}</strong>
-                <small>Innings {prediction.innings}{prediction.cycle === cycle ? '' : ' · earlier match'}</small>
+                <small>Innings {prediction.innings}</small>
               </span>
               <span>{bucketLabel(prediction.bucket)}</span>
               <span className={prediction.pointsAwarded ? 'points-won' : ''}>{resultText(prediction)}</span>
@@ -141,7 +141,7 @@ export function PredictionPanel({ match, resultsVersion }) {
     setIsBusy(true);
     setMessage('');
     try {
-      await submitPrediction(matchId, { ...open, bucket });
+      await submitPrediction(matchId, { ...open, bucket, cycle });
     } catch (submitError) {
       setMessage(submitError.message);
     } finally {
@@ -158,7 +158,7 @@ export function PredictionPanel({ match, resultsVersion }) {
     <div className="prediction-panel">
       {error && <div className="match-error" role="alert">{error}</div>}
       <PredictionCard match={match} prediction={current} isBusy={isBusy} message={message} onPick={pick} />
-      <PredictionHistory predictions={predictions} cycle={cycle} />
+      <PredictionHistory predictions={predictions} />
       <Leaderboard leaderboard={leaderboard} standing={standing} />
     </div>
   );

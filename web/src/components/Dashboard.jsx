@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { describeBall } from '../lib/balls.js';
 import { getMatch, getMatches, openMatchStream } from '../lib/matches.js';
+import { useMatchChat } from '../lib/useMatchChat.js';
 import { BrandMark } from './BrandMark.jsx';
+import { ChatWidget } from './ChatWidget.jsx';
 import { PredictionPanel } from './PredictionPanel.jsx';
 
 function MatchHeader({ match, onChange, matches }) {
@@ -111,19 +114,26 @@ function BowlingCard({ score }) {
   );
 }
 
-function BallFeed({ balls }) {
+function BallFeed({ balls, squads }) {
+  const surnames = new Map(squads.map(({ player }) => [player.id, player.name.split(' ').at(-1)]));
   return (
     <section className="data-card ball-feed">
       <div className="section-title"><h3>Ball-by-ball</h3><span>Latest deliveries</span></div>
       {balls.length ? (
         <ol>
-          {balls.map((ball) => (
-            <li key={`${ball.cycle}-${ball.seq}`}>
-              <span className="ball-number">{ball.over}.{ball.ballInOver}</span>
-              <span>{ball.commentary ?? 'Delivery recorded.'}</span>
-              <strong>{ball.runsOffBat + ball.extras}</strong>
-            </li>
-          ))}
+          {balls.map((ball) => {
+            const { label, tone } = describeBall(ball);
+            return (
+              <li key={`${ball.cycle}-${ball.seq}`}>
+                <span className="ball-number">{ball.over}.{ball.ballInOver}</span>
+                <span>
+                  <small>{surnames.get(ball.bowlerId)} to {surnames.get(ball.strikerId)}</small>
+                  {ball.commentary}
+                </span>
+                <strong className={`ball-chip ${tone}`}>{label}</strong>
+              </li>
+            );
+          })}
         </ol>
       ) : <p className="empty-feed">The first delivery is coming up.</p>}
     </section>
@@ -189,6 +199,10 @@ export function Dashboard({ user, onSignOut }) {
   const [isLoading, setIsLoading] = useState(true);
   const [view, setView] = useState('live');
   const [resultsVersion, setResultsVersion] = useState(0);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const activeMatch = match?.id === selectedId ? match : null;
+  const chat = useMatchChat(selectedId, activeMatch?.cycle ?? null);
+  const { add: addChat, reload: reloadChat } = chat;
 
   useEffect(() => {
     let active = true;
@@ -222,36 +236,45 @@ export function Dashboard({ user, onSignOut }) {
     }
     let active = true;
     let stream;
+    let latestCycle = 0;
 
-    async function refreshMatch() {
+    async function updateMatch() {
       try {
         const nextMatch = await getMatch(selectedId);
-        if (active) {
-          setMatch(nextMatch);
-          setError('');
-        }
-        if (active) {
-          const initialSince = nextMatch.recentBalls?.reduce(
-            (highest, ball) => Math.max(highest, Number(ball.seq) || 0),
-            0,
-          ) ?? 0;
-          stream = openMatchStream(selectedId, (event) => {
-            if (event.type === 'leaderboard' && active) setResultsVersion((version) => version + 1);
-            if (event.type === 'ball' || event.type === 'match_reset') {
-              void getMatch(selectedId).then((nextMatch) => {
-                if (active) setMatch(nextMatch);
-              }).catch((loadError) => {
-                if (active) setError(loadError.message);
-              });
-            }
-          }, initialSince);
-        }
+        if (!active || nextMatch.cycle < latestCycle) return null;
+        latestCycle = nextMatch.cycle;
+        setMatch(nextMatch);
+        setError('');
+        return nextMatch;
       } catch (loadError) {
         if (active) setError(loadError.message);
+        return null;
       } finally {
-        if (active) {
-          setIsLoading(false);
-        }
+        if (active) setIsLoading(false);
+      }
+    }
+
+    async function refreshMatch() {
+      const nextMatch = await updateMatch();
+      if (active && nextMatch) {
+        const initialSince = nextMatch.recentBalls?.reduce(
+          (highest, ball) => Math.max(highest, Number(ball.seq) || 0),
+          0,
+        ) ?? 0;
+        stream = openMatchStream(selectedId, (event) => {
+          if (event.type === 'leaderboard' && active) setResultsVersion((version) => version + 1);
+          if (event.type === 'subscribed' && active) {
+            void updateMatch();
+            void reloadChat(selectedId);
+          }
+          if (event.type === 'chat' && active) addChat(selectedId, [event.message]);
+          if (event.type === 'match_reset' && active && event.cycle > latestCycle) {
+            latestCycle = event.cycle;
+            setMatch(null);
+            setIsLoading(true);
+          }
+          if (active && (event.type === 'ball' || event.type === 'match_reset')) void updateMatch();
+        }, initialSince);
       }
     }
 
@@ -261,9 +284,8 @@ export function Dashboard({ user, onSignOut }) {
       active = false;
       stream?.close();
     };
-  }, [selectedId]);
+  }, [selectedId, addChat, reloadChat]);
 
-  const activeMatch = match?.id === selectedId ? match : null;
   const currentInnings = activeMatch?.innings?.[activeMatch.currentInnings - 1];
 
   return (
@@ -286,10 +308,10 @@ export function Dashboard({ user, onSignOut }) {
               <button type="button" aria-pressed={view === 'predict'} onClick={() => setView('predict')}>Predict &amp; ranks</button>
             </nav>
             {view === 'predict' ? (
-              <PredictionPanel key={activeMatch.id} match={activeMatch} resultsVersion={resultsVersion} />
+              <PredictionPanel key={`${activeMatch.id}:${activeMatch.cycle}`} match={activeMatch} resultsVersion={resultsVersion} />
             ) : (
               <>
-                <BallFeed balls={activeMatch.recentBalls ?? []} />
+                <BallFeed balls={activeMatch.recentBalls ?? []} squads={activeMatch.squads} />
                 <InningsSummary innings={activeMatch.innings} currentInnings={activeMatch.currentInnings} />
                 <div className="scorecards">
                   {currentInnings && <BattingCard score={currentInnings.score} />}
@@ -304,6 +326,15 @@ export function Dashboard({ user, onSignOut }) {
         )}
         {isLoading && !activeMatch && <p className="match-loading">Loading match centre…</p>}
       </div>
+      {activeMatch && (
+        <ChatWidget
+          key={`${activeMatch.id}:${activeMatch.cycle}`}
+          match={activeMatch}
+          chat={chat}
+          isOpen={isChatOpen}
+          onOpenChange={setIsChatOpen}
+        />
+      )}
     </main>
   );
 }
