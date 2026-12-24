@@ -72,7 +72,7 @@ multiple instances.
 Admins can open `http://localhost:5173/admin` to view the match state, start or
 pause it, and manually add a delivery while the simulator is disabled or paused.
 The API still enforces the admin role for every control. Match/player editing,
-user management, predictions, chat, and AI tools are not part of this phase.
+user management, chat, and AI tools are not available yet.
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -107,6 +107,40 @@ Docker Compose also includes API and Nginx-served web containers:
 docker compose up --build postgres redis api web
 ```
 
+The containers do not migrate the database on startup. Apply pending migrations
+with `docker compose run --rm api npx prisma migrate deploy`.
+
 Open `http://localhost:8080`. Set `RUN_SIMULATOR=true` on exactly one API replica;
 the Redis distributed lock prevents duplicate demo-match advancement.
+
+## Phase 4 predictions and leaderboard
+
+Open **Predict & ranks** in the match centre and pick how many runs the next over
+will produce: `0-5`, `6-10`, or `11+`. The exact range earns 10 points, a
+neighbouring range 3, and anything else 0. Each fan gets one pick per over, and
+it locks when the over's first ball is recorded.
+
+Overs are scored after the sixth legal ball. If an innings ends mid-over, the
+runs scored so far count; picks for overs that were never bowled are void. The
+leaderboard adds up points across every cycle of a match.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/matches/:id/predictions` | Signed-in pick `{ innings, over, bucket }`; `409` if locked or already made |
+| `GET /api/matches/:id/predictions/me` | Signed-in fan's recent picks and leaderboard position |
+| `GET /api/matches/:id/leaderboard?limit=20` | Top fans (limit 1-100) |
+
+The WebSocket feed sends a `leaderboard` event with the scored overs and the new
+top 20 after picks are settled.
+
+### Upgrading a database created before Phase 4
+
+The `match_admin_controls` migration was renamed so that an empty database can be
+migrated. A development database that applied the old name needs its history
+updated once, before `npm run db:migrate`, or Prisma will ask to reset it:
+
+```bash
+docker compose exec postgres psql -U krikbuzz -d krikbuzz -c \
+  "UPDATE _prisma_migrations SET migration_name='20261223134600_match_admin_controls' WHERE migration_name='20261223084402_match_admin_controls'"
+```
 

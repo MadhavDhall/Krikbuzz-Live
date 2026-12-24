@@ -1,11 +1,12 @@
 import { API_URL, ApiError } from './api.js';
 
-async function request(path) {
+async function request(path, options = {}) {
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
+      ...options,
       credentials: 'include',
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', ...options.headers },
     });
   } catch {
     throw new ApiError('Unable to reach the live match service. Please try again.', 0);
@@ -30,6 +31,26 @@ export async function getMatches() {
 export async function getMatch(matchId) {
   const { match } = await request(`/matches/${encodeURIComponent(matchId)}`);
   return match;
+}
+
+/** @param {string} matchId @returns {Promise<Array<object>>} Top fans for the match. */
+export async function getLeaderboard(matchId) {
+  const { leaderboard } = await request(`/matches/${encodeURIComponent(matchId)}/leaderboard`);
+  return leaderboard;
+}
+
+/** @param {string} matchId @returns {Promise<{ predictions: Array<object>, standing: object|null }>} */
+export function getMyPredictions(matchId) {
+  return request(`/matches/${encodeURIComponent(matchId)}/predictions/me`);
+}
+
+/** @param {string} matchId @param {{ innings: number, over: number, bucket: string }} prediction @returns {Promise<object>} */
+export function submitPrediction(matchId, prediction) {
+  return request(`/matches/${encodeURIComponent(matchId)}/predictions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(prediction),
+  });
 }
 
 /** @param {string} matchId @param {(event: object) => void} onEvent @param {number} [initialSince] @returns {{ close: () => void }} */

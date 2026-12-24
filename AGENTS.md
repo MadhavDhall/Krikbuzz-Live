@@ -31,6 +31,10 @@ deployments, enable the simulator on exactly one API instance.
 Admin match controls are mounted at `/api/admin`; they require both a valid
 session and the database-backed `is_admin` flag. The web admin portal lives at
 `/admin`.
+Predictions use `POST /api/matches/:id/predictions`,
+`GET /api/matches/:id/predictions/me`, and `GET /api/matches/:id/leaderboard`.
+Over scoring runs after the delivery is committed and is idempotent, so fan
+traffic never blocks or rolls back a ball write.
 
 ## Conventions
 

@@ -3,6 +3,7 @@ import { buildScorecard } from '../domain/scorecard.js';
 import { resolveDelivery } from '../domain/delivery.js';
 import { simulateDelivery } from '../simulator/model.js';
 import { realtimeBus, matchCache } from '../realtime/index.js';
+import { settleAndBroadcast } from './predictionService.js';
 
 function serviceError(message, status) {
   return Object.assign(new Error(message), { status });
@@ -154,6 +155,9 @@ export async function recordDelivery(matchId, override = null, { random = Math.r
         matchId,
         ball: JSON.parse(JSON.stringify(result.ball, (_key, item) => typeof item === 'bigint' ? String(item) : item)),
       });
+      const overEnded = result.ball.legalBall && result.ball.ballInOver === 6;
+      const inningsEnded = result.match.status === 'completed' || result.match.currentInnings !== result.ball.innings;
+      if (overEnded || inningsEnded) await settleAndBroadcast(matchId);
       return result;
     } catch (error) {
       if (['P2034', 'P2002'].includes(error.code) && attempt < 2) continue;

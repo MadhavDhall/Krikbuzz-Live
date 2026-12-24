@@ -5,6 +5,7 @@ import { requireAuth } from '../auth.js';
 import { requireAdmin } from '../middleware/roles.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { buildScorecard } from '../domain/scorecard.js';
+import { nextOpenOver } from '../domain/predictions.js';
 import { recordDelivery } from '../services/ballService.js';
 import { matchCache } from '../realtime/index.js';
 
@@ -128,6 +129,7 @@ matchesRouter.get('/:id', asyncHandler(async (request, response) => {
       innings,
       players: match.squads,
       recentBalls: balls.slice(-12).reverse(),
+      openOver: nextOpenOver(match, balls),
     },
   });
   await matchCache.setMatch(request.params.id, payload);

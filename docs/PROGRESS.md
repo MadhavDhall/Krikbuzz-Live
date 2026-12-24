@@ -25,11 +25,13 @@
 - [x] Promoted the existing local account to admin, enabled the simulator on one API instance, and verified that the live demo score advances automatically.
 - [x] Enabled trusted-LAN device testing through Vite's same-origin API and WebSocket proxies.
 - [x] Simplified the match centre, put ball-by-ball updates ahead of scorecards, and moved account details into the navbar profile menu.
+- [x] Completed Phase 4: over predictions, automatic scoring, and a live fan leaderboard.
 
 ## Next
 
-- Begin Phase 4: predictions, automatic over scoring, fan leaderboard, and locked-over rules.
-- Continue responsive match-centre verification at 390px and 1440px with the WebSocket path.
+- Begin Phase 5: fan chat, Redis rate limit, and moderation.
+- Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
+- Run `prisma migrate deploy` on the EC2 database before starting the Phase 4 API there.
 - Recreate existing PostgreSQL and Redis containers to apply their loopback-only port bindings.
 
 ## Decisions log
@@ -110,4 +112,21 @@
 - WebSocket delivery uses the existing match-wide monotonic `seq` cursor; reconnect replay catches the database before draining live events.
 - A slow socket is closed with a backpressure code instead of allowing buffered output to stall other rooms.
 - Redis cache entries are short-lived (5 seconds) and are invalidated after every delivery or cycle reset.
+
+## Phase 4 completed
+
+- [x] Added the `predictions` table and migration, with one pick per fan, match, cycle, innings, and over.
+- [x] Added pure scoring, locking, and ranking rules, plus the submit, own-picks, and leaderboard endpoints.
+- [x] Added automatic over scoring and a `leaderboard` WebSocket event.
+- [x] Added the phone-first "Predict & ranks" view in the match centre.
+- [x] Fixed duplicate WebSocket delivery: each instance was receiving its own Redis messages a second time.
+- [x] Fixed migration order so an empty database migrates cleanly.
+
+## Decisions log (Phase 4)
+
+- Scoring runs after the ball commits, not inside its transaction, so fan traffic cannot abort a ball write; it is idempotent and catches up if a run is missed.
+- An over cut short by the innings ending scores the runs it had; an over never bowled is void, so no pick stays pending.
+- The leaderboard totals every cycle of a match, so the looping demo does not wipe fans' points.
+- A demo restart takes its own simulator tick so fans can predict the first over of the new cycle.
+- `actual_runs` is stored on each prediction so results can be shown without rereading the ball log.
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getMatch, getMatches, openMatchStream } from '../lib/matches.js';
 import { BrandMark } from './BrandMark.jsx';
+import { PredictionPanel } from './PredictionPanel.jsx';
 
 function MatchHeader({ match, onChange, matches }) {
   return (
@@ -186,6 +187,8 @@ export function Dashboard({ user, onSignOut }) {
   const [match, setMatch] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [view, setView] = useState('live');
+  const [resultsVersion, setResultsVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -233,6 +236,7 @@ export function Dashboard({ user, onSignOut }) {
             0,
           ) ?? 0;
           stream = openMatchStream(selectedId, (event) => {
+            if (event.type === 'leaderboard' && active) setResultsVersion((version) => version + 1);
             if (event.type === 'ball' || event.type === 'match_reset') {
               void getMatch(selectedId).then((nextMatch) => {
                 if (active) setMatch(nextMatch);
@@ -277,12 +281,22 @@ export function Dashboard({ user, onSignOut }) {
           <>
             <MatchHeader match={activeMatch} matches={matches} onChange={setSelectedId} />
             <ScoreSummary match={activeMatch} />
-            <BallFeed balls={activeMatch.recentBalls ?? []} />
-            <InningsSummary innings={activeMatch.innings} currentInnings={activeMatch.currentInnings} />
-            <div className="scorecards">
-              {currentInnings && <BattingCard score={currentInnings.score} />}
-              {currentInnings && <BowlingCard score={currentInnings.score} />}
-            </div>
+            <nav className="view-switch" aria-label="Match centre view">
+              <button type="button" aria-pressed={view === 'live'} onClick={() => setView('live')}>Live</button>
+              <button type="button" aria-pressed={view === 'predict'} onClick={() => setView('predict')}>Predict &amp; ranks</button>
+            </nav>
+            {view === 'predict' ? (
+              <PredictionPanel key={activeMatch.id} match={activeMatch} resultsVersion={resultsVersion} />
+            ) : (
+              <>
+                <BallFeed balls={activeMatch.recentBalls ?? []} />
+                <InningsSummary innings={activeMatch.innings} currentInnings={activeMatch.currentInnings} />
+                <div className="scorecards">
+                  {currentInnings && <BattingCard score={currentInnings.score} />}
+                  {currentInnings && <BowlingCard score={currentInnings.score} />}
+                </div>
+              </>
+            )}
           </>
         )}
         {!activeMatch && !isLoading && !error && (

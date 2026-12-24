@@ -255,6 +255,31 @@ button { touch-action: manipulation; }
 .empty-match { background: white; border: 1px solid #e2e9e6; border-radius: 8px; padding: 32px; }
 .empty-match h2 { font-size: 20px; margin: 0 0 8px; }
 .empty-match p { color: #71807d; margin: 0; font-size: 13px; line-height: 1.5; }
+.view-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 16px; padding: 4px; background: #e8f3ef; border: 1px solid #d6e8e1; border-radius: 8px; }
+.view-switch button { min-height: 44px; border: 0; border-radius: 6px; background: transparent; color: #306c5d; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.view-switch button[aria-pressed="true"] { background: #073d36; color: white; }
+.prediction-panel { display: grid; gap: 12px; min-width: 0; margin-top: 12px; }
+.prediction-panel .match-error { margin: 0; }
+.bucket-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bucket-options button { display: grid; gap: 2px; min-height: 68px; place-content: center; border: 1px solid #d5dfdc; border-radius: 8px; background: white; color: #152322; font: inherit; cursor: pointer; }
+.bucket-options button strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.bucket-options button span { font-size: 11px; color: #71807d; }
+.bucket-options button:hover:enabled { border-color: #148568; }
+.bucket-options button:disabled { cursor: default; opacity: .45; }
+.bucket-options button[aria-pressed="true"] { border-color: #073d36; background: #073d36; color: white; opacity: 1; }
+.bucket-options button[aria-pressed="true"] span { color: #a8c9c1; }
+.prediction-note { margin: 12px 0 0; color: #71807d; font-size: 13px; line-height: 1.5; }
+.prediction-list { list-style: none; padding: 0; margin: 0; }
+.prediction-list li { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.4fr); gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #eef2f0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.prediction-list li:first-child { border-top: 0; }
+.prediction-list li > span:first-child { display: grid; gap: 2px; }
+.prediction-list li > span:last-child { text-align: right; color: #71807d; }
+.prediction-list small { color: #8b9b97; font-size: 11px; }
+.prediction-list li > span.points-won { color: #148568; font-weight: 800; }
+.data-card table.leaderboard-table { min-width: 0; table-layout: fixed; font-size: 13px; }
+.leaderboard-table th:first-child { width: 52%; }
+.data-card table.leaderboard-table td:first-child { overflow: hidden; text-overflow: ellipsis; }
+.leaderboard-table tr.is-you { background: #e8f3ef; }
 .match-dashboard .account-strip { margin-top: 38px; }
 
 @media (max-width: 800px) {

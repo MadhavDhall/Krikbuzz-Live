@@ -74,9 +74,9 @@ export function startSimulator() {
       }
       const match = await prisma.match.findUnique({ where: { id: 'demo' } });
       if (!match) throw new Error('Demo match is missing; run the database seed first');
+      // The restart takes its own tick so fans can predict the new cycle's first over.
       if (match.status === 'completed') await restartCompletedMatch(match.id);
-      else if (match.status !== 'live') return;
-      await recordDelivery(match.id);
+      else if (match.status === 'live') await recordDelivery(match.id);
     },
   });
   activeRunner.start();

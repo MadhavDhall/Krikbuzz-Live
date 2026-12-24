@@ -1,4 +1,5 @@
 import Redis from 'ioredis';
+import { randomUUID } from 'node:crypto';
 
 /**
  * Creates a Redis-backed event bus with an in-process fallback.
@@ -7,6 +8,8 @@ import Redis from 'ioredis';
  */
 export function createEventBus({ redisUrl, logger = console, enabled = true }) {
   const listeners = new Set();
+  // Local listeners are called directly, so Redis echoes of our own events must be skipped.
+  const origin = randomUUID();
   let publisher = null;
   let subscriber = null;
 
@@ -31,8 +34,9 @@ export function createEventBus({ redisUrl, logger = console, enabled = true }) {
   if (subscriber) {
     subscriber.on('pmessage', (_pattern, channel, payload) => {
       try {
-        const event = JSON.parse(payload);
-        for (const listener of listeners) listener(channel, event);
+        const message = JSON.parse(payload);
+        if (message.origin === origin) return;
+        for (const listener of listeners) listener(channel, message.event);
       } catch (error) {
         logger.warn('Ignoring malformed realtime event', error.message);
       }
@@ -43,7 +47,7 @@ export function createEventBus({ redisUrl, logger = console, enabled = true }) {
     async publish(channel, event) {
       for (const listener of listeners) listener(channel, event);
       if (publisher?.status === 'ready') {
-        await publisher.publish(channel, JSON.stringify(event)).catch((error) => {
+        await publisher.publish(channel, JSON.stringify({ origin, event })).catch((error) => {
           logger.warn('Redis publish failed', error.message);
         });
       }
