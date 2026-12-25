@@ -1,0 +1,37 @@
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${PRODUCTION_POSTGRES_PASSWORD:?Set PRODUCTION_POSTGRES_PASSWORD}
+    ports: !reset []
+    restart: unless-stopped
+
+  redis:
+    ports: !reset []
+    restart: unless-stopped
+
+  migrate:
+    environment:
+      DATABASE_URL: ${PRODUCTION_DATABASE_URL:?Set PRODUCTION_DATABASE_URL}
+      JWT_SECRET: ${PRODUCTION_JWT_SECRET:?Set PRODUCTION_JWT_SECRET}
+      POSTGRES_PASSWORD: ${PRODUCTION_POSTGRES_PASSWORD:?Set PRODUCTION_POSTGRES_PASSWORD}
+      CORS_ORIGIN: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN}
+    command: /bin/sh -c "node scripts/check-cloud-env.js && npx prisma migrate deploy && node prisma/seed.js"
+
+  api-1:
+    environment:
+      DATABASE_URL: ${PRODUCTION_DATABASE_URL:?Set PRODUCTION_DATABASE_URL}
+      JWT_SECRET: ${PRODUCTION_JWT_SECRET:?Set PRODUCTION_JWT_SECRET}
+      CORS_ORIGIN: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN}
+    restart: unless-stopped
+
+  api-2:
+    environment:
+      DATABASE_URL: ${PRODUCTION_DATABASE_URL:?Set PRODUCTION_DATABASE_URL}
+      JWT_SECRET: ${PRODUCTION_JWT_SECRET:?Set PRODUCTION_JWT_SECRET}
+      CORS_ORIGIN: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN}
+    restart: unless-stopped
+
+  web:
+    ports: !override
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped

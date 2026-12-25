@@ -101,17 +101,103 @@ npm run test:ws-load
 
 The benchmark verifies reconnect replay and prints min/p50/p95/p99 fan-out latency.
 
-Docker Compose also includes API and Nginx-served web containers:
+Docker Compose also includes two API replicas and an Nginx-served web container:
 
 ```bash
-docker compose up --build postgres redis api web
+cp .env.example .env
+docker compose --profile prod up --build
 ```
 
-The containers do not migrate the database on startup. Apply pending migrations
-with `docker compose run --rm api npx prisma migrate deploy`.
+The local production-like profile runs the migration and idempotent seed service once,
+then starts `api-1`, `api-2`, Redis, PostgreSQL, and Nginx. The simulator is
+enabled on `api-1` only; Redis coordination prevents duplicate match advancement.
+Nginx load-balances REST and WebSocket traffic across both API replicas.
+The seeded demo is scheduled; an administrator must start it before it advances.
 
-Open `http://localhost:8080`. Set `RUN_SIMULATOR=true` on exactly one API replica;
-the Redis distributed lock prevents duplicate demo-match advancement.
+Open `http://localhost:8080`. These local defaults are not safe for a public
+deployment. See the EC2 instructions below for required secrets and TLS.
+
+Run the deployed-stack smoke check after the containers are healthy:
+
+```bash
+cd api
+npm run test:smoke
+```
+
+This checks HTTP and a WebSocket subscription. Set
+`BASE_URL=https://your-domain.example` to test HTTPS and WSS.
+
+### EC2 deployment
+
+The cloud override requires Docker Compose 2.24.4 or newer. Use a dedicated EC2
+host with Docker, Compose, host Nginx, a public domain pointing at the host, and
+ports 80 and 443 allowed by its security group and firewall. Restrict SSH to
+trusted administrators. PostgreSQL and Redis have no published ports in the
+cloud override; the web container listens only on the host's loopback interface.
+
+1. Copy `deploy/cloud.env.example` outside the repository, for example to
+   `/etc/krikbuzz/production.env`, readable only by the deploying administrator
+   (`chmod 600`). Set a unique random hex database password in both database
+   fields, a different long random JWT secret, and the exact HTTPS origin.
+   `openssl rand -hex 32` generates a suitable value. Never commit the file.
+   The password only initializes a **new** PostgreSQL volume; changing this
+   setting does not rotate an existing database password.
+2. On the host, in the project directory, apply migrations and launch:
+
+   ```bash
+   docker compose --env-file /etc/krikbuzz/production.env \
+     -f docker-compose.yml -f docker-compose.cloud.yml \
+     --profile prod up --build -d
+   ```
+
+3. Configure host Nginx for your domain and proxy to `127.0.0.1:8080`.
+   Before obtaining a certificate, an HTTP server block can use:
+
+   ```nginx
+   server {
+     listen 80;
+     server_name your-domain.example;
+     location / {
+       proxy_pass http://127.0.0.1:8080;
+       proxy_http_version 1.1;
+       proxy_set_header Host $host;
+       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header X-Forwarded-Proto $scheme;
+     }
+     location /ws {
+       proxy_pass http://127.0.0.1:8080;
+       proxy_http_version 1.1;
+       proxy_set_header Upgrade $http_upgrade;
+       proxy_set_header Connection "upgrade";
+       proxy_set_header Host $host;
+       proxy_read_timeout 75s;
+     }
+   }
+   ```
+
+4. Validate and reload Nginx, then obtain and install a trusted certificate
+   (for example with `certbot --nginx -d your-domain.example`). Verify HTTP
+   redirects to HTTPS, automatic certificate renewal, and the smoke check over
+   HTTPS/WSS before sharing the site. Production cookies require HTTPS.
+
+### Cross-replica verification
+
+This test **changes the demo match** and creates then deletes a temporary admin
+user. Run it only on a fresh, disposable database with the simulator disabled:
+
+```bash
+POSTGRES_HOST_PORT=15433 REDIS_HOST_PORT=16379 WEB_HOST_PORT=18080 \
+  RUN_SIMULATOR=false docker compose -p krikbuzz-replica-test --profile prod up --build -d
+docker compose -p krikbuzz-replica-test --profile prod \
+  exec -e PHASE8_DISPOSABLE=1 api-1 npm run test:replicas
+```
+
+It connects directly to each API replica, sends a ball through `api-1` and a
+chat message through `api-2`, and verifies both events arrive at both sockets.
+It refuses to run unless the demo match is newly seeded and scheduled. The
+separate project name creates separate test volumes; `docker compose -p
+krikbuzz-replica-test --profile prod down -v` removes those test volumes after
+you have verified they contain no data you want to keep.
 
 ## Phase 4 predictions and leaderboard
 

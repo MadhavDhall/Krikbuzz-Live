@@ -4,7 +4,7 @@
 
 - [x] Day 1: setup, DB schema, auth (signup/login/roles)
 - [x] Day 2: ball simulator, balls API, scorecard logic, `?since=` replay
-- [x] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx, first deploy to EC2
+- [ ] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx; current EC2 deployment remains unverified
 - [x] Day 4: predictions, leaderboard, chat with rate limit
 - [x] Day 5: AI features (commentary, ask, moderation), UI polish, docs, fixes
 
@@ -34,13 +34,16 @@
 - [x] Completed Phase 7: added WebSocket connection/catch-up state, exponential reconnect backoff, cursor replay, and realtime event deduplication.
 - [x] Added mobile-first match UX improvements: sticky live score, viewer/connection pill, over strip, loading skeletons, retry actions, visible focus rings, live score regions, and a fixed bottom view navigation.
 - [x] Verified the frontend production build and all 51 API tests.
+- [x] Prepared Phase 8: added two API replicas, migration/seed startup, healthchecks, Nginx REST/WebSocket load balancing, cloud configuration, and smoke tests.
+- [x] Verified a fresh isolated Compose stack, matching ball and chat events on both replicas, a replica restart, and cloud preflight/migration on a disposable database.
+- [x] Passed 57 API tests and the frontend production build.
 
 ## Next
 
+- Confirm the EC2 target and authorization, configure DNS/TLS and production secrets, deploy, and verify HTTPS/WSS; Phase 8 is not complete until this succeeds.
+- Review the npm build's reported dependency advisories before exposing the service publicly.
 - The Groq key remains quota-limited (10 requests/minute and 100/day in the current tier); upgrade before real traffic or AI features will fall back to grounded templates.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
-- Run `prisma migrate deploy` and regenerate the Prisma client on EC2 before starting the updated API.
-- Recreate existing PostgreSQL and Redis containers to apply their loopback-only port bindings.
 
 ## Decisions log
 
@@ -70,6 +73,8 @@
 - The demo simulator uses a Redis distributed lock so only one API replica advances the match.
 - Proxy LAN browser traffic through Vite on the same origin; this avoids device-local `localhost` URLs and credentialed CORS configuration.
 - Bind Compose PostgreSQL and Redis ports to loopback to avoid exposing development databases on the network.
+- Cloud Compose requires explicit, preflight-validated secrets and HTTPS origin, publishes no database ports, and expects host Nginx to terminate TLS.
+- Run cross-replica delivery verification on a separate disposable database because the test advances the demo match.
 - Keep the live feed directly below the score and account actions in the navbar so match updates remain the focus.
 
 ## Phase 1 completed

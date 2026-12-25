@@ -24,7 +24,10 @@ The API accepts the optional `CORS_ORIGIN` environment variable for the web
 frontend origin; it defaults to `http://localhost:5173` for local development.
 Vite proxies `/api` and `/ws` to the local API; use `npm run dev -- --host
 0.0.0.0` in `web/` for trusted-LAN device testing. Compose publishes PostgreSQL
-and Redis on loopback only.
+and Redis on loopback only. The Compose `prod` profile provides two APIs, an
+Nginx frontend, and a migration/seed job. The cloud override requires explicit
+production database, JWT and origin settings, removes database host ports, and
+expects host HTTPS termination; see the README before deploying.
 `RUN_SIMULATOR=true` enables the demo-match loop, and `SIMULATOR_INTERVAL_MS`
 controls its 250-3000 ms interval (default 2500 ms). In multi-instance
 deployments, enable the simulator on exactly one API instance.

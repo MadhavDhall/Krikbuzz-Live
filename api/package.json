@@ -7,6 +7,8 @@
     "start": "node src/server.js",
     "test": "vitest run --config ./vitest.config.js",
     "test:ws-load": "node scripts/ws-load-test.js",
+    "test:smoke": "node scripts/smoke-test.js",
+    "test:replicas": "node scripts/test-replicas.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "node prisma/seed.js"
