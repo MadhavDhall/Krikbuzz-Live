@@ -4,7 +4,7 @@
 
 - [x] Day 1: setup, DB schema, auth (signup/login/roles)
 - [x] Day 2: ball simulator, balls API, scorecard logic, `?since=` replay
-- [ ] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx; current EC2 deployment remains unverified
+- [x] Day 3: WebSocket hub, Redis pub/sub, reconnect replay, Dockerfiles + Nginx; deployed and verified on EC2 with HTTPS/WSS
 - [x] Day 4: predictions, leaderboard, chat with rate limit
 - [x] Day 5: AI features (commentary, ask, moderation), UI polish, docs, fixes
 
@@ -40,12 +40,15 @@
 - [x] Added a shared per-match AI ball commentary switch, defaulting off and resetting on every match cycle; template commentary remains available.
 - [x] Applied the local Prisma migration, regenerated the client, restarted the local API, and verified the current match reports AI commentary off.
 - [x] Passed 59 API tests, the web build, and a phone-size toggle check with mocked authentication and setting changes.
+- [x] Deployed Phase 8 to AWS EC2 (`ap-southeast-2`, `t3.small`, `i-02427c6723a65b0c9`) with Docker Compose cloud override, 2 healthy API replicas, Postgres, Redis, loopback-only Nginx container, host Nginx TLS termination (`https://3-104-220-151.sslip.io`), and SSM Parameter Store for `GROQ_API_KEY`.
+- [x] Verified HTTP-to-HTTPS redirect, HSTS/CSP/CORS headers, active `certbot.timer` (89 days valid), and passing external `api/scripts/smoke-test.js` over HTTPS/WSS.
+- [x] Promoted the initial production user account (`id = 1`) to `is_admin = true` in Postgres on EC2.
 
 ## Next
 
-- Confirm the EC2 target and authorization, configure DNS/TLS and production secrets, deploy, and verify HTTPS/WSS; Phase 8 is not complete until this succeeds.
-- Review the npm build's reported dependency advisories before exposing the service publicly.
-- Apply the new migration and restart other API instances before deploying; other Groq features may still consume credits.
+- Start the live `demo` match from `https://3-104-220-151.sslip.io/admin` and verify live ball/chat/prediction updates.
+- Swap `3-104-220-151.sslip.io` for a custom domain (and optional Elastic IP) if a permanent URL is needed.
+- Review the npm build's reported dependency advisories before wide public launch.
 - The Groq key remains quota-limited (10 requests/minute and 100/day in the current tier); upgrade before real traffic or AI features will fall back to grounded templates.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
@@ -82,6 +85,11 @@
 - Keep the mobile bottom navigation at its intended height so it does not block the commentary control.
 - Run cross-replica delivery verification on a separate disposable database because the test advances the demo match.
 - Keep the live feed directly below the score and account actions in the navbar so match updates remain the focus.
+- Deploy to `ap-southeast-2` (Sydney) because the AWS Organization SCP (`p-2k3181rf`) explicitly denies `ap-south-1` (Mumbai).
+- Use `t3.small` with `CpuCredits=standard`, a 25 GiB encrypted `gp3` root volume, and a 2 GiB swapfile to balance RAM headroom with predictable free-tier cost.
+- Manage the EC2 instance solely through AWS Systems Manager with IMDSv2 (`HttpPutResponseHopLimit=2`) and security group ingress limited to TCP 80/443 (no SSH port 22).
+- Store `GROQ_API_KEY` in SSM Parameter Store (`SecureString` `/krikbuzz/groq-api-key`) and generate Postgres/JWT secrets on the host so secrets never appear in logs or git.
+- Use `3-104-220-151.sslip.io` with Certbot Let's Encrypt TLS to satisfy HTTPS cookie and preflight checks immediately without custom DNS setup.
 
 ## Phase 1 completed
 
