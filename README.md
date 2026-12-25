@@ -3,6 +3,8 @@
 Krikbuzz Live is a real-time cricket match centre for live scoreboards,
 ball-by-ball updates, predictions, leaderboards, fan chat, and match AI.
 
+**Live demo:** https://3-104-220-151.sslip.io (hosted on AWS EC2, `ap-southeast-2`, with HTTPS/WSS)
+
 ## How to run locally
 
 1. Copy `api/.env.example` to `api/.env`.
@@ -128,6 +130,11 @@ This checks HTTP and a WebSocket subscription. Set
 `BASE_URL=https://your-domain.example` to test HTTPS and WSS.
 
 ### EC2 deployment
+
+The current deployment is live at https://3-104-220-151.sslip.io (AWS EC2
+`t3.small` in `ap-southeast-2`, HTTPS/WSS via host Nginx + Certbot). Replace
+the `sslip.io` hostname with a custom domain and static IP if you need a
+permanent URL.
 
 The cloud override requires Docker Compose 2.24.4 or newer. Use a dedicated EC2
 host with Docker, Compose, host Nginx, a public domain pointing at the host, and

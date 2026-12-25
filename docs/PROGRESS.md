@@ -43,6 +43,7 @@
 - [x] Deployed Phase 8 to AWS EC2 (`ap-southeast-2`, `t3.small`, `i-02427c6723a65b0c9`) with Docker Compose cloud override, 2 healthy API replicas, Postgres, Redis, loopback-only Nginx container, host Nginx TLS termination (`https://3-104-220-151.sslip.io`), and SSM Parameter Store for `GROQ_API_KEY`.
 - [x] Verified HTTP-to-HTTPS redirect, HSTS/CSP/CORS headers, active `certbot.timer` (89 days valid), and passing external `api/scripts/smoke-test.js` over HTTPS/WSS.
 - [x] Promoted the initial production user account (`id = 1`) to `is_admin = true` in Postgres on EC2.
+- [x] Added the live hosted URL (`https://3-104-220-151.sslip.io`) to `README.md` under the intro and EC2 deployment section.
 
 ## Next
 
