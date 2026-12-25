@@ -61,6 +61,15 @@ export function askMatch(matchId, question) {
   });
 }
 
+/** @param {string} matchId @param {boolean} enabled @param {number} cycle @returns {Promise<{enabled: boolean, cycle: number}>} */
+export function setCommentaryEnabled(matchId, enabled, cycle) {
+  return request(`/matches/${encodeURIComponent(matchId)}/commentary-settings`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled, cycle }),
+  });
+}
+
 /** @param {string} matchId @returns {Promise<Array<object>>} Summaries for the current cycle. */
 export async function getInningsSummaries(matchId) {
   const { summaries } = await request(`/matches/${encodeURIComponent(matchId)}/summaries`);

@@ -37,11 +37,15 @@
 - [x] Prepared Phase 8: added two API replicas, migration/seed startup, healthchecks, Nginx REST/WebSocket load balancing, cloud configuration, and smoke tests.
 - [x] Verified a fresh isolated Compose stack, matching ball and chat events on both replicas, a replica restart, and cloud preflight/migration on a disposable database.
 - [x] Passed 57 API tests and the frontend production build.
+- [x] Added a shared per-match AI ball commentary switch, defaulting off and resetting on every match cycle; template commentary remains available.
+- [x] Applied the local Prisma migration, regenerated the client, restarted the local API, and verified the current match reports AI commentary off.
+- [x] Passed 59 API tests, the web build, and a phone-size toggle check with mocked authentication and setting changes.
 
 ## Next
 
 - Confirm the EC2 target and authorization, configure DNS/TLS and production secrets, deploy, and verify HTTPS/WSS; Phase 8 is not complete until this succeeds.
 - Review the npm build's reported dependency advisories before exposing the service publicly.
+- Apply the new migration and restart other API instances before deploying; other Groq features may still consume credits.
 - The Groq key remains quota-limited (10 requests/minute and 100/day in the current tier); upgrade before real traffic or AI features will fall back to grounded templates.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
@@ -74,6 +78,8 @@
 - Proxy LAN browser traffic through Vite on the same origin; this avoids device-local `localhost` URLs and credentialed CORS configuration.
 - Bind Compose PostgreSQL and Redis ports to loopback to avoid exposing development databases on the network.
 - Cloud Compose requires explicit, preflight-validated secrets and HTTPS origin, publishes no database ports, and expects host Nginx to terminate TLS.
+- Let any signed-in fan toggle shared AI ball commentary for the current cycle as requested; this saves credits by default but any fan can enable credit-consuming calls.
+- Keep the mobile bottom navigation at its intended height so it does not block the commentary control.
 - Run cross-replica delivery verification on a separate disposable database because the test advances the demo match.
 - Keep the live feed directly below the score and account actions in the navbar so match updates remain the focus.
 

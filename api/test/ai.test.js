@@ -1,4 +1,5 @@
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createGroqClient } from '../src/ai/llmClient.js';
 import { createApp } from '../src/app.js';
@@ -7,6 +8,7 @@ import { checkQuestionScope, buildMatchFactSheet, verifyNumericClaims } from '..
 import { matchCache, realtimeBus } from '../src/realtime/index.js';
 import { createAIRouter } from '../src/routes/ai.js';
 import { createAIService } from '../src/services/aiService.js';
+import { config } from '../src/config.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -28,7 +30,7 @@ describe('Groq JSON client', () => {
 describe('ball commentary', () => {
   it('persists and broadcasts generated commentary and invalidates the match cache', async () => {
     const match = {
-      id: 'demo', cycle: 1, title: 'Demo', venue: 'Test', status: 'live',
+      id: 'demo', cycle: 1, aiCommentaryEnabled: true, title: 'Demo', venue: 'Test', status: 'live',
       teamAId: 10n, teamBId: 20n, teamA: { name: 'India' }, teamB: { name: 'Australia' },
       formatOvers: 20, currentInnings: 1, targetRuns: null,
       squads: [
@@ -76,6 +78,32 @@ describe('ball commentary', () => {
       ...ball, cycle: 0, commentary: 'FOUR! Finds the boundary.',
     })).resolves.toBe('FOUR! Finds the boundary.');
     expect(commentaryLlm.completeJson).not.toHaveBeenCalled();
+    vi.spyOn(prisma.match, 'findUnique').mockResolvedValue({ ...match, aiCommentaryEnabled: false });
+    await createAIService({ commentaryLlm }).generateCommentary('demo', { ...ball, commentary: 'Four.' });
+    expect(commentaryLlm.completeJson).not.toHaveBeenCalled();
+  });
+
+  it('does not call the provider for queued balls after commentary is disabled', async () => {
+    let release;
+    const firstCall = new Promise((resolve) => { release = resolve; });
+    const match = { cycle: 1, aiCommentaryEnabled: true, teamAId: 1n, teamBId: 2n,
+      teamA: { name: 'A' }, teamB: { name: 'B' }, currentInnings: 1, formatOvers: 20, squads: [] };
+    const ball = { id: 1n, cycle: 1, seq: 1, innings: 1, over: 1, ballInOver: 1, runsOffBat: 0,
+      extras: 0, extraType: 'none', legalBall: true, commentary: 'Dot ball.' };
+    const findMatch = vi.spyOn(prisma.match, 'findUnique').mockResolvedValue(match);
+    vi.spyOn(prisma.ball, 'findMany').mockResolvedValue([]);
+    vi.spyOn(prisma.ball, 'update').mockResolvedValue({});
+    vi.spyOn(matchCache, 'invalidateMatch').mockResolvedValue();
+    vi.spyOn(realtimeBus, 'publish').mockResolvedValue();
+    const commentaryLlm = { completeJson: vi.fn().mockReturnValue(firstCall) };
+    const service = createAIService({ commentaryLlm, queueConcurrency: 1 });
+    const first = service.generateCommentary('demo', ball);
+    await vi.waitFor(() => expect(commentaryLlm.completeJson).toHaveBeenCalledOnce());
+    const second = service.generateCommentary('demo', { ...ball, id: 2n, seq: 2 });
+    findMatch.mockResolvedValue({ ...match, aiCommentaryEnabled: false });
+    release({ commentary: 'Dot ball.' });
+    await Promise.all([first, second]);
+    expect(commentaryLlm.completeJson).toHaveBeenCalledOnce();
   });
 
   it('uses a deterministic fallback when no provider is configured', async () => {
@@ -128,6 +156,30 @@ describe('grounded AI helpers', () => {
 });
 
 describe('match AI API', () => {
+  it('lets signed-in fans change only the current cycle and notifies viewers', async () => {
+    const app = createApp();
+    const authorization = `Bearer ${jwt.sign({ sub: '7' }, config.JWT_SECRET)}`;
+    const update = vi.spyOn(prisma.match, 'updateMany').mockResolvedValue({ count: 1 });
+    vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({ id: 7n });
+    const invalidate = vi.spyOn(matchCache, 'invalidateMatch').mockResolvedValue();
+    const publish = vi.spyOn(realtimeBus, 'publish').mockResolvedValue();
+    await request(app).put('/api/matches/demo/commentary-settings').send({ enabled: true, cycle: 1 }).expect(401);
+    await request(app).put('/api/matches/demo/commentary-settings').set('Authorization', authorization)
+      .send({ enabled: 'true', cycle: 1 }).expect(400);
+    const response = await request(app).put('/api/matches/demo/commentary-settings').set('Authorization', authorization)
+      .send({ enabled: true, cycle: 1 }).expect(200);
+    expect(response.body).toEqual({ enabled: true, cycle: 1 });
+    expect(update).toHaveBeenCalledWith({ where: { id: 'demo', cycle: 1 }, data: { aiCommentaryEnabled: true } });
+    expect(invalidate).toHaveBeenCalledWith('demo');
+    expect(publish).toHaveBeenCalledWith('match:demo', {
+      type: 'commentary_settings', matchId: 'demo', cycle: 1, enabled: true,
+    });
+    update.mockResolvedValue({ count: 0 });
+    vi.spyOn(prisma.match, 'findUnique').mockResolvedValue({ cycle: 2 });
+    await request(app).put('/api/matches/demo/commentary-settings').set('Authorization', authorization)
+      .send({ enabled: true, cycle: 1 }).expect(409);
+  });
+
   it('validates ask requests and returns grounded response contracts', async () => {
     const answer = vi.fn().mockResolvedValue({ answer: 'Virat is the top scorer with 10 runs.', grounded: true, factsUsed: ['top_scorer'] });
     const app = createApp({ aiRoutes: createAIRouter({ answer, summaries: vi.fn().mockResolvedValue([]) }) });

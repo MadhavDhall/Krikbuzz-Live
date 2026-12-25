@@ -262,6 +262,10 @@ button { touch-action: manipulation; }
 .match-ai { display: grid; gap: 12px; min-width: 0; margin-top: 12px; }
 .ai-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .ai-heading h2 { margin: 0; color: #152322; font-size: 20px; letter-spacing: -.03em; }
+.ai-commentary-settings h2 { margin: 0; color: #152322; font-size: 20px; }
+.ai-commentary-settings p { color: #536b64; font-size: 14px; line-height: 1.5; }
+.ai-commentary-settings button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 6px; background: #14785c; color: white; font-weight: 700; cursor: pointer; }
+.ai-commentary-settings button:disabled { opacity: .6; cursor: wait; }
 .ai-eyebrow { margin: 0 0 6px; color: #148568; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
 .ai-badge { padding: 6px 9px; border-radius: 20px; background: #e8f3ef; color: #306c5d; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
 .ai-intro, .ai-empty, .ai-status, .ai-disclaimer { color: #536b64; font-size: 14px; line-height: 1.5; }
@@ -527,6 +531,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .connection-pill { max-width: 46%; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .view-switch {
     position: fixed;
+    top: auto;
     z-index: 18;
     left: 12px;
     right: 12px;

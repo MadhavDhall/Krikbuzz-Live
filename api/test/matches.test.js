@@ -5,6 +5,7 @@ import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
 import { prisma } from '../src/db.js';
 import { restartCompletedMatch } from '../src/services/ballService.js';
+import { aiService } from '../src/services/aiService.js';
 
 const original = {
   userFindUnique: prisma.user.findUnique,
@@ -88,6 +89,7 @@ describe('match API contract', () => {
     };
     prisma.$transaction = vi.fn((callback) => callback(tx));
     prisma.user.findUnique = vi.fn().mockResolvedValue({ isAdmin: false });
+    const generateCommentary = vi.spyOn(aiService, 'generateCommentary').mockResolvedValue('generated');
 
     const fanResponse = await request(createApp())
       .post('/api/matches/demo/simulate')
@@ -118,6 +120,16 @@ describe('match API contract', () => {
       legalBall: true,
       ballInOver: 1,
     });
+    expect(generateCommentary).not.toHaveBeenCalled();
+
+    tx.match.update.mockResolvedValue({ ...match, lastSeq: 2, aiCommentaryEnabled: true });
+    tx.matchSquad.findMany.mockResolvedValueOnce(battingSquad).mockResolvedValueOnce(bowlingSquad);
+    await request(createApp())
+      .post('/api/matches/demo/simulate')
+      .set('Authorization', `Bearer ${token(8)}`)
+      .send({ runsOffBat: 4 })
+      .expect(201);
+    expect(generateCommentary).toHaveBeenCalledOnce();
   });
 
   it('starts a new demo cycle without resetting the match-wide sequence', async () => {
@@ -148,6 +160,7 @@ describe('match API contract', () => {
     expect(tx.match.update.mock.calls[0][0].data).toMatchObject({
       status: 'live',
       cycle: { increment: 1 },
+      aiCommentaryEnabled: false,
       currentInnings: 1,
       battingTeamId: 10n,
       bowlingTeamId: 20n,

@@ -54,6 +54,10 @@ Match AI uses `POST /api/matches/:id/ask` and
 current-cycle recaps and the latest commentary in the Match AI view, and applies
 `commentary` events to the Live ball feed. `innings_summary` events and
 WebSocket reconnects refresh the recaps.
+AI ball commentary is off by default and resets each match cycle. Any signed-in
+fan can change it for everyone using `PUT /api/matches/:id/commentary-settings`
+with `{ enabled, cycle }`; `commentary_settings` events update viewers.
+Template commentary remains available, and other Groq features are unaffected.
 
 ## Conventions
 

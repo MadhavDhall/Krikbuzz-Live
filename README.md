@@ -262,11 +262,20 @@ scorecards, roster data and recent ball facts. It refuses off-topic, historical,
 weather, salary and future-result questions. Every LLM numeric claim is checked
 against the fact sheet; ungrounded numbers are replaced with a safe refusal.
 
-Ball commentary is generated asynchronously after each delivery and persisted on
-the ball before a `commentary` WebSocket event is published. It uses a template
-fallback if Groq is rate-limited, unavailable or times out. Groq's free-tier
-quota can be exhausted quickly by a ball-by-ball simulator. Innings summaries are generated
-after innings and match endings and stored in the database.
+Ball-by-ball template commentary is always available without LLM calls.
+AI-generated ball commentary is **off by default for each match cycle**. Any
+signed-in fan can turn it on or off for everyone in **Match AI**; enabling it
+requires `GROQ_API_KEY` and can consume credits on every delivery. It turns off
+when the demo starts a new cycle. Queued work checks the setting before calling
+Groq; an already-started request may finish after it is switched off. When
+enabled, generated commentary is stored and broadcast asynchronously; errors
+fall back to the existing template.
+
+The switch controls only ball commentary. Match questions, innings summaries
+and optional chat moderation can still call Groq and consume credits. Innings
+summaries are generated after innings and match endings and stored in the database.
+Apply the pending Prisma migration and regenerate the client before restarting
+the API (`npx prisma migrate deploy && npm run db:generate` in `api/`).
 
 Set `GROQ_API_KEY` to enable LLM synthesis. `GROQ_COMMENTARY_MODEL` and
 `GROQ_ANSWER_MODEL` can select separate models; both default to
@@ -276,6 +285,10 @@ Set `GROQ_API_KEY` to enable LLM synthesis. `GROQ_COMMENTARY_MODEL` and
 | --- | --- |
 | `POST /api/matches/:id/ask` | Grounded match question `{ question }`; returns `{ answer, grounded, factsUsed }` |
 | `GET /api/matches/:id/summaries` | Current-cycle innings summaries and exactly three highlights |
+| `PUT /api/matches/:id/commentary-settings` | Signed-in fan sets shared AI commentary `{ enabled: boolean, cycle: number }`; returns `409` for a stale cycle |
+
+Commentary setting changes are broadcast as `commentary_settings` WebSocket
+events to update other viewers.
 
 ### Upgrading a database created before Phase 4
 

@@ -134,7 +134,7 @@ export function createAIService({ llm = null, commentaryLlm = llm, logger = cons
         if (commentaryLlm) {
           try {
             const loaded = await loadCurrentFacts(matchId);
-            if (loaded && loaded.match.cycle === ball.cycle) {
+            if (loaded && loaded.match.cycle === ball.cycle && loaded.match.aiCommentaryEnabled) {
               const factSheet = buildMatchFactSheet(loaded.match, loaded.balls.filter((item) => item.seq <= ball.seq));
               const innings = factSheet.innings.find((row) => row.innings === ball.innings);
               const parsed = z.object({ commentary: z.string().min(1).max(300) }).parse(await commentaryLlm.completeJson({

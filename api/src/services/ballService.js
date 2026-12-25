@@ -157,9 +157,11 @@ export async function recordDelivery(matchId, override = null, { random = Math.r
         matchId,
         ball: JSON.parse(JSON.stringify(result.ball, (_key, item) => typeof item === 'bigint' ? String(item) : item)),
       });
-      void aiService.generateCommentary(matchId, result.ball).catch((error) => {
-        console.error('Ball commentary generation failed', error);
-      });
+      if (result.match.aiCommentaryEnabled) {
+        void aiService.generateCommentary(matchId, result.ball).catch((error) => {
+          console.error('Ball commentary generation failed', error);
+        });
+      }
       const overEnded = result.ball.legalBall && result.ball.ballInOver === 6;
       const inningsEnded = result.match.status === 'completed' || result.match.currentInnings !== result.ball.innings;
       if (overEnded || inningsEnded) await settleAndBroadcast(matchId);
@@ -198,6 +200,7 @@ export async function restartCompletedMatch(matchId) {
       data: {
         status: 'live',
         cycle: { increment: 1 },
+        aiCommentaryEnabled: false,
         currentInnings: 1,
         battingTeamId: match.teamAId,
         bowlingTeamId: match.teamBId,

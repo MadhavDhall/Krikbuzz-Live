@@ -103,6 +103,7 @@ model Match {
   winnerTeamId   BigInt?      @map("winner_team_id")
   currentInnings Int          @default(1) @map("current_innings")
   cycle          Int          @default(1)
+  aiCommentaryEnabled Boolean @default(false) @map("ai_commentary_enabled")
   lastSeq        Int          @default(0) @map("last_seq")
   targetRuns     Int?         @map("target_runs")
   resultText     String?      @map("result_text")

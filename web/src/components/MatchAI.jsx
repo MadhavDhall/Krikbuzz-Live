@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { askMatch, getInningsSummaries } from '../lib/matches.js';
+import { askMatch, getInningsSummaries, setCommentaryEnabled } from '../lib/matches.js';
 
 const SUGGESTIONS = [
   'What is the current score?',
@@ -7,8 +7,8 @@ const SUGGESTIONS = [
   'Who is the best bowler?',
 ];
 
-/** @param {{ match: object, summariesVersion: number }} props @returns {JSX.Element} */
-export function MatchAI({ match, summariesVersion }) {
+/** @param {{ match: object, summariesVersion: number, onCommentaryChange: Function }} props @returns {JSX.Element} */
+export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState(null);
   const [asking, setAsking] = useState(false);
@@ -17,6 +17,8 @@ export function MatchAI({ match, summariesVersion }) {
   const [summaryError, setSummaryError] = useState('');
   const [loadingSummaries, setLoadingSummaries] = useState(true);
   const [retry, setRetry] = useState(0);
+  const [changingCommentary, setChangingCommentary] = useState(false);
+  const [commentaryError, setCommentaryError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -53,8 +55,33 @@ export function MatchAI({ match, summariesVersion }) {
     }
   }
 
+  async function toggleCommentary() {
+    setChangingCommentary(true);
+    setCommentaryError('');
+    try {
+      const result = await setCommentaryEnabled(match.id, !match.aiCommentaryEnabled, match.cycle);
+      onCommentaryChange(result);
+    } catch (error) {
+      setCommentaryError(error.message);
+    } finally {
+      setChangingCommentary(false);
+    }
+  }
+
   return (
     <div className="match-ai">
+      <section className="data-card ai-commentary-settings" aria-labelledby="ai-commentary-heading">
+        <div>
+          <h2 id="ai-commentary-heading">AI ball commentary</h2>
+          <p>Shared for this match. AI commentary requires a configured Groq key, uses credits, and switches off when a new match starts. Any signed-in fan can change this.</p>
+          <p role="status">Currently {match.aiCommentaryEnabled ? 'on' : 'off'}. Basic ball commentary is always available.</p>
+          <p>Questions, recaps and chat moderation may still use Groq credits. Requests already in progress may finish after switching off.</p>
+        </div>
+        <button type="button" disabled={changingCommentary} onClick={toggleCommentary}>
+          {changingCommentary ? 'Saving…' : match.aiCommentaryEnabled ? 'Disable AI commentary' : 'Enable AI commentary'}
+        </button>
+        {commentaryError && <p className="ai-error" role="alert">{commentaryError}</p>}
+      </section>
       <section className="data-card ai-ask" aria-labelledby="ask-match-heading">
         <div className="ai-heading">
           <div>
