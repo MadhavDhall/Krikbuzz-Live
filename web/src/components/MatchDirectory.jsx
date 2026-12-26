@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { currentOverNumber, finishedOverNumber } from '../lib/overs.js';
 
 /** @param {{ matches: object[] }} props @returns {JSX.Element} */
 export function MatchDirectory({ matches }) {
@@ -42,12 +43,12 @@ export function MatchDirectory({ matches }) {
               <span className="directory-team is-away"><b>{item.teamB?.shortName ?? item.title.split(' vs ')[1]}</b><small>{item.teamB?.name ?? item.title.split(' vs ')[1]}</small></span>
             </span>
             {item.status === 'live' && item.score && (
-              <span className="directory-scoreline"><strong>{item.battingTeam.shortName} {item.score.runs}/{item.score.wickets}</strong><small>{item.score.overs} overs · Innings {item.currentInnings}</small></span>
+              <span className="directory-scoreline"><strong>{item.battingTeam.shortName} {item.score.runs}/{item.score.wickets}</strong><small>Over {currentOverNumber(item.score.overs)}* · Innings {item.currentInnings}</small></span>
             )}
             {item.status === 'completed' && item.innings?.length > 0 && (
               <span className="directory-innings-scores">
                 {item.innings.map((inning) => (
-                  <span key={inning.innings}><b>{inning.team.shortName}</b> {inning.score.runs}/{inning.score.wickets} <small>({inning.score.overs})</small></span>
+                  <span key={inning.innings}><b>{inning.team.shortName}</b> {inning.score.runs}/{inning.score.wickets} <small>(Over {finishedOverNumber(inning.score.overs)})</small></span>
                 ))}
               </span>
             )}

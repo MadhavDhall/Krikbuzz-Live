@@ -102,10 +102,10 @@ describe('Dashboard', () => {
   });
 
   it.each([
-    { over: 1, ballInOver: 1, scoreOvers: '0.1', commentaryBall: '0.1' },
-    { over: 18, ballInOver: 4, scoreOvers: '17.4', commentaryBall: '17.4' },
-    { over: 18, ballInOver: 6, scoreOvers: '18.0', commentaryBall: '17.6' },
-  ])('shows conventional ball notation for over $over ball $ballInOver', async ({ over, ballInOver, scoreOvers, commentaryBall }) => {
+    { over: 1, ballInOver: 1, scoreOvers: '0.1', commentaryBall: '0.1', currentOver: 'Over 1*' },
+    { over: 18, ballInOver: 4, scoreOvers: '17.4', commentaryBall: '17.4', currentOver: 'Over 18*' },
+    { over: 18, ballInOver: 6, scoreOvers: '18.0', commentaryBall: '17.6', currentOver: 'Over 19*' },
+  ])('shows conventional ball notation for over $over ball $ballInOver', async ({ over, ballInOver, scoreOvers, commentaryBall, currentOver }) => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
     const currentScore = { ...score, overs: scoreOvers };
@@ -124,8 +124,55 @@ describe('Dashboard', () => {
     });
 
     await act(async () => container.querySelector('.match-directory-card').click());
-    expect(container.querySelector('.team-score small')?.textContent).toBe(`${scoreOvers} overs`);
+    expect(container.querySelector('.team-score small')?.textContent).toBe(currentOver);
     expect(container.querySelector('.ball-number')?.textContent).toBe(commentaryBall);
+  });
+
+  it('shows 1-based over labels without an asterisk for completed matches', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    const completedScore = { ...score, overs: '18.5' };
+    getMatch.mockResolvedValueOnce({
+      ...match,
+      status: 'completed',
+      score: completedScore,
+      innings: [{ team: teamA, score: completedScore }, { team: teamB, score: { ...score, overs: '18.0' } }],
+      recentBalls: [],
+    });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    const overLabels = [...container.querySelectorAll('.team-score small')].map((element) => element.textContent);
+    expect(overLabels).toEqual(['Over 19', 'Over 18']);
+  });
+
+  it('does not show an over label for the team that has not started batting', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    const secondInningsScore = { ...score, runs: 0, wickets: 0, overs: '0.0' };
+    getMatch.mockResolvedValueOnce({
+      ...match,
+      currentInnings: 1,
+      battingTeam: teamA,
+      score: { ...score, runs: 1, overs: '0.1' },
+      innings: [
+        { team: teamA, score: { ...score, runs: 1, overs: '0.1' } },
+        { team: teamB, score: secondInningsScore },
+      ],
+      recentBalls: [],
+    });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    const teamScores = [...container.querySelectorAll('.team-score')];
+    expect(teamScores[0].querySelector('small')?.textContent).toBe('Over 1*');
+    expect(teamScores[1].querySelector('small')).toBeNull();
   });
 
   it('shows only the latest delivery above non-live views', async () => {

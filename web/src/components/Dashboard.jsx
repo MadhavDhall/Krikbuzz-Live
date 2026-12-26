@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { describeBall } from '../lib/balls.js';
+import { currentOverNumber, finishedOverNumber } from '../lib/overs.js';
 import { getMatch, getMatches, getPushPublicKey, openMatchStream, subscribeToPush, unsubscribeFromPush } from '../lib/matches.js';
 import { useMatchChat } from '../lib/useMatchChat.js';
 import { BrandMark } from './BrandMark.jsx';
@@ -49,11 +50,12 @@ function groupOvers(balls) {
   return [...overs.values()].sort((a, b) => a.innings - b.innings || a.over - b.over);
 }
 
-function OverCard({ row, isOpen, showInnings = false }) {
+function OverCard({ row, isOpen, showInnings = false, currentOver = null }) {
+  const isCurrentOver = currentOver?.innings === row.innings && currentOver?.over === row.over;
   return (
     <article className={`modal-over-card${isOpen ? ' is-open' : ''}`}>
       <header>
-        <strong>{showInnings ? `Inn ${row.innings} · ` : ''}Over {row.over}</strong>
+        <strong>{showInnings ? `Inn ${row.innings} · ` : ''}Over {row.over}{isCurrentOver ? '*' : ''}</strong>
         <span>{row.runs} runs</span>
       </header>
       <div className="modal-over-balls">
@@ -66,7 +68,7 @@ function OverCard({ row, isOpen, showInnings = false }) {
   );
 }
 
-function OverStrip({ balls, openOver, onSeeAll }) {
+function OverStrip({ balls, openOver, onSeeAll, currentOver = null }) {
   const containerRef = useRef(null);
   const [visibleCount, setVisibleCount] = useState(1);
   const rows = groupOvers(balls ?? []);
@@ -94,6 +96,7 @@ function OverStrip({ balls, openOver, onSeeAll }) {
             row={row}
             isOpen={openOver?.innings === row.innings && openOver?.over === row.over}
             showInnings={row.innings !== rows[rows.length - 1].innings}
+            currentOver={currentOver}
           />
         )) : <p>No deliveries yet</p>}
       </div>
@@ -101,18 +104,36 @@ function OverStrip({ balls, openOver, onSeeAll }) {
   );
 }
 
-function TeamScore({ team, score, isBatting }) {
+function getCurrentOver(match, score) {
+  if (match.status !== 'live') return null;
+  const [completedOvers = 0, ballsInOver = 0] = String(score.overs).split('.').map(Number);
+  const legalBalls = (completedOvers * 6) + ballsInOver;
+  if (legalBalls >= Number(match.formatOvers ?? 20) * 6) return null;
+  return { innings: match.currentInnings, over: currentOverNumber(score.overs) };
+}
+
+function TeamScore({ team, score, isBatting, currentOver, isInningsComplete, isLive }) {
+  const hasPlayed = String(score.overs) !== '0.0' || Number(score.runs) !== 0 || Number(score.wickets) !== 0;
   return (
     <div className={`team-score${isBatting ? ' is-batting' : ''}`}>
       <span>{team.shortName}</span>
       <strong>{score.runs}/{score.wickets}</strong>
-      <small>{score.overs} overs</small>
+      {(isBatting && currentOver || hasPlayed) && (
+        <small>{isBatting && currentOver
+          ? `Over ${currentOver.over}*`
+          : isInningsComplete
+            ? `Over ${finishedOverNumber(score.overs)}`
+            : isLive
+              ? `Over ${currentOverNumber(score.overs)}*`
+              : `Over 1`}</small>
+      )}
     </div>
   );
 }
 
 function ScoreSummary({ match, connection }) {
   const score = match.score;
+  const currentOver = getCurrentOver(match, score);
   return (
     <section className="score-panel" aria-label="Current match score">
       <div className="score-panel-top">
@@ -130,9 +151,23 @@ function ScoreSummary({ match, connection }) {
         {match.battingTeam.shortName} has lost {score.wickets} wicket{score.wickets === 1 ? '' : 's'}
       </div>}
       <div className="team-scores">
-        <TeamScore team={match.teamA} score={match.innings[0].score} isBatting={match.currentInnings === 1} />
+        <TeamScore
+          team={match.teamA}
+          score={match.innings[0].score}
+          isBatting={match.currentInnings === 1}
+          currentOver={match.currentInnings === 1 ? currentOver : null}
+          isInningsComplete={match.status === 'completed' || match.currentInnings > 1}
+          isLive={match.status === 'live'}
+        />
         <span className="versus">VS</span>
-        <TeamScore team={match.teamB} score={match.innings[1].score} isBatting={match.currentInnings === 2} />
+        <TeamScore
+          team={match.teamB}
+          score={match.innings[1].score}
+          isBatting={match.currentInnings === 2}
+          currentOver={match.currentInnings === 2 ? currentOver : null}
+          isInningsComplete={match.status === 'completed'}
+          isLive={match.status === 'live'}
+        />
       </div>
       <div className="score-detail">
         <div><span>NOW BATTING</span><strong>{match.battingTeam.name}</strong></div>
@@ -241,6 +276,7 @@ function MatchDetailsModal({ type, match, balls, onClose }) {
   const inningsBalls = balls.filter((ball) => ball.innings === selectedInnings);
   const inningsOvers = groupOvers(inningsBalls);
   const inning = match.innings?.[selectedInnings - 1];
+  const currentOver = getCurrentOver(match, match.score);
 
   useEffect(() => {
     const previousFocus = document.activeElement;
@@ -307,7 +343,7 @@ function MatchDetailsModal({ type, match, balls, onClose }) {
             </div>
             {isOvers && inningsOvers.length ? (
               <div className="modal-over-grid">
-                {inningsOvers.map((row) => <OverCard key={`${row.innings}-${row.over}`} row={row} />)}
+                {inningsOvers.map((row) => <OverCard key={`${row.innings}-${row.over}`} row={row} currentOver={currentOver} />)}
               </div>
             ) : !isOvers && inningsBalls.length ? (
               <div className="modal-commentary"><CommentaryList balls={[...inningsBalls].sort((a, b) => b.seq - a.seq)} squads={match.squads} /></div>
@@ -343,7 +379,7 @@ function InningsSummary({ innings, currentInnings }) {
     <section className="innings-summary">
       <span>FIRST INNINGS</span>
       <strong>{firstInnings.team.shortName} {firstInnings.score.runs}/{firstInnings.score.wickets}</strong>
-      <small>{firstInnings.score.overs} overs</small>
+      <small>Over {finishedOverNumber(firstInnings.score.overs)}</small>
     </section>
   );
 }
@@ -717,6 +753,7 @@ export function Dashboard({ user, onSignOut }) {
               balls={activeMatch.overBalls ?? activeMatch.recentBalls ?? []}
               openOver={activeMatch.openOver}
               onSeeAll={() => setDetailsModal('overs')}
+              currentOver={getCurrentOver(activeMatch, activeMatch.score)}
             />
             <div className="match-layout">
               <div className={`live-column${view === 'live' ? ' is-selected' : ''}`}>

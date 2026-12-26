@@ -14,6 +14,8 @@
 - [x] Removed live viewer counts and the duplicate live connection pill; made the over strip horizontally scrollable and show every delivery in each displayed over, including a partially filled current over.
 - [x] Added completed-match home cards with each innings' score/wickets and a winner-plus-margin result line.
 - [x] Replaced ball chips in the match-page over strip with a viewport-sized row of over numbers and a “See all overs” modal; added a matching full-match commentary modal and kept live AI commentary updates in its full history.
+- [x] Updated live and completed scorecards plus match directory scores to use 1-based over labels (`Over 16*` live, `Over 19` completed) instead of decimal overs below the score.
+- [x] Hid over labels for teams that have not started batting and kept `Over 1*` only for the active batting side.
 
 - [x] Replaced manual path/history handling with React Router routes for authentication, the match directory, match centres, and the admin portal; extracted the match directory into a focused component.
 - [x] Refreshed the home match directory with responsive, score-first fixture cards and removed the match selector from match pages.
