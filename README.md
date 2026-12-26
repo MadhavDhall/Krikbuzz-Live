@@ -110,7 +110,7 @@ Set `RUN_SIMULATOR=true` in `api/.env` to automatically start and simulate the
 demo and scheduled matches. The demo keeps the ID `demo` and rotates through
 all 30 ordered pairings of the six seeded teams after each completed cycle.
 Only the current cycle is shown; older cycle data remains stored.
-The default interval is 2500 ms; `SIMULATOR_INTERVAL_MS` accepts values from
+The default interval is 3000 ms; `SIMULATOR_INTERVAL_MS` accepts values from
 250 to 3000 ms. Only enable the simulator on one API process when running
 multiple instances. Redis must be available for simulator coordination.
 
@@ -123,8 +123,9 @@ Admins can open `http://localhost:5173/admin` to schedule a match using two
 existing teams, a venue, and a local start time. Each match gets a unique ID.
 When the simulator is enabled, scheduled matches start automatically at or
 after their start time; completed matches remain available. Admins can select,
-start, pause, or manually advance a match while the simulator is disabled or
-the match is paused. Paused matches stay paused until an admin resumes them.
+start or pause a match. Manual delivery is available for legacy simulated
+matches while the simulator is disabled or the match is paused, but is disabled
+for replay matches. Paused matches stay paused until an admin resumes them.
 The API enforces the admin role for every control. Player editing, user
 management, and chat moderation tools are not available yet.
 
@@ -330,33 +331,34 @@ scorecards, roster data and recent ball facts. It refuses off-topic, historical,
 weather, salary and future-result questions. Every LLM numeric claim is checked
 against the fact sheet; ungrounded numbers are replaced with a safe refusal.
 
-Ball-by-ball template commentary is always available without LLM calls.
-AI-generated ball commentary is **off by default for each match cycle**. Any
-signed-in fan can turn it on or off for everyone in **Match AI**; enabling it
-requires `GROQ_API_KEY` and can consume credits on every delivery. It turns off
-when the demo starts a new cycle. Queued work checks the setting before calling
-Groq; an already-started request may finish after it is switched off. When
-enabled, generated commentary is stored and broadcast asynchronously; errors
-fall back to the existing template.
+Ball-by-ball template commentary is available without LLM calls. The simulator
+can also read immutable replay files from `REPLAY_DIR` (default `api/replay-data`;
+Compose shares a persistent volume). It pins a source for the whole match cycle
+and inserts each ball only when it is emitted. Missing replay slots use the
+legacy simulator; a missing commentary line uses a template. Existing matches
+continue with their current simulation. Replay generation, scheduling, and
+cycle archives are not yet implemented; no replay files are provided.
 
-The switch controls only ball commentary. Match questions, innings summaries
-and optional chat moderation can still call Groq and consume credits. Innings
+AI ball commentary receives scorecard, player, partnership, recent-ball, and
+event facts computed through that delivery only. Simulator deliveries include
+shot type and direction when available. Innings stories use completed scorecards,
+top batters and bowlers, partnerships, wickets, and over summaries; they are
+stored and exposed only after the innings ends. Prompt text is in
+`api/src/services/aiService.js`.
+
+Match questions, innings summaries and optional chat moderation can still call
+Groq and consume credits. Innings
 summaries are generated after innings and match endings and stored in the database.
 Apply the pending Prisma migration and regenerate the client before restarting
 the API (`npx prisma migrate deploy && npm run db:generate` in `api/`).
 
-Set `GROQ_API_KEY` to enable LLM synthesis. `GROQ_COMMENTARY_MODEL` and
-`GROQ_ANSWER_MODEL` can select separate models; both default to
-`openai/gpt-oss-20b`.
+Set `GROQ_API_KEY` to enable LLM synthesis. `GROQ_ANSWER_MODEL` selects
+the answer model, defaulting to `openai/gpt-oss-20b`.
 
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /api/matches/:id/ask` | Grounded match question `{ question }`; returns `{ answer, grounded, factsUsed }` |
 | `GET /api/matches/:id/summaries` | Current-cycle innings summaries and exactly three highlights |
-| `PUT /api/matches/:id/commentary-settings` | Signed-in fan sets shared AI commentary `{ enabled: boolean, cycle: number }`; returns `409` for a stale cycle |
-
-Commentary setting changes are broadcast as `commentary_settings` WebSocket
-events to update other viewers.
 
 ## Phase 9 PWA, push and voice
 

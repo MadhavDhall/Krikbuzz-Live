@@ -2,6 +2,20 @@ function pick(items, random) {
   return items[Math.min(items.length - 1, Math.floor(random() * items.length))];
 }
 
+function describeShot(runsOffBat, wicketType, random) {
+  const directions = ['off side', 'leg side', 'straight'];
+  const options = runsOffBat === 6
+    ? ['lofted drive', 'pull', 'sweep', 'flick']
+    : runsOffBat === 4
+      ? ['drive', 'cut', 'pull', 'sweep', 'glance']
+      : runsOffBat > 0
+        ? ['push', 'flick', 'drive', 'glance', 'cut']
+        : wicketType === 'caught'
+          ? ['edge', 'lofted drive', 'pull']
+          : ['defence', 'leave', 'checked drive'];
+  return { shotType: pick(options, random), shotDirection: pick(directions, random) };
+}
+
 /**
  * Creates a T20 delivery from an injectable random source for deterministic tests.
  * @param {number} over One-based over number.
@@ -13,22 +27,25 @@ export function simulateDelivery(over, random = Math.random) {
   const roll = random();
   const wicketChance = phase === 'death' ? 0.075 : phase === 'powerplay' ? 0.055 : 0.045;
 
-  if (roll < 0.032) return { runsOffBat: 0, extras: 1, extraType: 'wide' };
-  if (roll < 0.043) return { runsOffBat: 0, extras: 1, extraType: 'no_ball' };
+  if (roll < 0.032) return { runsOffBat: 0, extras: 1, extraType: 'wide', shotType: null, shotDirection: null };
+  if (roll < 0.043) return { runsOffBat: 0, extras: 1, extraType: 'no_ball', shotType: null, shotDirection: null };
   if (roll < 0.058) {
-    return { runsOffBat: 0, extras: 1, extraType: roll < 0.0505 ? 'bye' : 'leg_bye' };
+    return { runsOffBat: 0, extras: 1, extraType: roll < 0.0505 ? 'bye' : 'leg_bye', shotType: null, shotDirection: null };
   }
   if (roll < 0.058 + wicketChance) {
+    const wicketType = pick(['caught', 'bowled', 'lbw', 'run_out', 'stumped'], random);
     return {
       runsOffBat: 0,
       extras: 0,
       extraType: 'none',
-      wicketType: pick(['caught', 'bowled', 'lbw', 'run_out', 'stumped'], random),
+      wicketType,
+      ...describeShot(0, wicketType, random),
     };
   }
 
   const outcomes = phase === 'death'
     ? [0, 0, 1, 1, 1, 2, 2, 3, 4, 4, 6, 6]
     : [0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 4, 6];
-  return { runsOffBat: pick(outcomes, random), extras: 0, extraType: 'none' };
+  const runsOffBat = pick(outcomes, random);
+  return { runsOffBat, extras: 0, extraType: 'none', ...describeShot(runsOffBat, null, random) };
 }

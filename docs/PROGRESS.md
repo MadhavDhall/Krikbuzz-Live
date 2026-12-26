@@ -10,6 +10,10 @@
 
 ## Done so far
 
+- [x] Upgraded TV-style ball commentary and innings-summary prompts; computed delivery facts only through the current ball, passed recent lines and simulator shot metadata, and limited stored summaries to completed innings.
+- [x] Mapped all four LLM prompt paths: chat moderation in `api/src/services/moderationService.js`, and Ask answers, ball commentary, and innings summaries in `api/src/services/aiService.js`.
+- [x] Added checksum-pinned replay reading and transactional per-ball replay cursors, with legacy simulator fallback and no live per-ball Groq calls.
+- [x] Removed the live commentary switch and set the default simulator interval to 3 seconds.
 - [x] Restored an always-visible overs action and replaced over numbers with responsive delivery cards; unified overs and commentary in an innings-selectable Full match brief.
 - [x] Removed live viewer counts and the duplicate live connection pill; made the over strip horizontally scrollable and show every delivery in each displayed over, including a partially filled current over.
 - [x] Added completed-match home cards with each innings' score/wickets and a winner-plus-margin result line.
@@ -82,6 +86,9 @@
 
 ## Next
 
+- Apply the pending Prisma migrations and regenerate the client for replay cursor and ball shot metadata fields before restarting the API.
+
+- Complete replay generation and admin scheduling, cycle archives and pruning, and authenticated archive visibility; no production replay files have been generated.
 - Verify the match brief and responsive over cards with a live match on phone and desktop.
 - Apply the new scheduling migration and enable the simulator on exactly one API instance before using automatic starts.
 - Install the PWA on a phone/browser from `https://3-104-220-151.sslip.io`, tap the push bell, and verify a real wicket push notification arrives.
@@ -94,6 +101,9 @@
 
 ## Decisions log
 
+- Compute commentary stats and event flags from the current cycle through the current delivery, and keep shot metadata with the ball so prompts can safely mention shot details.
+- Store TV-style summaries only after an innings has ended; derive their scorecard, partnership, wickets, and over context in code.
+- Pin each match to its replay source until completion so replacing files cannot change an active match; use the existing simulator when no source is available.
 - Keep the latest full over cards in a width-aware strip and always expose the shared match brief, so viewers can inspect either innings and switch between overs and commentary at any time.
 - Keep the match status pill as the sole live indicator during a healthy connection; retain connection pills only for catch-up or reconnect states, and preserve every delivery chip in displayed overs.
 - Include both innings' scorecards in match-directory API results so completed fixtures can show full scores without extra per-card requests.

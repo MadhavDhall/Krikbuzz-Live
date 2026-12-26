@@ -165,6 +165,7 @@ export function AdminPanel({ user, onSignOut }) {
   const canStart = match && ['scheduled', 'paused'].includes(match.status);
   const canPause = match?.status === 'live';
   const canManuallyAdvance = match && ['live', 'paused'].includes(match.status)
+    && (!match.replaySource || match.replaySource === 'legacy')
     && (!runtime?.enabled || match.status === 'paused');
 
   return (

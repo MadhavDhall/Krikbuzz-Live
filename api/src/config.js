@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { resolve } from 'node:path';
 
 const requiredVariables = ['PORT', 'DATABASE_URL', 'REDIS_URL', 'JWT_SECRET'];
 const missingVariables = requiredVariables.filter((name) => !process.env[name]);
@@ -7,9 +8,9 @@ if (missingVariables.length > 0) {
   throw new Error(`Missing required environment variables: ${missingVariables.join(', ')}`);
 }
 
-/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean, GROQ_API_KEY: string|null, GROQ_MODERATION_MODEL: string, GROQ_COMMENTARY_MODEL: string, GROQ_ANSWER_MODEL: string, VAPID_PUBLIC_KEY: string|null, VAPID_PRIVATE_KEY: string|null, VAPID_SUBJECT: string }} */
+/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean, REPLAY_DIR: string, GROQ_API_KEY: string|null, GROQ_MODERATION_MODEL: string, GROQ_COMMENTARY_MODEL: string, GROQ_ANSWER_MODEL: string, VAPID_PUBLIC_KEY: string|null, VAPID_PRIVATE_KEY: string|null, VAPID_SUBJECT: string }} */
 export function getConfig() {
-  const simulatorIntervalMs = Number(process.env.SIMULATOR_INTERVAL_MS ?? 2500);
+  const simulatorIntervalMs = Number(process.env.SIMULATOR_INTERVAL_MS ?? 3000);
   if (!Number.isInteger(simulatorIntervalMs) || simulatorIntervalMs < 250 || simulatorIntervalMs > 3000) {
     throw new Error('SIMULATOR_INTERVAL_MS must be an integer between 250 and 3000');
   }
@@ -27,6 +28,7 @@ export function getConfig() {
     NODE_ENV: process.env.NODE_ENV ?? 'development',
     SIMULATOR_INTERVAL_MS: simulatorIntervalMs,
     RUN_SIMULATOR: runSimulator === 'true',
+    REPLAY_DIR: resolve(process.env.REPLAY_DIR || 'replay-data'),
     GROQ_API_KEY: process.env.GROQ_API_KEY || null,
     GROQ_MODERATION_MODEL: process.env.GROQ_MODERATION_MODEL || 'openai/gpt-oss-20b',
     GROQ_COMMENTARY_MODEL: process.env.GROQ_COMMENTARY_MODEL || 'openai/gpt-oss-20b',

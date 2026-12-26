@@ -119,6 +119,8 @@ model Match {
   cycle          Int          @default(1)
   aiCommentaryEnabled Boolean @default(false) @map("ai_commentary_enabled")
   lastSeq        Int          @default(0) @map("last_seq")
+  replaySource   String?      @map("replay_source")
+  replayPosition Int          @default(0) @map("replay_position")
   targetRuns     Int?         @map("target_runs")
   resultText     String?      @map("result_text")
   scheduledAt    DateTime?    @map("scheduled_at")
@@ -191,6 +193,8 @@ model Ball {
   extras            Int      @default(0)
   extraType         String   @default("none") @map("extra_type")
   wicketType        String?  @map("wicket_type")
+  shotType          String?  @map("shot_type")
+  shotDirection     String?  @map("shot_direction")
   commentary        String?
   createdAt         DateTime @default(now()) @map("created_at")
   match             Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)

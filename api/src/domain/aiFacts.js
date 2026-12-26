@@ -106,6 +106,132 @@ export function buildMatchFactSheet(match, balls) {
 }
 
 /**
+ * Builds a delivery prompt payload from only the balls available through the current ball.
+ * @param {object} match
+ * @param {Array<object>} priorBalls
+ * @param {object} ball
+ * @returns {object}
+ */
+export function buildCommentaryFacts(match, priorBalls, ball) {
+  const balls = [...priorBalls.filter((row) => row.seq < ball.seq), ball]
+    .filter((row, index, rows) => rows.findIndex((candidate) => candidate.seq === row.seq) === index)
+    .sort((a, b) => a.seq - b.seq);
+  const inningsBalls = balls.filter((row) => row.innings === ball.innings);
+  const factSheet = buildMatchFactSheet(match, balls);
+  const innings = factSheet.innings.find((row) => row.innings === ball.innings);
+  const nameOf = (id) => match.squads.find((row) => String(row.playerId) === String(id))?.player?.name ?? null;
+  const batter = innings?.batters.find((row) => String(row.playerId) === String(ball.strikerId));
+  const bowler = innings?.bowlers.find((row) => String(row.playerId) === String(ball.bowlerId));
+  let previousBowlerWickets = 0;
+  for (const row of inningsBalls.slice(0, -1).reverse()) {
+    if (String(row.bowlerId) !== String(ball.bowlerId)) break;
+    if (!row.wicketType) break;
+    previousBowlerWickets += 1;
+  }
+  const beforeRuns = inningsBalls.slice(0, -1)
+    .filter((row) => String(row.strikerId) === String(ball.strikerId))
+    .reduce((total, row) => total + row.runsOffBat, 0);
+  const overComplete = ball.legalBall && ball.ballInOver === 6;
+  const overConceded = inningsBalls.filter((row) => row.over === ball.over
+    && String(row.bowlerId) === String(ball.bowlerId))
+    .reduce((total, row) => total + row.runsOffBat + row.extras
+      - (['bye', 'leg_bye'].includes(row.extraType) ? row.extras : 0), 0);
+  const matchWon = ball.innings === 2 && match.status === 'completed'
+    && match.targetRuns != null && innings?.runs >= match.targetRuns;
+
+  return {
+    idx: ball.seq,
+    innings: ball.innings,
+    overBall: `${ball.over}.${ball.ballInOver}`,
+    batter: nameOf(ball.strikerId),
+    nonStriker: nameOf(ball.nonStrikerId),
+    bowler: nameOf(ball.bowlerId),
+    outcome: ball.wicketType ? `wicket (${ball.wicketType.replaceAll('_', ' ')})`
+      : ball.extraType !== 'none' ? ball.extraType
+        : ball.runsOffBat === 0 ? 'dot' : `${ball.runsOffBat} run${ball.runsOffBat === 1 ? '' : 's'} off the bat`,
+    runs: ball.runsOffBat + ball.extras,
+    runsOffBat: ball.runsOffBat,
+    extras: ball.extras,
+    extraType: ball.extraType,
+    wicketType: ball.wicketType,
+    shotType: ball.shotType ?? null,
+    shotDirection: ball.shotDirection ?? null,
+    teamScore: { runs: innings?.runs ?? 0, wickets: innings?.wickets ?? 0, overs: innings?.overs ?? '0.0' },
+    batterFigures: batter ? { runs: batter.runs, balls: batter.balls, fours: batter.fours, sixes: batter.sixes } : null,
+    bowlerFigures: bowler ? { overs: bowler.overs, runs: bowler.runs, wickets: bowler.wickets, maidens: bowler.maidens } : null,
+    partnership: innings?.partnership ?? null,
+    lastSixBalls: inningsBalls.slice(-6).map((row) => ({
+      overBall: `${row.over}.${row.ballInOver}`, runs: row.runsOffBat + row.extras,
+      wicketType: row.wicketType, extraType: row.extraType,
+    })),
+    target: ball.innings === 2 ? match.targetRuns : null,
+    requiredRate: ball.innings === 2 ? innings?.requiredRunRate ?? null : null,
+    events: {
+      fifty: beforeRuns < 50 && (batter?.runs ?? 0) >= 50,
+      hundred: beforeRuns < 100 && (batter?.runs ?? 0) >= 100,
+      hatTrickChance: previousBowlerWickets >= 2,
+      hatTrickCompleted: Boolean(ball.wicketType && previousBowlerWickets >= 2),
+      maiden: Boolean(overComplete && overConceded === 0),
+      lastOver: ball.over === match.formatOvers,
+      matchWon,
+    },
+    allowedNumbers: [...new Set([...(factSheet.allowedNumbers ?? []), String(ball.seq)])],
+  };
+}
+
+/**
+ * Builds the computed innings story inputs from the completed scorecard and delivery log.
+ * @param {object} factSheet
+ * @param {Array<object>} balls
+ * @param {object} match
+ * @param {number} inningsNumber
+ * @returns {object}
+ */
+export function buildInningsStoryFacts(factSheet, balls, match, inningsNumber) {
+  const inningsBalls = balls.filter((ball) => ball.innings === inningsNumber);
+  let partnership = { runs: 0, balls: 0, batterIds: [] };
+  let bestPartnership = { runs: 0, balls: 0, batters: [] };
+  for (const ball of inningsBalls) {
+    partnership.batterIds = [String(ball.strikerId), String(ball.nonStrikerId)];
+    partnership.runs += ball.runsOffBat + ball.extras;
+    partnership.balls += Number(ball.legalBall || ball.extraType === 'no_ball');
+    if (ball.wicketType) {
+      if (partnership.runs > bestPartnership.runs) {
+        bestPartnership = {
+          runs: partnership.runs,
+          balls: partnership.balls,
+          batters: partnership.batterIds.map((id) => match.squads.find((row) => String(row.playerId) === id)?.player?.name).filter(Boolean),
+        };
+      }
+      partnership = { runs: 0, balls: 0, batterIds: [] };
+    }
+  }
+  if (partnership.runs > bestPartnership.runs) {
+    bestPartnership = {
+      runs: partnership.runs,
+      balls: partnership.balls,
+      batters: partnership.batterIds.map((id) => match.squads.find((row) => String(row.playerId) === id)?.player?.name).filter(Boolean),
+    };
+  }
+  const turningPointOvers = [...factSheet.overSummaries]
+    .sort((a, b) => b.wickets - a.wickets || b.runs - a.runs || a.over - b.over)
+    .slice(0, 3);
+  return {
+    finalScorecard: {
+      team: factSheet.team, runs: factSheet.runs, wickets: factSheet.wickets, overs: factSheet.overs,
+      extras: factSheet.extras, runRate: factSheet.runRate,
+      target: inningsNumber === 2 ? match.targetRuns : null,
+      result: inningsNumber === 2 ? match.resultText : null,
+    },
+    topBatters: [...factSheet.batters].filter((row) => row.balls > 0).sort((a, b) => b.runs - a.runs).slice(0, 3),
+    topBowlers: [...factSheet.bowlers].sort((a, b) => b.wickets - a.wickets || a.runs - b.runs).slice(0, 3),
+    bestPartnership,
+    fallOfWickets: factSheet.fallOfWickets,
+    turningPointOvers,
+  };
+}
+
+/**
  * Verifies that every numeric claim in an answer appears in the fact sheet.
  * @param {string} answer
  * @param {object} factSheet

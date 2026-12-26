@@ -32,7 +32,7 @@ Nginx frontend, and a migration/seed job. The cloud override requires explicit
 production database, JWT and origin settings, removes database host ports, and
 expects host HTTPS termination; see the README before deploying.
 `RUN_SIMULATOR=true` enables the demo and scheduled-match simulator, and `SIMULATOR_INTERVAL_MS`
-controls its 250-3000 ms interval (default 2500 ms). In multi-instance
+controls its 250-3000 ms interval (default 3000 ms). In multi-instance
 deployments, enable the simulator on exactly one API instance.
 Admin match controls are mounted at `/api/admin`; they require both a valid
 session and the database-backed `is_admin` flag. The web admin portal lives at
@@ -61,10 +61,13 @@ Match AI uses `POST /api/matches/:id/ask` and
 current-cycle recaps and the latest commentary in the Match AI view, and applies
 `commentary` events to the Live ball feed. `innings_summary` events and
 WebSocket reconnects refresh the recaps.
-AI ball commentary is off by default and resets each match cycle. An admin can
-change it for everyone using `PUT /api/matches/:id/commentary-settings`
-with `{ enabled, cycle }`; `commentary_settings` events update viewers.
-Template commentary remains available, and other Groq features are unaffected.
+Commentary prompts use per-ball scorecard facts, recent lines, and simulator
+shot metadata; innings stories are computed from completed scorecards and only
+generated after the innings ends. Prompt text lives in `api/src/services/aiService.js`.
+Live per-ball AI commentary is disabled. A replay source can supply commentary,
+with template fallback; missing replay slots use the legacy simulator.
+`REPLAY_DIR` configures replay storage, shared by Compose replicas. Replay
+generation, scheduling, and archives are not yet implemented.
 Web push uses optional VAPID configuration and the service worker's push
 handler; local testing keys are stored separately in ignored `.env.push.local`.
 Compose passes the same optional VAPID settings to the preflight and both API
@@ -76,7 +79,7 @@ replicas. Push endpoints are limited to supported browser push services.
 - Use 20px desktop card padding, 16px mobile card padding, 20px card radius, 12px inner radius, and an 8px spacing grid.
 - Self-host fonts with `@fontsource-variable/inter` and `@fontsource/barlow-condensed` 500/700; use tabular numerals for live values.
 - Below 1024px, use one Live/Prediction/Ask bottom tab bar and one floating chat instance. At 1024px and above, use a left live column and a right sticky Prediction/Ask column with no bottom bar.
-- AI ball commentary controls are admin-only in both the UI and `PUT /api/matches/:id/commentary-settings`; the API and database role remain authoritative.
+- Replay matches reject manual delivery overrides; legacy matches retain them.
 - Optional AI environment variables: `GROQ_API_KEY`, `GROQ_MODERATION_MODEL` (defaults to `openai/gpt-oss-20b`), and `GROQ_COMMENTARY_MODEL` where commentary model overrides are used.
 - Seed and rerun fictional teams/players with `npm run db:seed` in `api/` (`api/prisma/seed.js`) or the deploy migration/seed workflow described in the README.
 

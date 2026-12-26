@@ -146,7 +146,7 @@ describe('match API contract', () => {
       .set('Authorization', `Bearer ${token(8)}`)
       .send({ runsOffBat: 4 })
       .expect(201);
-    expect(generateCommentary).toHaveBeenCalledOnce();
+    expect(generateCommentary).not.toHaveBeenCalled();
   });
 
   it('starts a new demo cycle without resetting the match-wide sequence', async () => {

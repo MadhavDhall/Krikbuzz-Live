@@ -549,7 +549,6 @@ export function Dashboard({ user, onSignOut }) {
   const [retryVersion, setRetryVersion] = useState(0);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [isDesktop, setIsDesktop] = useState(false);
-  const commentarySettingsVersion = useRef(0);
   const activeMatch = match?.id === selectedId ? match : null;
   const chat = useMatchChat(selectedId, activeMatch?.cycle ?? null);
   const { add: addChat, reload: reloadChat } = chat;
@@ -610,7 +609,6 @@ export function Dashboard({ user, onSignOut }) {
     const commentaryUpdates = new Map();
 
     async function updateMatch() {
-      const settingsVersion = commentarySettingsVersion.current;
       try {
         const nextMatch = await getMatch(selectedId);
         if (!active || nextMatch.cycle < latestCycle) return null;
@@ -619,9 +617,6 @@ export function Dashboard({ user, onSignOut }) {
         setMatch((current) => {
           resolvedMatch = {
             ...nextMatch,
-            aiCommentaryEnabled: settingsVersion !== commentarySettingsVersion.current
-              && current?.id === nextMatch.id && current.cycle === nextMatch.cycle
-              ? current.aiCommentaryEnabled : nextMatch.aiCommentaryEnabled,
             recentBalls: nextMatch.recentBalls?.map((ball) => commentaryUpdates.has(ball.seq)
               ? { ...ball, commentary: commentaryUpdates.get(ball.seq) }
               : ball),
@@ -672,11 +667,6 @@ export function Dashboard({ user, onSignOut }) {
             setSummariesVersion((version) => version + 1);
           }
           if (event.type === 'chat' && active) addChat(selectedId, [event.message]);
-          if (event.type === 'commentary_settings' && active && event.cycle === latestCycle) {
-            commentarySettingsVersion.current += 1;
-            setMatch((current) => current?.id === selectedId && current.cycle === event.cycle
-              ? { ...current, aiCommentaryEnabled: event.enabled } : current);
-          }
           if (event.type === 'commentary' && active && Number.isSafeInteger(event.seq) && typeof event.commentary === 'string') {
             commentaryUpdates.set(event.seq, event.commentary);
             if (commentaryUpdates.size > 100) commentaryUpdates.delete(commentaryUpdates.keys().next().value);
@@ -811,14 +801,6 @@ export function Dashboard({ user, onSignOut }) {
                       key={`${activeMatch.id}:${activeMatch.cycle}`}
                       match={activeMatch}
                       summariesVersion={summariesVersion}
-                      isAdmin={Boolean(user.isAdmin)}
-                      onCommentaryChange={({ cycle, enabled }) => {
-                        commentarySettingsVersion.current += 1;
-                        setMatch((current) => (
-                          current?.id === activeMatch.id && current.cycle === cycle
-                            ? { ...current, aiCommentaryEnabled: enabled } : current
-                        ));
-                      }}
                     />
                   )}
                 </div>

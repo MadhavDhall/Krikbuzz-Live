@@ -6,6 +6,9 @@ import { realtimeBus, matchCache } from '../realtime/index.js';
 import { settleAndBroadcast } from './predictionService.js';
 import { aiService } from './aiService.js';
 import { dispatchWicketPush } from './pushService.js';
+import { createHash } from 'node:crypto';
+import { config } from '../config.js';
+import { loadReplay, readReplaySlot } from '../simulator/replay.js';
 
 function serviceError(message, status) {
   return Object.assign(new Error(message), { status });
@@ -94,6 +97,34 @@ async function appendDelivery(tx, matchId, override, random, allowPaused) {
     where: { matchId, cycle: match.cycle, innings: match.currentInnings },
     orderBy: { seq: 'asc' },
   });
+  let replaySource = match.replaySource;
+  if (!replaySource) {
+    const alreadyStarted = inningsBalls.length > 0 || match.currentInnings > 1;
+    if (alreadyStarted) {
+      replaySource = 'legacy';
+    } else {
+      const slot = matchId === 'demo'
+        ? ((match.cycle - 1) % 5) + 1
+        : (createHash('sha256').update(matchId).digest()[0] % 5) + 1;
+      try {
+        replaySource = await readReplaySlot(config.REPLAY_DIR, slot);
+        if (replaySource) await loadReplay(config.REPLAY_DIR, replaySource);
+        else console.warn(`Replay slot ${slot} is unavailable; match ${matchId} will use the legacy simulator`);
+      } catch (error) {
+        console.error(`Replay slot ${slot} is invalid; match ${matchId} will use the legacy simulator`, error);
+        replaySource = null;
+      }
+      replaySource ||= 'legacy';
+    }
+  }
+  if (replaySource !== 'legacy' && override !== null) {
+    throw serviceError('Manual deliveries are disabled for replay matches', 409);
+  }
+  const replay = replaySource === 'legacy' ? null : await loadReplay(config.REPLAY_DIR, replaySource);
+  const replayBall = replay?.deliveries[match.replayPosition ?? 0];
+  if (replay && (!replayBall || replayBall.innings !== match.currentInnings)) {
+    throw serviceError('Replay position does not match the current innings', 409);
+  }
   const battingState = buildScorecard(inningsBalls, {
     formatOvers: match.formatOvers,
     battingOrder: squads,
@@ -108,14 +139,23 @@ async function appendDelivery(tx, matchId, override, random, allowPaused) {
 
   const legalBalls = inningsBalls.reduce((count, ball) => count + Number(ball.legalBall), 0);
   const over = Math.floor(legalBalls / 6) + 1;
-  const delivery = createDelivery(override, over, random);
+  const replayOverride = replayBall && {
+    runsOffBat: replayBall.runsOffBat,
+    extras: replayBall.extras,
+    extraType: replayBall.extraType,
+    wicketType: replayBall.wicketType,
+  };
+  const delivery = createDelivery(replayOverride || override, over, random);
   const bowlerId = chooseBowler(bowlingSquads, inningsBalls, over, match.formatOvers);
   const striker = squads.find((squad) => String(squad.playerId) === battingState.current.strikerId);
   const nonStriker = squads.find((squad) => String(squad.playerId) === battingState.current.nonStrikerId);
   if (!striker || !nonStriker) throw serviceError('Current batters are not on the match roster', 409);
   const resolved = resolveDelivery(match, inningsBalls, {
     ...delivery,
-    commentary: deliveryCommentary(delivery, striker.player.name),
+    commentary: typeof replayBall?.commentary === 'string'
+      && replayBall.commentary.trim().length > 0 && replayBall.commentary.trim().length <= 300
+      ? replayBall.commentary.trim()
+      : deliveryCommentary(delivery, striker.player.name),
     strikerId: BigInt(battingState.current.strikerId),
     nonStrikerId: BigInt(battingState.current.nonStrikerId),
     bowlerId: BigInt(bowlerId),
@@ -124,7 +164,12 @@ async function appendDelivery(tx, matchId, override, random, allowPaused) {
 
   const updatedMatch = await tx.match.update({
     where: { id: matchId },
-    data: { lastSeq: { increment: 1 }, ...resolved.next },
+    data: {
+      lastSeq: { increment: 1 },
+      replaySource,
+      ...(replay && { replayPosition: { increment: 1 } }),
+      ...resolved.next,
+    },
   });
   const ball = await tx.ball.create({
     data: {
@@ -161,11 +206,6 @@ export async function recordDelivery(matchId, override = null, { random = Math.r
       if (result.ball.wicketType) {
         void dispatchWicketPush(matchId, result.ball).catch((error) => {
           console.error('Wicket push dispatch failed', error);
-        });
-      }
-      if (result.match.aiCommentaryEnabled) {
-        void aiService.generateCommentary(matchId, result.ball).catch((error) => {
-          console.error('Ball commentary generation failed', error);
         });
       }
       const overEnded = result.ball.legalBall && result.ball.ballInOver === 6;
@@ -236,6 +276,8 @@ export async function restartCompletedMatch(matchId) {
       data: {
         status: 'live',
         cycle: { increment: 1 },
+        replaySource: null,
+        replayPosition: 0,
         aiCommentaryEnabled: false,
         currentInnings: 1,
         teamAId,

@@ -3,11 +3,11 @@ const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 /**
  * Creates a minimal Groq client. Other providers only need to implement `completeJson`.
  * @param {{ apiKey: string, model: string, timeoutMs?: number, fetchImpl?: typeof fetch }} options
- * @returns {{ completeJson: (prompt: { system: string, user: string }) => Promise<object> }}
+ * @returns {{ completeJson: (prompt: { system: string, user: string, jsonArray?: boolean }) => Promise<object|Array<object>> }}
  */
 export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = fetch }) {
   return {
-    async completeJson({ system, user }) {
+    async completeJson({ system, user, jsonArray = false }) {
       const response = await fetchImpl(GROQ_URL, {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -15,11 +15,11 @@ export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = 
           model,
           temperature: 0,
           max_completion_tokens: 512,
-          response_format: { type: 'json_object' },
+          ...(!jsonArray && { response_format: { type: 'json_object' } }),
           // Only the reasoning models accept this; low effort keeps chat responsive.
           ...(model.includes('gpt-oss') && { reasoning_effort: 'low' }),
           messages: [
-            { role: 'system', content: `${system}\nRespond with a JSON object.` },
+            { role: 'system', content: `${system}\nRespond with ${jsonArray ? 'a JSON array' : 'a JSON object'}.` },
             { role: 'user', content: user },
           ],
         }),
@@ -35,19 +35,19 @@ export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = 
 /**
  * Creates a deterministic mock for tests and no-key local runs.
  * @param {{ mode?: 'commentary'|'answer'|'summary', value?: object }} [options]
- * @returns {{ completeJson: (prompt: { system: string, user: string }) => Promise<object> }}
+ * @returns {{ completeJson: (prompt: { system: string, user: string, jsonArray?: boolean }) => Promise<object|Array<object>> }}
  */
 export function createMockLlmClient({ mode = 'commentary', value } = {}) {
   return {
-    async completeJson({ user }) {
+    async completeJson({ user, jsonArray = false }) {
       if (value) return value;
       if (mode === 'answer') return { answer: 'That fact is available in the current match fact sheet.' };
       if (mode === 'summary') return { summary: 'A competitive innings.', highlights: ['Runs were scored', 'Wickets fell', 'The innings ended'] };
       const parsed = JSON.parse(user);
-      if (parsed.wicketType) return { commentary: `Wicket. ${parsed.wicketType.replaceAll('_', ' ')}.` };
-      if (parsed.runsOffBat === 6) return { commentary: 'A clean six.' };
-      if (parsed.runsOffBat === 4) return { commentary: 'Driven to the boundary.' };
-      return { commentary: 'Ball played.' };
+      const line = parsed.wicketType ? `Wicket. ${parsed.wicketType.replaceAll('_', ' ')}.`
+        : parsed.runsOffBat === 6 ? 'A clean six.'
+          : parsed.runsOffBat === 4 ? 'Driven to the boundary.' : 'Ball played.';
+      return jsonArray ? [{ idx: parsed.idx, line }] : { commentary: line };
     },
   };
 }

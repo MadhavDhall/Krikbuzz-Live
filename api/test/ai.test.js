@@ -156,33 +156,11 @@ describe('grounded AI helpers', () => {
 });
 
 describe('match AI API', () => {
-  it('allows only admins to change the current cycle and notifies viewers', async () => {
+  it('does not expose the removed live commentary setting', async () => {
     const app = createApp();
-    const fanAuthorization = `Bearer ${jwt.sign({ sub: '7' }, config.JWT_SECRET)}`;
     const adminAuthorization = `Bearer ${jwt.sign({ sub: '8' }, config.JWT_SECRET)}`;
-    const update = vi.spyOn(prisma.match, 'updateMany').mockResolvedValue({ count: 1 });
-    vi.spyOn(prisma.user, 'findUnique').mockImplementation(async ({ where }) => (
-      Number(where.id) === 8 ? { id: 8n, isAdmin: true } : { id: 7n, isAdmin: false }
-    ));
-    const invalidate = vi.spyOn(matchCache, 'invalidateMatch').mockResolvedValue();
-    const publish = vi.spyOn(realtimeBus, 'publish').mockResolvedValue();
-    await request(app).put('/api/matches/demo/commentary-settings').send({ enabled: true, cycle: 1 }).expect(401);
-    await request(app).put('/api/matches/demo/commentary-settings').set('Authorization', fanAuthorization)
-      .send({ enabled: true, cycle: 1 }).expect(403);
     await request(app).put('/api/matches/demo/commentary-settings').set('Authorization', adminAuthorization)
-      .send({ enabled: 'true', cycle: 1 }).expect(400);
-    const response = await request(app).put('/api/matches/demo/commentary-settings').set('Authorization', adminAuthorization)
-      .send({ enabled: true, cycle: 1 }).expect(200);
-    expect(response.body).toEqual({ enabled: true, cycle: 1 });
-    expect(update).toHaveBeenCalledWith({ where: { id: 'demo', cycle: 1 }, data: { aiCommentaryEnabled: true } });
-    expect(invalidate).toHaveBeenCalledWith('demo');
-    expect(publish).toHaveBeenCalledWith('match:demo', {
-      type: 'commentary_settings', matchId: 'demo', cycle: 1, enabled: true,
-    });
-    update.mockResolvedValue({ count: 0 });
-    vi.spyOn(prisma.match, 'findUnique').mockResolvedValue({ cycle: 2 });
-    await request(app).put('/api/matches/demo/commentary-settings').set('Authorization', adminAuthorization)
-      .send({ enabled: true, cycle: 1 }).expect(409);
+      .send({ enabled: true, cycle: 1 }).expect(404);
   });
 
   it('validates ask requests and returns grounded response contracts', async () => {
