@@ -121,6 +121,7 @@ model Match {
   lastSeq        Int          @default(0) @map("last_seq")
   targetRuns     Int?         @map("target_runs")
   resultText     String?      @map("result_text")
+  scheduledAt    DateTime?    @map("scheduled_at")
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
   teamA          Team         @relation("TeamA", fields: [teamAId], references: [id])
@@ -135,6 +136,8 @@ model Match {
   inningsSummaries InningsSummary[]
 
   @@index([status, updatedAt])
+  @@index([status, scheduledAt])
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
   @@map("matches")
 }
 

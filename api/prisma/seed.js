@@ -2,7 +2,6 @@ import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
-const LEGACY_TEAM_SHORT_NAMES = ['IND', 'AUS'];
 const DEMO_MATCH_TITLE = 'Mumbai Mariners vs Delhi Dynamos · T20 League';
 const DEMO_MATCH_VENUE = 'Marine Drive Arena, Mumbai';
 
@@ -177,119 +176,11 @@ async function seed() {
     });
   }
 
-  // Transition cleanly off legacy teams in a single transaction so reruns never reset live matches.
-  const legacyTeams = await prisma.team.findMany({
-    where: { shortName: { in: LEGACY_TEAM_SHORT_NAMES } },
-    select: { id: true },
-  });
-
-  if (legacyTeams.length > 0) {
-    const legacyTeamIds = legacyTeams.map((team) => team.id);
-    await prisma.$transaction(async (tx) => {
-      const legacyPlayers = await tx.player.findMany({
-        where: { teamId: { in: legacyTeamIds } },
-        select: { id: true },
-      });
-      const legacyPlayerIds = legacyPlayers.map((player) => player.id);
-
-      await tx.match.deleteMany({
-        where: {
-          id: { not: 'demo' },
-          OR: [
-            { teamAId: { in: legacyTeamIds } },
-            { teamBId: { in: legacyTeamIds } },
-            { battingTeamId: { in: legacyTeamIds } },
-            { bowlingTeamId: { in: legacyTeamIds } },
-            { winnerTeamId: { in: legacyTeamIds } },
-          ],
-        },
-      });
-
-      const demoMatch = await tx.match.findUnique({ where: { id: 'demo' } });
-      const demoUsesLegacy = demoMatch && [
-        demoMatch.teamAId,
-        demoMatch.teamBId,
-        demoMatch.battingTeamId,
-        demoMatch.bowlingTeamId,
-        demoMatch.winnerTeamId,
-      ].some((teamId) => teamId !== null && legacyTeamIds.includes(teamId));
-
-      if (demoUsesLegacy) {
-        await tx.ball.deleteMany({ where: { matchId: 'demo' } });
-        await tx.matchSquad.deleteMany({ where: { matchId: 'demo' } });
-        await tx.match.update({
-          where: { id: 'demo' },
-          data: {
-            title: DEMO_MATCH_TITLE,
-            venue: DEMO_MATCH_VENUE,
-            formatOvers: 20,
-            status: demoMatch.status === 'completed' ? 'scheduled' : demoMatch.status,
-            teamAId: teams.MM.id,
-            teamBId: teams.DD.id,
-            battingTeamId: teams.MM.id,
-            bowlingTeamId: teams.DD.id,
-            winnerTeamId: null,
-            currentInnings: 1,
-            // Bump cycle so archived predictions, chat, and summaries never collide with the new match.
-            cycle: demoMatch.cycle + 1,
-            aiCommentaryEnabled: false,
-            lastSeq: 0,
-            targetRuns: null,
-            resultText: null,
-          },
-        });
-      } else {
-        await tx.match.upsert({
-          where: { id: 'demo' },
-          update: {
-            title: DEMO_MATCH_TITLE,
-            venue: DEMO_MATCH_VENUE,
-            formatOvers: 20,
-            teamAId: teams.MM.id,
-            teamBId: teams.DD.id,
-          },
-          create: {
-            id: 'demo',
-            title: DEMO_MATCH_TITLE,
-            venue: DEMO_MATCH_VENUE,
-            status: 'scheduled',
-            teamAId: teams.MM.id,
-            teamBId: teams.DD.id,
-            battingTeamId: teams.MM.id,
-            bowlingTeamId: teams.DD.id,
-          },
-        });
-      }
-
-      if (legacyPlayerIds.length > 0) {
-        await tx.ball.deleteMany({
-          where: {
-            OR: [
-              { strikerId: { in: legacyPlayerIds } },
-              { nonStrikerId: { in: legacyPlayerIds } },
-              { bowlerId: { in: legacyPlayerIds } },
-              { dismissedPlayerId: { in: legacyPlayerIds } },
-            ],
-          },
-        });
-      }
-
-      await tx.matchSquad.deleteMany({ where: { teamId: { in: legacyTeamIds } } });
-      await tx.player.deleteMany({ where: { teamId: { in: legacyTeamIds } } });
-      await tx.team.deleteMany({ where: { id: { in: legacyTeamIds } } });
-      await upsertDemoSquads(tx, teams, squads);
-    });
-  } else {
-    await prisma.match.upsert({
-      where: { id: 'demo' },
-      update: {
-        title: DEMO_MATCH_TITLE,
-        venue: DEMO_MATCH_VENUE,
-        formatOvers: 20,
-        teamAId: teams.MM.id,
-        teamBId: teams.DD.id,
-      },
-      create: {
+  await prisma.$transaction(async (tx) => {
+    const existingDemo = await tx.match.findUnique({ where: { id: 'demo' } });
+    if (existingDemo) return;
+    await tx.match.create({
+      data: {
         id: 'demo',
         title: DEMO_MATCH_TITLE,
         venue: DEMO_MATCH_VENUE,
@@ -300,8 +191,8 @@ async function seed() {
         bowlingTeamId: teams.DD.id,
       },
     });
-    await upsertDemoSquads(prisma, teams, squads);
-  }
+    await upsertDemoSquads(tx, teams, squads);
+  });
 
   const email = process.env.DEMO_USER_EMAIL?.trim().toLowerCase();
   const password = process.env.DEMO_USER_PASSWORD;

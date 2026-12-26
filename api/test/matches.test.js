@@ -10,6 +10,7 @@ import { aiService } from '../src/services/aiService.js';
 const original = {
   userFindUnique: prisma.user.findUnique,
   matchFindUnique: prisma.match.findUnique,
+  matchFindMany: prisma.match.findMany,
   ballFindMany: prisma.ball.findMany,
   transaction: prisma.$transaction,
 };
@@ -17,6 +18,7 @@ const original = {
 afterEach(() => {
   prisma.user.findUnique = original.userFindUnique;
   prisma.match.findUnique = original.matchFindUnique;
+  prisma.match.findMany = original.matchFindMany;
   prisma.ball.findMany = original.ballFindMany;
   prisma.$transaction = original.transaction;
   vi.restoreAllMocks();
@@ -27,8 +29,23 @@ function token(id) {
 }
 
 describe('match API contract', () => {
+  it('paginates match history without discarding older fixtures', async () => {
+    const matches = Array.from({ length: 26 }, (_, index) => ({
+      id: `match-${index}`, cycle: 1, currentInnings: 1, formatOvers: 20,
+      battingTeamId: 1n, status: 'completed', squads: [],
+    }));
+    prisma.match.findMany = vi.fn().mockResolvedValue(matches);
+    prisma.ball.findMany = vi.fn().mockResolvedValue([]);
+    const response = await request(createApp()).get('/api/matches').expect(200);
+    expect(response.body.matches).toHaveLength(25);
+    expect(response.body.nextCursor).toBe('match-24');
+    expect(prisma.match.findMany.mock.calls[0][0]).toMatchObject({ take: 26 });
+    prisma.match.findUnique = vi.fn().mockResolvedValue(null);
+    await request(createApp()).get('/api/matches?cursor=unknown').expect(400);
+  });
+
   it('validates and replays the global ball sequence in ascending order', async () => {
-    prisma.match.findUnique = vi.fn().mockResolvedValue({ id: 'demo' });
+    prisma.match.findUnique = vi.fn().mockResolvedValue({ id: 'demo', cycle: 3 });
     prisma.ball.findMany = vi.fn().mockResolvedValue([
       { id: 12n, matchId: 'demo', seq: 4, strikerId: 1n, nonStrikerId: 2n, bowlerId: 9n, dismissedPlayerId: null },
     ]);
@@ -40,7 +57,7 @@ describe('match API contract', () => {
     expect(response.status).toBe(200);
     expect(response.body.balls).toMatchObject([{ seq: 4, strikerId: '1', nonStrikerId: '2', bowlerId: '9' }]);
     expect(prisma.ball.findMany.mock.calls[0][0]).toMatchObject({
-      where: { matchId: 'demo', seq: { gt: 3 } },
+      where: { matchId: 'demo', cycle: 3, seq: { gt: 3 } },
       orderBy: { seq: 'asc' },
     });
 
@@ -152,6 +169,13 @@ describe('match API contract', () => {
         findUnique: vi.fn().mockResolvedValue(completedMatch),
         update: vi.fn().mockImplementation(({ data }) => ({ ...completedMatch, ...data, cycle: 4 })),
       },
+      team: {
+        findMany: vi.fn().mockResolvedValue(Array.from({ length: 6 }, (_, index) => ({
+          id: BigInt((index + 1) * 10), name: `Team ${index + 1}`,
+          players: Array.from({ length: 11 }, (_, player) => ({ id: BigInt(index * 11 + player + 1), role: 'batter' })),
+        }))),
+      },
+      matchSquad: { deleteMany: vi.fn(), createMany: vi.fn() },
     };
     prisma.$transaction = vi.fn((callback) => callback(tx));
 
@@ -163,11 +187,36 @@ describe('match API contract', () => {
       aiCommentaryEnabled: false,
       currentInnings: 1,
       battingTeamId: 10n,
-      bowlingTeamId: 20n,
+      bowlingTeamId: 50n,
       winnerTeamId: null,
       targetRuns: null,
       resultText: null,
     });
     expect(tx.match.update.mock.calls[0][0].data).not.toHaveProperty('lastSeq');
+    expect(tx.matchSquad.createMany.mock.calls[0][0].data).toHaveLength(22);
+  });
+
+  it('rotates through all 30 ordered pairings without changing match IDs', async () => {
+    let cycle = 0;
+    const teams = Array.from({ length: 6 }, (_, index) => ({
+      id: BigInt(index + 1), name: `Team ${index + 1}`,
+      players: Array.from({ length: 11 }, (_, player) => ({ id: BigInt(index * 11 + player + 1), role: 'batter' })),
+    }));
+    const tx = {
+      match: {
+        findUnique: vi.fn().mockImplementation(() => ({ id: 'demo', status: 'completed', cycle, teamAId: 1n, teamBId: 2n })),
+        update: vi.fn().mockImplementation(({ data }) => ({ ...data, id: 'demo', status: 'live', cycle: ++cycle, lastSeq: 0 })),
+      },
+      team: { findMany: vi.fn().mockResolvedValue(teams) },
+      matchSquad: { deleteMany: vi.fn(), createMany: vi.fn() },
+    };
+    prisma.$transaction = vi.fn((callback) => callback(tx));
+    const pairs = new Set();
+    for (let index = 0; index < 30; index += 1) {
+      const match = await restartCompletedMatch('demo');
+      expect(match.id).toBe('demo');
+      pairs.add(`${match.teamAId}:${match.teamBId}`);
+    }
+    expect(pairs.size).toBe(30);
   });
 });

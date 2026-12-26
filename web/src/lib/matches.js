@@ -42,8 +42,14 @@ export async function sendChatMessage(matchId, text, clientId, cycle) {
 
 /** @returns {Promise<Array<object>>} Current match summaries. */
 export async function getMatches() {
-  const { matches } = await request('/matches');
-  return matches;
+  const all = [];
+  let cursor = null;
+  do {
+    const page = await request(`/matches${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
+    all.push(...page.matches);
+    cursor = page.nextCursor;
+  } while (cursor);
+  return all;
 }
 
 /** @param {string} matchId @returns {Promise<object>} Full match detail and scorecards. */

@@ -10,6 +10,9 @@
 
 ## Done so far
 
+- [x] Added admin scheduling and per-ID controls for matches using existing teams; scheduled fixtures start automatically when the simulator is enabled.
+- [x] Added a home match directory, retained completed fixtures, and rotated the persistent demo through all 30 ordered pairings while exposing only the latest cycle.
+- [x] Made seed reruns preserve existing demo state and historical matches, and verified scheduling and rotation against disposable PostgreSQL.
 - [x] Added the Krikbuzz Live UI polish pass: warm page and card tokens, mobile bottom tabs, desktop split columns, and one floating chat instance.
 - [x] Restricted AI ball commentary controls to authenticated admins while keeping template commentary available as fallback.
 - [x] Fixed the mobile match navigation so Live, Prediction, and Ask the Match remain visible and the top bar stays deep green.
@@ -68,6 +71,7 @@
 
 ## Next
 
+- Apply the new scheduling migration and enable the simulator on exactly one API instance before using automatic starts.
 - Install the PWA on a phone/browser from `https://3-104-220-151.sslip.io`, tap the push bell, and verify a real wicket push notification arrives.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
 - Review npm dependency advisories reported during the web build (`3 moderate, 3 high, 3 critical`).
@@ -78,6 +82,8 @@
 
 ## Decisions log
 
+- Keep one stable `demo` ID and rotate team order across cycles; preserve earlier cycle records without showing them in match replay.
+- Store scheduled start times in UTC and display/edit them in the admin's local timezone; paused matches require an explicit resume.
 - Use one warm, restrained UI theme: `#F5F3EE` page, `#FFFFFF` cards, `#E7E3DA` borders, `#16231D` ink, `#5F6B64` muted text, deep green as the primary brand, and amber only for live/highlight states.
 - Admin-only AI commentary toggle: fans have no toggle; admins use a compact switch and the server enforces `is_admin`.
 - AI commentary defaults on only when explicitly configured; otherwise template commentary remains the reliable fallback.

@@ -98,27 +98,41 @@ match score.
 
 ## Phase 2 live match centre
 
-The authenticated dashboard loads the demo match, scorecard, current
-partnership, bowling figures, and recent ball feed. It refreshes match details
-when the WebSocket feed reports an update.
+The authenticated home page lists live, scheduled, and completed matches by
+ID. Open a match to see its scorecard, partnership, bowling figures, and recent
+ball feed. Match details refresh when the WebSocket feed reports an update.
 
-Set `RUN_SIMULATOR=true` in `api/.env` to automatically simulate the demo match.
+Set `RUN_SIMULATOR=true` in `api/.env` to automatically start and simulate the
+demo and scheduled matches. The demo keeps the ID `demo` and rotates through
+all 30 ordered pairings of the six seeded teams after each completed cycle.
+Only the current cycle is shown; older cycle data remains stored.
 The default interval is 2500 ms; `SIMULATOR_INTERVAL_MS` accepts values from
 250 to 3000 ms. Only enable the simulator on one API process when running
-multiple instances.
+multiple instances. Redis must be available for simulator coordination.
 
-Admins can open `http://localhost:5173/admin` to view the match state, start or
-pause it, and manually add a delivery while the simulator is disabled or paused.
-The API still enforces the admin role for every control. Match/player editing,
-user management, and chat moderation tools are not available yet.
+Apply the Prisma migrations before starting the updated API, for example
+`cd api && npx prisma migrate deploy`, then run `npm run db:seed` if teams or
+the demo have not yet been seeded. Rerunning the seed does not reset an existing
+demo or delete historical matches.
+
+Admins can open `http://localhost:5173/admin` to schedule a match using two
+existing teams, a venue, and a local start time. Each match gets a unique ID.
+When the simulator is enabled, scheduled matches start automatically at or
+after their start time; completed matches remain available. Admins can select,
+start, pause, or manually advance a match while the simulator is disabled or
+the match is paused. Paused matches stay paused until an admin resumes them.
+The API enforces the admin role for every control. Player editing, user
+management, and chat moderation tools are not available yet.
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /api/matches` | Match list with the current live score |
+| `GET /api/matches?cursor=<id>` | Paginated match list with current scores and `nextCursor` |
 | `GET /api/matches/:id` | Match details, both innings scorecards, squads, and recent balls |
-| `GET /api/matches/:id/balls?since=<seq>` | Ascending ball replay after the match-wide sequence cursor |
+| `GET /api/matches/:id/balls?since=<seq>` | Current-cycle ball replay after the match-wide sequence cursor |
 | `POST /api/matches/:id/simulate` | Admin-only single delivery or deterministic override |
 | `GET /api/admin/status` | Admin-only simulator configuration |
+| `GET /api/admin/teams` | Admin-only available teams and player counts |
+| `POST /api/admin/matches` | Admin-only schedule `{ teamAId, teamBId, venue, scheduledAt }`, with an ISO 8601 start time |
 | `POST /api/admin/matches/:id/start` | Admin-only start or resume |
 | `POST /api/admin/matches/:id/pause` | Admin-only pause |
 
@@ -150,7 +164,7 @@ The local production-like profile runs the migration and idempotent seed service
 then starts `api-1`, `api-2`, Redis, PostgreSQL, and Nginx. The simulator is
 enabled on `api-1` only; Redis coordination prevents duplicate match advancement.
 Nginx load-balances REST and WebSocket traffic across both API replicas.
-The seeded demo is scheduled; an administrator must start it before it advances.
+The simulator starts the seeded demo automatically unless an admin pauses it.
 
 Open `http://localhost:8080`. These local defaults are not safe for a public
 deployment. See the EC2 instructions below for required secrets and TLS.

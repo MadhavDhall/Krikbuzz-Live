@@ -201,6 +201,36 @@ export async function restartCompletedMatch(matchId) {
   const restarted = await prisma.$transaction(async (tx) => {
     const match = await tx.match.findUnique({ where: { id: matchId } });
     if (!match || match.status !== 'completed') return match;
+    let teamAId = match.teamAId;
+    let teamBId = match.teamBId;
+    let title = match.title;
+    if (matchId === 'demo') {
+      const teams = await tx.team.findMany({
+        where: { shortName: { in: ['MM', 'DD', 'BB', 'CC', 'KF', 'JJ'] } },
+        include: { players: { orderBy: { id: 'asc' } } },
+        orderBy: { shortName: 'asc' },
+      });
+      if (teams.length !== 6 || teams.some((team) => team.players.length < 11)) {
+        throw serviceError('Demo teams need at least 11 players each; run the database seed', 409);
+      }
+      const pairs = teams.flatMap((team) => teams.filter((opponent) => opponent.id !== team.id)
+        .map((opponent) => [team, opponent]));
+      const [teamA, teamB] = pairs[match.cycle % pairs.length];
+      teamAId = teamA.id;
+      teamBId = teamB.id;
+      title = `${teamA.name} vs ${teamB.name} · T20 League`;
+      await tx.matchSquad.deleteMany({ where: { matchId } });
+      await tx.matchSquad.createMany({
+        data: [teamA, teamB].flatMap((team) => team.players.slice(0, 11).map((player, index) => ({
+          matchId,
+          teamId: team.id,
+          playerId: player.id,
+          battingOrder: index + 1,
+          isCaptain: index === 0,
+          isKeeper: player.role === 'wicket_keeper',
+        }))),
+      });
+    }
     return tx.match.update({
       where: { id: matchId },
       data: {
@@ -208,8 +238,11 @@ export async function restartCompletedMatch(matchId) {
         cycle: { increment: 1 },
         aiCommentaryEnabled: false,
         currentInnings: 1,
-        battingTeamId: match.teamAId,
-        bowlingTeamId: match.teamBId,
+        teamAId,
+        teamBId,
+        title,
+        battingTeamId: teamAId,
+        bowlingTeamId: teamBId,
         winnerTeamId: null,
         targetRuns: null,
         resultText: null,

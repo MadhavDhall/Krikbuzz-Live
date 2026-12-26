@@ -31,12 +31,16 @@ and Redis on loopback only. The Compose `prod` profile provides two APIs, an
 Nginx frontend, and a migration/seed job. The cloud override requires explicit
 production database, JWT and origin settings, removes database host ports, and
 expects host HTTPS termination; see the README before deploying.
-`RUN_SIMULATOR=true` enables the demo-match loop, and `SIMULATOR_INTERVAL_MS`
+`RUN_SIMULATOR=true` enables the demo and scheduled-match simulator, and `SIMULATOR_INTERVAL_MS`
 controls its 250-3000 ms interval (default 2500 ms). In multi-instance
 deployments, enable the simulator on exactly one API instance.
 Admin match controls are mounted at `/api/admin`; they require both a valid
 session and the database-backed `is_admin` flag. The web admin portal lives at
-`/admin`.
+`/admin`. Admins schedule existing teams using `GET /api/admin/teams` and
+`POST /api/admin/matches`; scheduled fixtures start automatically when the
+simulator is enabled. The demo retains its ID and cycles through all 30 ordered
+team pairings. Match lists are paginated by `GET /api/matches?cursor=<id>`;
+match details, ball replay, and the home page show only the latest cycle.
 Predictions use `POST /api/matches/:id/predictions`,
 `GET /api/matches/:id/predictions/me`, and `GET /api/matches/:id/leaderboard`.
 Over scoring runs after the delivery is committed and is idempotent, so fan
@@ -57,8 +61,8 @@ Match AI uses `POST /api/matches/:id/ask` and
 current-cycle recaps and the latest commentary in the Match AI view, and applies
 `commentary` events to the Live ball feed. `innings_summary` events and
 WebSocket reconnects refresh the recaps.
-AI ball commentary is off by default and resets each match cycle. Any signed-in
-fan can change it for everyone using `PUT /api/matches/:id/commentary-settings`
+AI ball commentary is off by default and resets each match cycle. An admin can
+change it for everyone using `PUT /api/matches/:id/commentary-settings`
 with `{ enabled, cycle }`; `commentary_settings` events update viewers.
 Template commentary remains available, and other Groq features are unaffected.
 Web push uses optional VAPID configuration and the service worker's push

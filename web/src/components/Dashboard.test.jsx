@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dashboard } from './Dashboard.jsx';
-import { getMatch, getPushPublicKey, subscribeToPush } from '../lib/matches.js';
+import { getMatch, getMatches, getPushPublicKey, subscribeToPush } from '../lib/matches.js';
 
 const score = {
   runs: 42, wickets: 1, overs: '5.0', runRate: 8.4, requiredRunRate: null,
@@ -19,7 +19,7 @@ const match = {
 };
 
 vi.mock('../lib/matches.js', () => ({
-  getMatches: vi.fn(async () => [{ id: 'demo' }]),
+  getMatches: vi.fn(async () => [match, { ...match, id: 'finished', title: 'Previous match', status: 'completed', resultText: 'Won by 5 runs' }]),
   getMatch: vi.fn(async () => match),
   askMatch: vi.fn(),
   getInningsSummaries: vi.fn(async () => []),
@@ -47,6 +47,16 @@ describe('Dashboard', () => {
     vi.unstubAllGlobals();
   });
 
+  it('places live matches ahead of completed matches in the directory', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    getMatches.mockResolvedValueOnce([{ ...match, id: 'old', title: 'Previous match', status: 'completed' }, match]);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(<Dashboard user={{ name: 'Fan' }} onSignOut={() => {}} />));
+    expect(container.querySelector('.match-directory-card')?.textContent).toContain(match.title);
+  });
+
   it('renders the score and wicket alerts after a match loads', async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
@@ -58,8 +68,12 @@ describe('Dashboard', () => {
       root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
     });
 
+    expect(container.textContent).toContain('Previous match');
+    await act(async () => container.querySelector('.match-directory-card').click());
     expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42/1');
     expect(container.querySelector('.push-control button')?.textContent).toContain('Wicket alerts');
+    await act(async () => container.querySelector('.directory-back').click());
+    expect(container.textContent).toContain('Previous match');
   });
 
   it.each([
@@ -84,6 +98,7 @@ describe('Dashboard', () => {
       root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
     });
 
+    await act(async () => container.querySelector('.match-directory-card').click());
     expect(container.querySelector('.team-score small')?.textContent).toBe(`${scoreOvers} overs`);
     expect(container.querySelector('.ball-number')?.textContent).toBe(commentaryBall);
   });
@@ -105,6 +120,7 @@ describe('Dashboard', () => {
     await act(async () => {
       root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
     });
+    await act(async () => container.querySelector('.match-directory-card').click());
     const askTab = [...container.querySelectorAll('.view-switch button')].find((button) => button.textContent === 'Ask the match');
     await act(async () => askTab.click());
 
@@ -135,6 +151,7 @@ describe('Dashboard', () => {
     await act(async () => {
       root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
     });
+    await act(async () => container.querySelector('.match-directory-card').click());
     await act(async () => container.querySelector('.push-control button').click());
 
     expect(unsubscribe).toHaveBeenCalledOnce();

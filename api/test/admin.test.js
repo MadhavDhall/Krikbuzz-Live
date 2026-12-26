@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
 import { prisma } from '../src/db.js';
+import { startScheduledMatch } from '../src/services/matchControl.js';
 
 const original = {
   userFindUnique: prisma.user.findUnique,
@@ -21,6 +22,47 @@ function token(id) {
 }
 
 describe('admin match controls', () => {
+  it('only auto-starts matches that are still scheduled and due', async () => {
+    const update = vi.spyOn(prisma.match, 'updateMany').mockResolvedValue({ count: 0 });
+    const now = new Date('2026-12-27T00:00:00Z');
+    expect(await startScheduledMatch('fixture', now)).toBe(false);
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 'fixture', status: 'scheduled', scheduledAt: { lte: now } },
+      data: { status: 'live' },
+    });
+  });
+
+  it('creates a scheduled match with two complete existing squads', async () => {
+    prisma.user.findUnique = vi.fn().mockResolvedValue({ isAdmin: true });
+    const teams = [1n, 2n].map((id) => ({
+      id, name: `Team ${id}`,
+      players: Array.from({ length: 11 }, (_, index) => ({ id: id * 100n + BigInt(index), role: index === 6 ? 'wicket_keeper' : 'batter' })),
+    }));
+    const tx = {
+      team: { findMany: vi.fn().mockResolvedValue(teams) },
+      match: { create: vi.fn().mockImplementation(({ data }) => ({ id: data.id, scheduledAt: data.scheduledAt })) },
+    };
+    prisma.$transaction = vi.fn((callback) => callback(tx));
+    const payload = { teamAId: '1', teamBId: '2', venue: 'Arena', scheduledAt: new Date(Date.now() + 3600000).toISOString() };
+    const response = await request(createApp()).post('/api/admin/matches')
+      .set('Authorization', `Bearer ${token(8)}`).send(payload).expect(201);
+    expect(response.body.match.id).toMatch(/^[a-f0-9-]{36}$/);
+    const created = tx.match.create.mock.calls[0][0].data;
+    expect(created.squads.create).toHaveLength(22);
+    expect(created.squads.create.filter((player) => player.isKeeper)).toHaveLength(2);
+    expect(created.scheduledAt.toISOString()).toBe(payload.scheduledAt);
+    await request(createApp()).post('/api/admin/matches').set('Authorization', `Bearer ${token(8)}`)
+      .send({ ...payload, teamBId: '1' }).expect(400);
+    await request(createApp()).post('/api/admin/matches').set('Authorization', `Bearer ${token(8)}`)
+      .send({ ...payload, scheduledAt: '2020-01-01T00:00:00Z' }).expect(400);
+    tx.team.findMany.mockResolvedValueOnce([teams[0], { ...teams[1], players: [] }]);
+    await request(createApp()).post('/api/admin/matches').set('Authorization', `Bearer ${token(8)}`)
+      .send(payload).expect(400);
+    prisma.user.findUnique = vi.fn().mockResolvedValue({ isAdmin: false });
+    await request(createApp()).post('/api/admin/matches').set('Authorization', `Bearer ${token(7)}`)
+      .send(payload).expect(403);
+  });
+
   it('lets admins inspect simulator state and start/pause matches', async () => {
     let status = 'scheduled';
     const tx = {

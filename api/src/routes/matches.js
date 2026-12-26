@@ -28,10 +28,18 @@ function scorecardFor(balls, match, battingOrder, playerDetails) {
   });
 }
 
-matchesRouter.get('/', asyncHandler(async (_request, response) => {
+matchesRouter.get('/', asyncHandler(async (request, response) => {
+  const cursor = request.query.cursor;
+  if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length < 1 || cursor.length > 100)) {
+    return response.status(400).json({ error: 'Invalid match cursor' });
+  }
+  if (cursor && !await prisma.match.findUnique({ where: { id: cursor }, select: { id: true } })) {
+    return response.status(400).json({ error: 'Invalid match cursor' });
+  }
   const matches = await prisma.match.findMany({
-    orderBy: { updatedAt: 'desc' },
-    take: 25,
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: 26,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     include: {
       teamA: true,
       teamB: true,
@@ -40,7 +48,9 @@ matchesRouter.get('/', asyncHandler(async (_request, response) => {
       squads: { include: { team: true, player: true }, orderBy: { battingOrder: 'asc' } },
     },
   });
-  if (!matches.length) return response.json({ matches: [] });
+  const hasMore = matches.length > 25;
+  if (hasMore) matches.pop();
+  if (!matches.length) return response.json({ matches: [], nextCursor: null });
 
   const balls = await prisma.ball.findMany({
     where: {
@@ -61,7 +71,7 @@ matchesRouter.get('/', asyncHandler(async (_request, response) => {
     };
   });
 
-  response.json(jsonSafe({ matches: responseMatches }));
+  response.json(jsonSafe({ matches: responseMatches, nextCursor: hasMore ? matches.at(-1).id : null }));
 }));
 
 matchesRouter.get('/:id/balls', asyncHandler(async (request, response) => {
@@ -74,10 +84,10 @@ matchesRouter.get('/:id/balls', asyncHandler(async (request, response) => {
     return response.status(400).json({ error: 'since must be a non-negative integer' });
   }
 
-  const match = await prisma.match.findUnique({ where: { id: request.params.id }, select: { id: true } });
+  const match = await prisma.match.findUnique({ where: { id: request.params.id }, select: { id: true, cycle: true } });
   if (!match) return response.status(404).json({ error: 'Match not found' });
   const balls = await prisma.ball.findMany({
-    where: { matchId: match.id, seq: { gt: since } },
+    where: { matchId: match.id, cycle: match.cycle, seq: { gt: since } },
     orderBy: { seq: 'asc' },
   });
   response.json(jsonSafe({ balls }));

@@ -1,8 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { subscribeToPush } from './matches.js';
+import { getMatches, subscribeToPush } from './matches.js';
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('loads every page of match history', async () => {
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ matches: [{ id: 'one' }], nextCursor: 'one' }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ matches: [{ id: 'two' }], nextCursor: null }) });
+  vi.stubGlobal('fetch', fetchMock);
+  expect(await getMatches()).toEqual([{ id: 'one' }, { id: 'two' }]);
+  expect(fetchMock.mock.calls[1][0]).toContain('/matches?cursor=one');
+});
 
 it('sends the browser subscription in the API-supported shape', async () => {
   const fetchMock = vi.fn().mockResolvedValue({

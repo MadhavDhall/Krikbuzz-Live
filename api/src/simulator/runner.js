@@ -1,6 +1,7 @@
 import { config } from '../config.js';
 import { prisma } from '../db.js';
 import { recordDelivery, restartCompletedMatch } from '../services/ballService.js';
+import { startScheduledMatch } from '../services/matchControl.js';
 import Redis from 'ioredis';
 import { randomUUID } from 'node:crypto';
 
@@ -45,7 +46,34 @@ let activeLock;
 let activeLockOwner;
 
 /**
- * Starts the demo match simulator when RUN_SIMULATOR is enabled.
+ * Advances eligible fixtures independently so one broken match cannot stop others.
+ * @param {{ now: Date, database?: object, start?: Function, restart?: Function, deliver?: Function, logger?: Pick<Console, 'error'> }} options
+ * @returns {Promise<void>}
+ */
+export async function advanceMatches({ now, database = prisma, start = startScheduledMatch, restart = restartCompletedMatch, deliver = recordDelivery, logger = console }) {
+  const matches = await database.match.findMany({
+    where: {
+      OR: [
+        { id: 'demo', status: { in: ['scheduled', 'live', 'completed'] } },
+        { id: { not: 'demo' }, status: 'live' },
+        { id: { not: 'demo' }, status: 'scheduled', scheduledAt: { lte: now } },
+      ],
+    },
+    select: { id: true, status: true },
+  });
+  for (const match of matches) {
+    try {
+      if (match.status === 'completed') await restart(match.id);
+      else if (match.status === 'scheduled') await start(match.id, now);
+      else await deliver(match.id);
+    } catch (error) {
+      logger.error(`Simulator failed for match ${match.id}`, error);
+    }
+  }
+}
+
+/**
+ * Starts the match simulator when RUN_SIMULATOR is enabled.
  * Enable it on exactly one API instance when running multiple replicas.
  * @returns {() => void} Stops the simulator.
  */
@@ -72,11 +100,7 @@ export function startSimulator() {
         );
         if (renewed !== 1) return;
       }
-      const match = await prisma.match.findUnique({ where: { id: 'demo' } });
-      if (!match) throw new Error('Demo match is missing; run the database seed first');
-      // The restart takes its own tick so fans can predict the new cycle's first over.
-      if (match.status === 'completed') await restartCompletedMatch(match.id);
-      else if (match.status === 'live') await recordDelivery(match.id);
+      await advanceMatches({ now: new Date() });
     },
   });
   activeRunner.start();

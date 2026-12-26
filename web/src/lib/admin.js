@@ -27,6 +27,18 @@ export function getAdminRuntime() {
   return request('/admin/status');
 }
 
+/** @returns {Promise<Array<object>>} Available teams. */
+export async function getTeams() {
+  const { teams } = await request('/admin/teams');
+  return teams;
+}
+
+/** @param {object} match Fixture details. @returns {Promise<object>} Created match. */
+export async function createMatch(match) {
+  const result = await request('/admin/matches', { method: 'POST', body: JSON.stringify(match) });
+  return result.match;
+}
+
 /** @param {string} matchId @returns {Promise<{ match: object, changed: boolean }>} */
 export function startMatch(matchId) {
   return request(`/admin/matches/${encodeURIComponent(matchId)}/start`, { method: 'POST' });

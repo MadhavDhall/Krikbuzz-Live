@@ -12,17 +12,46 @@ function MatchHeader({ match, onChange, matches }) {
     <div className="match-heading">
       <div>
         <h1>{match.title}</h1>
-        <p className="match-venue">{match.venue}</p>
+        <p className="match-venue">{match.venue} · Match ID: {match.id}</p>
       </div>
       {matches.length > 1 && (
         <label className="match-picker">
           <span>SELECT MATCH</span>
           <select value={match.id} onChange={(event) => onChange(event.target.value)}>
-            {matches.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+            {matches.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.id}</option>)}
           </select>
         </label>
       )}
     </div>
+  );
+}
+
+function MatchDirectory({ matches, onOpen }) {
+  const statusOrder = { live: 0, scheduled: 1, paused: 2, completed: 3 };
+  const orderedMatches = [...matches].sort((a, b) => (statusOrder[a.status] ?? 4) - (statusOrder[b.status] ?? 4));
+  return (
+    <section className="match-directory">
+      <div className="directory-heading">
+        <p className="eyebrow">KRIKBUZZ LIVE</p>
+        <h1>Matches</h1>
+        <p>Explore live, scheduled and completed matches.</p>
+      </div>
+      <div className="match-directory-grid">
+        {orderedMatches.map((item) => (
+          <button key={item.id} type="button" className="match-directory-card" onClick={() => onOpen(item.id)}>
+            <span className={`directory-status${item.status === 'live' ? ' is-live' : ''}`}>{item.status}</span>
+            <strong>{item.title}</strong>
+            <span>{item.venue}</span>
+            {item.scheduledAt && <span>Starts {new Date(item.scheduledAt).toLocaleString()}</span>}
+            {item.resultText && <span>{item.resultText}</span>}
+            {item.status === 'live' && item.score && <span>{item.battingTeam.shortName} {item.score.runs}/{item.score.wickets} · {item.score.overs} overs</span>}
+            <small>Match ID: {item.id}</small>
+            <span className="directory-open">Open match →</span>
+          </button>
+        ))}
+      </div>
+      {!matches.length && <p>No matches are available yet.</p>}
+    </section>
   );
 }
 
@@ -382,6 +411,7 @@ function PushBell({ matchId }) {
 /** @param {{ user: object, onSignOut: () => void }} props @returns {JSX.Element} */
 export function Dashboard({ user, onSignOut }) {
   const [matches, setMatches] = useState([]);
+  const [matchesLoading, setMatchesLoading] = useState(true);
   const [selectedId, setSelectedId] = useState('');
   const [match, setMatch] = useState(null);
   const [error, setError] = useState('');
@@ -428,13 +458,11 @@ export function Dashboard({ user, onSignOut }) {
         const nextMatches = await getMatches();
         if (!active) return;
         setMatches(nextMatches);
-        setSelectedId((current) => {
-          if (current && nextMatches.some((item) => item.id === current)) return current;
-          return nextMatches.find((item) => item.id === 'demo')?.id ?? nextMatches[0]?.id ?? '';
-        });
         setError('');
       } catch (loadError) {
         if (active) setError(loadError.message);
+      } finally {
+        if (active) setMatchesLoading(false);
       }
     }
 
@@ -541,7 +569,7 @@ export function Dashboard({ user, onSignOut }) {
             setMatch(null);
             setIsLoading(true);
           }
-          if (active && (event.type === 'ball' || event.type === 'match_reset')) void updateMatch();
+          if (active && (event.type === 'ball' || event.type === 'match_reset' || event.type === 'match_status')) void updateMatch();
         }, initialSince);
       }
     }
@@ -582,8 +610,12 @@ export function Dashboard({ user, onSignOut }) {
             }}>Retry</button>
           </div>
         )}
+        {!selectedId && !error && (matchesLoading
+          ? <p className="match-loading" role="status">Loading matches…</p>
+          : <MatchDirectory matches={matches} onOpen={setSelectedId} />)}
         {activeMatch && (
           <>
+            <button type="button" className="directory-back" onClick={() => { setSelectedId(''); setIsChatOpen(false); }}>← All matches</button>
             <MatchHeader match={activeMatch} matches={matches} onChange={setSelectedId} />
             <ScoreSummary match={activeMatch} connection={connection} />
             <OverStrip balls={activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
@@ -658,10 +690,10 @@ export function Dashboard({ user, onSignOut }) {
             </div>
           </>
         )}
-        {!activeMatch && !isLoading && !error && (
+        {selectedId && !activeMatch && !isLoading && !error && (
           <section className="empty-match"><h2>No matches are available yet.</h2><p>The match centre will appear here as soon as a match is scheduled.</p></section>
         )}
-        {isLoading && !activeMatch && (
+        {selectedId && isLoading && !activeMatch && (
           <div className="match-skeleton" role="status" aria-label="Loading match centre">
             <div className="skeleton-heading" />
             <div className="skeleton-score" />

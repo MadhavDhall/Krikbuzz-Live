@@ -1,5 +1,8 @@
 import { Router } from 'express';
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import { config } from '../config.js';
+import { prisma } from '../db.js';
 import { requireAuth } from '../auth.js';
 import { requireAdmin } from '../middleware/roles.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
@@ -18,6 +21,66 @@ adminRouter.get('/status', (_request, response) => {
     },
   });
 });
+
+adminRouter.get('/teams', asyncHandler(async (_request, response) => {
+  const teams = await prisma.team.findMany({
+    orderBy: { name: 'asc' },
+    select: { id: true, name: true, shortName: true, _count: { select: { players: true } } },
+  });
+  response.json(jsonSafe({ teams }));
+}));
+
+const createMatchSchema = z.object({
+  teamAId: z.string().regex(/^[1-9]\d{0,17}$/),
+  teamBId: z.string().regex(/^[1-9]\d{0,17}$/),
+  venue: z.string().trim().min(1).max(120),
+  scheduledAt: z.string().datetime({ offset: true }),
+}).strict().refine((value) => value.teamAId !== value.teamBId);
+
+adminRouter.post('/matches', asyncHandler(async (request, response) => {
+  const parsed = createMatchSchema.safeParse(request.body);
+  if (!parsed.success) return response.status(400).json({ error: 'Select two different teams, a venue, and a valid start time.' });
+  const { teamAId, teamBId, venue, scheduledAt } = parsed.data;
+  const start = new Date(scheduledAt);
+  if (!Number.isFinite(start.getTime()) || start.getTime() <= Date.now()) {
+    return response.status(400).json({ error: 'The scheduled start must be a valid future time.' });
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const teams = await tx.team.findMany({
+      where: { id: { in: [BigInt(teamAId), BigInt(teamBId)] } },
+      include: { players: { orderBy: { id: 'asc' } } },
+    });
+    const teamA = teams.find((team) => String(team.id) === teamAId);
+    const teamB = teams.find((team) => String(team.id) === teamBId);
+    if (!teamA || !teamB || teamA.players.length < 11 || teamB.players.length < 11) {
+      return null;
+    }
+    return tx.match.create({
+      data: {
+        id: randomUUID(),
+        title: `${teamA.name} vs ${teamB.name} · T20 League`,
+        venue,
+        scheduledAt: start,
+        teamAId: teamA.id,
+        teamBId: teamB.id,
+        battingTeamId: teamA.id,
+        bowlingTeamId: teamB.id,
+        squads: {
+          create: [teamA, teamB].flatMap((team) => team.players.slice(0, 11).map((player, index) => ({
+            teamId: team.id,
+            playerId: player.id,
+            battingOrder: index + 1,
+            isCaptain: index === 0,
+            isKeeper: player.role === 'wicket_keeper',
+          }))),
+        },
+      },
+    });
+  });
+  if (!result) return response.status(400).json({ error: 'Both teams must exist and have at least 11 players.' });
+  response.status(201).json(jsonSafe({ match: result }));
+}));
 
 adminRouter.post('/matches/:id/start', asyncHandler(async (request, response) => {
   const result = await startMatch(request.params.id);

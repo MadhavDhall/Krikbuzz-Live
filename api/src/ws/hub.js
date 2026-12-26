@@ -63,7 +63,7 @@ export function attachWebSocketHub({ server, bus, heartbeatMs = 30000 }) {
         socket.close(1008, 'matchId and a valid since cursor are required');
         return;
       }
-      const match = await prisma.match.findUnique({ where: { id: matchId }, select: { id: true } });
+      const match = await prisma.match.findUnique({ where: { id: matchId }, select: { id: true, cycle: true } });
       if (!match) {
         socket.close(1008, 'Match not found');
         return;
@@ -78,7 +78,7 @@ export function attachWebSocketHub({ server, bus, heartbeatMs = 30000 }) {
       broadcastPresence(matchId);
 
       const catchUp = await prisma.ball.findMany({
-        where: { matchId, seq: { gt: since } },
+        where: { matchId, cycle: match.cycle, seq: { gt: since } },
         orderBy: { seq: 'asc' },
       });
       const catchUpPayloads = catchUp.map((ball) => {
