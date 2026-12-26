@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getAuthErrorMessage } from '../lib/api.js';
 import { BrandMark } from './BrandMark.jsx';
@@ -93,9 +94,11 @@ function AuthPanel({ mode, form, error, isSubmitting, onChange, onSubmit, onMode
   );
 }
 
-/** @param {{ onAuthenticated: (result: object) => void }} props @returns {JSX.Element} */
+/** @returns {JSX.Element} */
 export function AuthForm() {
   const { login, signup } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState(INITIAL_FORM);
   const [error, setError] = useState('');
@@ -120,6 +123,12 @@ export function AuthForm() {
 
     try {
       await (mode === 'login' ? login(form) : signup(form));
+      const destination = location.state?.from;
+      const pathname = destination?.pathname;
+      const nextPath = typeof pathname === 'string' && pathname.startsWith('/') && !pathname.startsWith('//')
+        ? `${pathname}${destination.search ?? ''}${destination.hash ?? ''}`
+        : '/';
+      navigate(nextPath, { replace: true });
     } catch (submissionError) {
       setError(getAuthErrorMessage(submissionError));
     } finally {

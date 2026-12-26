@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Replaced manual path/history handling with React Router routes for authentication, the match directory, match centres, and the admin portal; extracted the match directory into a focused component.
 - [x] Refreshed the home match directory with responsive, score-first fixture cards and removed the match selector from match pages.
 - [x] Added refresh-safe frontend match routes at `/matches/:id`, with browser back/forward navigation and a return path to the match directory.
 
@@ -85,6 +86,7 @@
 
 ## Decisions log
 
+- Use React Router for the Vite frontend's explicit routes instead of migrating frameworks; this adds refresh-safe pages without a Next.js conversion.
 - Keep match selection on the home directory and use the explicit “All matches” return link inside a match, avoiding a redundant dropdown in the match header.
 - Give each match a frontend `/matches/:id` URL and keep `/` as the match directory, so refreshes and shared links reopen the selected match without API changes.
 

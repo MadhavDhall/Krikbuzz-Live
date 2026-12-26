@@ -222,7 +222,7 @@ button { touch-action: manipulation; }
 .directory-summary > b { display: inline-flex; align-items: center; gap: 7px; margin-left: 12px; padding: 7px 10px; border-radius: 20px; background: #fff5d9; color: #8a5d00; font-size: 10px; letter-spacing: .06em; }
 .directory-summary > b i, .directory-status.is-live i { width: 7px; height: 7px; border-radius: 50%; background: #e8a317; box-shadow: 0 0 0 3px rgba(232,163,23,.15); }
 .match-directory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-.match-directory-card { display: flex; flex-direction: column; gap: 0; min-height: 210px; width: 100%; padding: 20px; overflow: hidden; text-align: left; border: 1px solid #E7E3DA; border-radius: 20px; background: #fff; color: #16231D; cursor: pointer; box-shadow: 0 2px 8px rgba(22,35,29,.025); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.match-directory-card { display: flex; flex-direction: column; gap: 0; min-height: 210px; width: 100%; padding: 20px; overflow: hidden; text-align: left; text-decoration: none; border: 1px solid #E7E3DA; border-radius: 20px; background: #fff; color: #16231D; cursor: pointer; box-shadow: 0 2px 8px rgba(22,35,29,.025); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
 .match-directory-card:hover { transform: translateY(-2px); border-color: #8aaa9b; box-shadow: 0 10px 24px rgba(22,35,29,.08); }
 .match-directory-card:focus-visible { outline-color: #1d5e47; }
 .match-directory-card.is-live { border-color: #d8bd78; }
@@ -248,7 +248,7 @@ button { touch-action: manipulation; }
 .directory-empty > span { font-size: 30px; }
 .directory-empty strong { color: #16231D; }
 .directory-empty p { margin: 0; font-size: 13px; }
-.directory-back { min-height: 44px; padding: 0; margin-bottom: 8px; border: 0; color: #1d5e47; background: transparent; font-weight: 700; cursor: pointer; }
+.directory-back { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin-bottom: 8px; border: 0; color: #1d5e47; background: transparent; font-weight: 700; text-decoration: none; cursor: pointer; }
 .admin-create { margin-bottom: 16px; }
 .admin-match-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; align-items: end; }
 .admin-match-form label, .admin-match-select { display: grid; gap: 8px; color: #5F6B64; font-size: 13px; font-weight: 700; }

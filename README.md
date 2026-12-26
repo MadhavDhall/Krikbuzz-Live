@@ -88,6 +88,10 @@ stores the JWT in an HttpOnly cookie and validates it against
 `GET /api/auth/me` on reload. The web client keeps only the fan's id, name,
 email and the database-provided role in React Context. Signup always creates a
 `fan`; admin access is controlled only by the database `users.is_admin` column.
+The web app uses client-side routes for `/auth`, the match directory at `/`,
+individual match centres at `/matches/:id`, and the admin portal at `/admin`.
+Signed-in routes keep their requested destination through authentication, and
+match links remain refresh-safe.
 
 To create an optional local fan account from the command line, set
 `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` in `api/.env`, then run

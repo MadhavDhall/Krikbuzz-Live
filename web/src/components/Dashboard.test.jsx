@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dashboard } from './Dashboard.jsx';
 import { getMatch, getMatches, getPushPublicKey, subscribeToPush } from '../lib/matches.js';
@@ -36,6 +37,18 @@ vi.mock('../lib/useMatchChat.js', () => {
 });
 vi.mock('./ChatWidget.jsx', () => ({ ChatWidget: () => null }));
 
+function renderDashboard(user, initialEntry = '/') {
+  const dashboard = <Dashboard user={user} onSignOut={() => {}} />;
+  return (
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <Routes>
+        <Route path="/" element={dashboard} />
+        <Route path="/matches/:matchId" element={dashboard} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
 describe('Dashboard', () => {
   let root;
   let container;
@@ -53,8 +66,8 @@ describe('Dashboard', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
-    await act(async () => root.render(<Dashboard user={{ name: 'Fan' }} onSignOut={() => {}} />));
-    expect(container.querySelector('.match-directory-card')?.textContent).toContain(match.title);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' })));
+    expect(container.querySelector('.match-directory-card .directory-status')?.textContent).toContain('live');
   });
 
   it('renders the score and wicket alerts after a match loads', async () => {
@@ -65,15 +78,27 @@ describe('Dashboard', () => {
     root = createRoot(container);
 
     await act(async () => {
-      root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
+      root.render(renderDashboard({ name: 'Fan', email: 'fan@example.test' }));
     });
 
-    expect(container.textContent).toContain('Previous match');
+    expect(container.textContent).toContain('Won by 5 runs');
     await act(async () => container.querySelector('.match-directory-card').click());
     expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42/1');
     expect(container.querySelector('.push-control button')?.textContent).toContain('Wicket alerts');
     await act(async () => container.querySelector('.directory-back').click());
-    expect(container.textContent).toContain('Previous match');
+    expect(container.textContent).toContain('Won by 5 runs');
+  });
+
+  it('loads a match when its route is opened directly', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42 for 1');
   });
 
   it.each([
@@ -95,7 +120,7 @@ describe('Dashboard', () => {
     root = createRoot(container);
 
     await act(async () => {
-      root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
+      root.render(renderDashboard({ name: 'Fan', email: 'fan@example.test' }));
     });
 
     await act(async () => container.querySelector('.match-directory-card').click());
@@ -118,7 +143,7 @@ describe('Dashboard', () => {
     root = createRoot(container);
 
     await act(async () => {
-      root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
+      root.render(renderDashboard({ name: 'Fan', email: 'fan@example.test' }));
     });
     await act(async () => container.querySelector('.match-directory-card').click());
     const askTab = [...container.querySelectorAll('.view-switch button')].find((button) => button.textContent === 'Ask the match');
@@ -149,7 +174,7 @@ describe('Dashboard', () => {
     root = createRoot(container);
 
     await act(async () => {
-      root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
+      root.render(renderDashboard({ name: 'Fan', email: 'fan@example.test' }));
     });
     await act(async () => container.querySelector('.match-directory-card').click());
     await act(async () => container.querySelector('.push-control button').click());

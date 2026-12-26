@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { describeBall } from '../lib/balls.js';
 import { getMatch, getMatches, getPushPublicKey, openMatchStream, subscribeToPush, unsubscribeFromPush } from '../lib/matches.js';
 import { useMatchChat } from '../lib/useMatchChat.js';
@@ -6,6 +7,7 @@ import { BrandMark } from './BrandMark.jsx';
 import { ChatWidget } from './ChatWidget.jsx';
 import { PredictionPanel } from './PredictionPanel.jsx';
 import { MatchAI } from './MatchAI.jsx';
+import { MatchDirectory } from './MatchDirectory.jsx';
 
 function MatchHeader({ match }) {
   return (
@@ -16,54 +18,6 @@ function MatchHeader({ match }) {
         <p className="match-venue">{match.venue} · Match ID: {match.id}</p>
       </div>
     </div>
-  );
-}
-
-function MatchDirectory({ matches, onOpen }) {
-  const statusOrder = { live: 0, scheduled: 1, paused: 2, completed: 3 };
-  const orderedMatches = [...matches].sort((a, b) => (statusOrder[a.status] ?? 4) - (statusOrder[b.status] ?? 4));
-  const liveCount = matches.filter((item) => item.status === 'live').length;
-  const formatStart = (value) => new Intl.DateTimeFormat(undefined, {
-    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-  }).format(new Date(value));
-  return (
-    <section className="match-directory">
-      <div className="directory-heading">
-        <div>
-          <p className="eyebrow">KRIKBUZZ LIVE</p>
-          <h1>Match centre</h1>
-          <p>Every fixture, one place. Follow the live action or catch up on the results.</p>
-        </div>
-        <div className="directory-summary" aria-label={`${matches.length} matches, ${liveCount} live`}>
-          <strong>{matches.length}</strong><span>matches</span>
-          {liveCount > 0 && <b><i aria-hidden="true" />{liveCount} LIVE</b>}
-        </div>
-      </div>
-      <div className="match-directory-grid">
-        {orderedMatches.map((item) => (
-          <button key={item.id} type="button" className={`match-directory-card${item.status === 'live' ? ' is-live' : ''}`} onClick={() => onOpen(item.id)}>
-            <span className="directory-card-top">
-              <span className={`directory-status${item.status === 'live' ? ' is-live' : ''}`}>
-                {item.status === 'live' && <i aria-hidden="true" />}{item.status}
-              </span>
-              {item.status === 'scheduled' && item.scheduledAt && <small>{formatStart(item.scheduledAt)}</small>}
-              {item.status === 'paused' && <small>Play paused</small>}
-            </span>
-            <span className="directory-matchup">
-              <span className="directory-team"><b>{item.teamA?.shortName ?? item.title.split(' vs ')[0]}</b><small>{item.teamA?.name ?? item.title.split(' vs ')[0]}</small></span>
-              <span className="directory-versus">VS</span>
-              <span className="directory-team is-away"><b>{item.teamB?.shortName ?? item.title.split(' vs ')[1]}</b><small>{item.teamB?.name ?? item.title.split(' vs ')[1]}</small></span>
-            </span>
-            {item.status === 'live' && item.score && (
-              <span className="directory-scoreline"><strong>{item.battingTeam.shortName} {item.score.runs}/{item.score.wickets}</strong><small>{item.score.overs} overs · Innings {item.currentInnings}</small></span>
-            )}
-            {item.resultText && <span className="directory-result">{item.resultText}</span>}
-            <span className="directory-card-footer"><span>{item.venue}</span><b>View match <i aria-hidden="true">→</i></b></span>
-          </button>
-        ))}
-      </div>
-      {!matches.length && <div className="directory-empty"><span aria-hidden="true">🏏</span><strong>No matches just yet</strong><p>Check back soon for the next fixture.</p></div>}
-    </section>
   );
 }
 
@@ -422,13 +376,9 @@ function PushBell({ matchId }) {
 
 /** @param {{ user: object, onSignOut: () => void }} props @returns {JSX.Element} */
 export function Dashboard({ user, onSignOut }) {
-  const getPathMatchId = () => {
-    const matchPath = window.location.pathname.match(/^\/matches\/([^/]+)\/?$/);
-    return matchPath ? decodeURIComponent(matchPath[1]) : '';
-  };
+  const { matchId: selectedId = '' } = useParams();
   const [matches, setMatches] = useState([]);
   const [matchesLoading, setMatchesLoading] = useState(true);
-  const [selectedId, setSelectedId] = useState(getPathMatchId);
   const [match, setMatch] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -444,21 +394,6 @@ export function Dashboard({ user, onSignOut }) {
   const activeMatch = match?.id === selectedId ? match : null;
   const chat = useMatchChat(selectedId, activeMatch?.cycle ?? null);
   const { add: addChat, reload: reloadChat } = chat;
-
-  function navigateMatch(id, { replace = false } = {}) {
-    const nextId = id || '';
-    const nextPath = nextId ? `/matches/${encodeURIComponent(nextId)}` : '/';
-    if (window.location.pathname !== nextPath) {
-      window.history[replace ? 'replaceState' : 'pushState']({}, '', nextPath);
-    }
-    setSelectedId(nextId);
-  }
-
-  useEffect(() => {
-    function syncRoute() { setSelectedId(getPathMatchId()); }
-    window.addEventListener('popstate', syncRoute);
-    return () => window.removeEventListener('popstate', syncRoute);
-  }, []);
 
   useEffect(() => {
     function updateNetworkStatus() { setIsOffline(!navigator.onLine); }
@@ -621,7 +556,7 @@ export function Dashboard({ user, onSignOut }) {
         <BrandMark />
         <div className="top-actions">
           {activeMatch && <PushBell matchId={activeMatch.id} />}
-          {user.isAdmin && <a className="admin-portal-link" href="/admin">Admin portal</a>}
+          {user.isAdmin && <Link className="admin-portal-link" to="/admin">Admin portal</Link>}
           <ProfileMenu user={user} onSignOut={onSignOut} />
         </div>
       </header>
@@ -643,10 +578,10 @@ export function Dashboard({ user, onSignOut }) {
         )}
         {!selectedId && !error && (matchesLoading
           ? <p className="match-loading" role="status">Loading matches…</p>
-          : <MatchDirectory matches={matches} onOpen={(id) => navigateMatch(id)} />)}
+          : <MatchDirectory matches={matches} />)}
         {activeMatch && (
           <>
-            <button type="button" className="directory-back" onClick={() => { navigateMatch(''); setIsChatOpen(false); }}>← All matches</button>
+            <Link to="/" className="directory-back" onClick={() => setIsChatOpen(false)}>← All matches</Link>
             <MatchHeader match={activeMatch} />
             <ScoreSummary match={activeMatch} connection={connection} />
             <OverStrip balls={activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
