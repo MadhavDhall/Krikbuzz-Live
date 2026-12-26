@@ -92,7 +92,8 @@
 
 ## Next
 
-- Review the sample replay and choose the batch-commentary prompt and scoring distribution before enabling Groq generation.
+- Ask the owner to approve any live Groq run; then generate one unactivated candidate with the reviewed sample and assess line quality before expanding to replay slots.
+- Add admin-only scheduled generation, slot staging/activation, archive/pruning, and authenticated archive visibility in later phases.
 - Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
 - Complete replay generation and admin scheduling, cycle archives and pruning, and authenticated archive visibility; no production replay files have been generated.
 - Verify the match brief and responsive over cards with a live match on phone and desktop.
@@ -106,22 +107,42 @@
 ## Replay continuation handoff
 
 The current sample, `api/samples/sample-match.json`, is a single unactivated,
-team-independent match with template commentary, not Groq output. The current
-`api/scripts/generate-matches.js` creates only that kind of sample; it does not
-implement batch LLM generation, scheduling, or slot replacement. Replay
-playback already pins a checksum and advances a database cursor with each ball;
-the existing live-commentary prompt is not connected to this replay path.
+team-independent match with template commentary, not Groq output. Playback pins
+a checksum and advances a database cursor with each ball. Phase 1 adds a separate
+commentary generator and does not modify or activate the existing sample.
 
-1. Review the sample, scoring distribution, and proposed batch prompt with the
-   owner before generating production commentary. Preserve reusable, team-neutral
-   ball facts; do not invent players, teams, shots, numbers, or match history.
-2. Extend generation to produce complete valid T20 files, send at most 12
-   indexed balls per Groq request with at least 15 seconds between attempts,
-   including key retries and restarts across workers,
-   validate every returned line, and persist completed batches for safe resume.
-   Reuse the Redis-backed per-key quota pool; estimates are not a guaranteed
-   credit balance. Pause failed or quota-limited jobs for admin resume.
-3. Add admin-only generation controls for any subset of five replay slots,
+### Phase 1 complete: sample audit and resumable commentary batches
+
+- Sample audit: innings 1 has 128 deliveries, 276 runs, 6 wickets and 8 extras;
+  innings 2 has 127 deliveries, 220 runs, 9 wickets and 8 extras. Outcomes are
+  weighted toward singles (34/38), dots (20/24), fours (25/16), and sixes
+  (14/9); the innings totals are 13.80 and 11.00 runs per over respectively.
+  Commentary is repetitive template text, while shot metadata remains
+  team-independent. Both sample totals are unusually high for a T20; innings
+  2's nine dismissals and lower rate make it the more pressure-heavy sample for
+  evaluating line variety and restraint. Keep this generator's job limited to
+  commentary; tune delivery scoring separately if future samples should be more
+  representative.
+- Added a team-neutral 12-ball batch prompt and strict indexed response,
+  length, delivery outcome, numeric, and replay-completion guards.
+- Added atomic file checkpoints, pause-on-provider/quota/validation failure,
+  resume of unfinished batches, a Redis-coordinated 15-second cross-worker
+  attempt gate, a worker job lock, and the existing shared per-key daily quota
+  pool. The output path is separate and never activates a replay slot.
+- Added mocked tests for batch bounds, resumability, invalid output, and
+  cross-worker spacing. No Groq request, database operation, deployment, or
+  replay activation was performed.
+
+### Decisions (Phase 1)
+
+- Reuse the audited sample's facts and preserve its score distribution; only
+  commentary is generated, keeping the job repeatable and team-neutral.
+- Persist one checkpoint per input/output job and serialize workers with Redis;
+  this prevents checkpoint races while retaining the existing shared quota pool.
+- Keep activation and scheduling out of this phase so generated commentary can
+  be reviewed before it becomes playback data.
+
+1. Add admin-only generation controls for any subset of five replay slots,
    including one-time, daily, and weekly schedules with an explicit time zone.
    Persist jobs and coordinate workers across replicas. Stage and validate each
    replacement before activation; retain old immutable files until no running
@@ -134,10 +155,10 @@ the existing live-commentary prompt is not connected to this replay path.
 5. Add an admin archive view and a global visibility switch, off by default.
    Only signed-in users may view archives when enabled; enforce this on the API.
    Preserve Ask AI grounding in current-cycle, already-emitted match data.
-6. Test resume, 12-ball batches, 15-second spacing, quota and invalid-output
-   failures, concurrent workers, immutable activation, running-match continuity,
-   replay sequencing, safe pruning, and archive permissions. Update setup and
-   progress documentation without deploying or changing a database silently.
+5. Test quota reservation/failure behavior with mocks, concurrent worker
+   exclusion, immutable activation, running-match continuity, replay sequencing,
+   safe pruning, and archive permissions; continue to avoid unapproved live
+   provider calls, deployments, and database changes.
 
 ## Decisions log
 

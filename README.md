@@ -340,18 +340,38 @@ can also read immutable replay files from `REPLAY_DIR` (default `api/replay-data
 Compose shares a persistent volume). It pins a source for the whole match cycle
 and inserts each ball only when it is emitted. Missing replay slots use the
 legacy simulator; a missing commentary line uses a template. Existing matches
-continue with their current simulation. Groq replay generation, scheduling, and
-cycle archives are not yet implemented; no replay files are activated.
+continue with their current simulation. Replay scheduling and cycle archives
+are not implemented; generated outputs remain unactivated until a later phase.
 
 For a local, team-independent example, inspect `api/samples/sample-match.json`.
 It contains template commentary, not Groq output, and is not activated for
 playback. To create another example without overwriting an existing file, run
 `npm run replay:sample -- samples/another-match.json` in `api/`.
 
-The currently inactive live-commentary prompt uses scorecard, player,
-partnership, recent-ball, and event facts computed through that delivery; it
-has not yet been adapted for replay batches. Simulator deliveries include shot
-type and direction when available. Innings stories use completed scorecards,
+Replay commentary generation is implemented as a resumable offline batch job.
+It sends at most 12 indexed delivery facts per Groq request, spaces every
+provider attempt (including key retries) by 15 seconds through a
+Redis-coordinated gate, serializes workers, and reuses the
+shared Redis per-key daily reservation pool. The output and checkpoint paths are
+explicit and separate from replay slots; generation never activates a file.
+The command requires an explicit `--allow-live-groq` flag and must only be run
+after owner approval for live provider calls. For example, from `api/`:
+
+```bash
+npm run replay:commentary -- samples/sample-match.json \
+  samples/sample-match-commentary.json \
+  samples/sample-match-commentary.checkpoint.json --allow-live-groq
+```
+
+The job validates complete T20 input, exact indexed batch responses, concise
+team-neutral lines, and delivery-grounded dismissal/extra/boundary facts. A
+provider, quota, or validation failure pauses the checkpoint; rerunning with the
+same input and checkpoint resumes only unfinished deliveries. Put checkpoint
+and output paths on the shared replay volume when coordinating worker hosts.
+
+The inactive live-commentary prompt uses scorecard, player, partnership,
+recent-ball, and event facts computed through that delivery. Simulator
+deliveries include shot type and direction when available. Innings stories use completed scorecards,
 top batters and bowlers, partnerships, wickets, and over summaries; they are
 stored and exposed only after the innings ends. Prompt text is in
 `api/src/services/aiService.js`.

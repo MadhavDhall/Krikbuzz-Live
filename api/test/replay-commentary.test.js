@@ -1,0 +1,110 @@
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createReplayAttemptGate, generateReplayCommentary } from '../src/simulator/replayCommentary.js';
+import { validateReplay } from '../src/simulator/replay.js';
+
+const directories = [];
+
+afterEach(async () => {
+  await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
+});
+
+function completeDotReplay() {
+  return {
+    version: 1,
+    deliveries: [1, 2].flatMap((innings) => Array.from({ length: 120 }, () => ({
+      innings, runsOffBat: 0, extras: 0, extraType: 'none', shotType: 'defence', shotDirection: 'straight',
+    }))),
+  };
+}
+
+function mockedBatchClient({ failOnCall } = {}) {
+  let calls = 0;
+  return {
+    completeJson: vi.fn(async ({ user }) => {
+      calls += 1;
+      if (calls === failOnCall) throw new Error('mock quota exhausted');
+      return JSON.parse(user).deliveries.map(({ idx }) => ({ idx, line: 'Kept out with a straight defensive bat.' }));
+    }),
+  };
+}
+
+async function setupReplay() {
+  const directory = await mkdtemp(join(tmpdir(), 'krikbuzz-replay-commentary-'));
+  directories.push(directory);
+  const inputPath = join(directory, 'input.json');
+  const outputPath = join(directory, 'output.json');
+  const checkpointPath = join(directory, 'checkpoint.json');
+  await writeFile(inputPath, JSON.stringify(completeDotReplay()));
+  return { inputPath, outputPath, checkpointPath };
+}
+
+describe('resumable replay commentary generation', () => {
+  it('requests at most 12 indexed team-neutral deliveries per batch and writes a complete unactivated output', async () => {
+    const paths = await setupReplay();
+    const llm = mockedBatchClient();
+    const waitForAttempt = vi.fn();
+    const result = await generateReplayCommentary({ ...paths, llm, waitForAttempt, now: () => 123 });
+
+    expect(result).toEqual({ status: 'complete', batchesGenerated: 20, deliveries: 240 });
+    expect(llm.completeJson).toHaveBeenCalledTimes(20);
+    for (const [prompt] of llm.completeJson.mock.calls) {
+      expect(prompt.jsonArray).toBe(true);
+      expect(JSON.parse(prompt.user).deliveries.length).toBeLessThanOrEqual(12);
+      expect(prompt.system).toMatch(/team-neutral/i);
+      expect(prompt.system).toMatch(/shot or direction when absent/i);
+    }
+    expect(waitForAttempt).toHaveBeenCalledTimes(20);
+    expect(validateReplay(JSON.parse(await readFile(paths.outputPath, 'utf8'))).deliveries).toHaveLength(240);
+    expect(JSON.parse(await readFile(paths.checkpointPath, 'utf8'))).toMatchObject({ status: 'complete', lastAttemptAt: 123 });
+  });
+
+  it('persists complete batches and resumes after a mocked provider failure', async () => {
+    const paths = await setupReplay();
+    const firstClient = mockedBatchClient({ failOnCall: 2 });
+    await expect(generateReplayCommentary({ ...paths, llm: firstClient, now: () => 1_000, logger: { warn: vi.fn() } }))
+      .rejects.toThrow('mock quota exhausted');
+    const paused = JSON.parse(await readFile(paths.checkpointPath, 'utf8'));
+    expect(paused.status).toBe('paused');
+    expect(Object.keys(paused.completed)).toHaveLength(12);
+
+    const resumedClient = mockedBatchClient();
+    const result = await generateReplayCommentary({ ...paths, llm: resumedClient, now: () => 16_000 });
+    expect(result.batchesGenerated).toBe(19);
+    expect(resumedClient.completeJson).toHaveBeenCalledTimes(19);
+    expect(result.status).toBe('complete');
+  });
+
+  it('pauses on incomplete or ungrounded batch output without writing a replay output', async () => {
+    const paths = await setupReplay();
+    const llm = { completeJson: vi.fn().mockResolvedValue([{ idx: 1, line: 'A record 99 runs.' }]) };
+    await expect(generateReplayCommentary({ ...paths, llm, logger: { warn: vi.fn() } }))
+      .rejects.toThrow('exactly one line');
+    expect(JSON.parse(await readFile(paths.checkpointPath, 'utf8')).status).toBe('paused');
+    await expect(readFile(paths.outputPath)).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('rejects a complete batch when a line invents a numeric claim', async () => {
+    const paths = await setupReplay();
+    const llm = {
+      completeJson: vi.fn(async ({ user }) => JSON.parse(user).deliveries.map(({ idx }) => ({
+        idx, line: idx === 1 ? 'A record 99 runs are on the board.' : 'Kept out with a straight defensive bat.',
+      }))),
+    };
+    await expect(generateReplayCommentary({ ...paths, llm, logger: { warn: vi.fn() } }))
+      .rejects.toThrow('fact guard');
+    expect(JSON.parse(await readFile(paths.checkpointPath, 'utf8')).status).toBe('paused');
+    await expect(readFile(paths.outputPath)).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('uses an atomic Redis gate to preserve the minimum spacing across workers', async () => {
+    const waits = [];
+    const redis = { eval: vi.fn().mockResolvedValueOnce(15_000).mockResolvedValueOnce(0) };
+    const gate = createReplayAttemptGate({ redis, sleep: async (ms) => waits.push(ms) });
+    await gate();
+    expect(redis.eval).toHaveBeenCalledTimes(2);
+    expect(waits).toEqual([15_000]);
+  });
+});

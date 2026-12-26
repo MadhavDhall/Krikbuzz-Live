@@ -7,6 +7,7 @@
     "dev:push": "PORT=3001 RUN_SIMULATOR=false node --import ./scripts/load-local-push.js --watch src/server.js",
     "push:setup": "node scripts/setup-local-push.js",
     "replay:sample": "node scripts/generate-matches.js",
+    "replay:commentary": "node scripts/generate-replay-commentary.js",
     "start": "node src/server.js",
     "test": "vitest run --config ./vitest.config.js",
     "test:ws-load": "node scripts/ws-load-test.js",

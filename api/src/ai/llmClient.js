@@ -13,10 +13,10 @@ return 1
 
 /**
  * Creates a minimal Groq client. Other providers only need to implement `completeJson`.
- * @param {{ apiKey: string, model: string, timeoutMs?: number, fetchImpl?: typeof fetch }} options
+ * @param {{ apiKey: string, model: string, timeoutMs?: number, maxCompletionTokens?: number, fetchImpl?: typeof fetch }} options
  * @returns {{ completeJson: (prompt: { system: string, user: string, jsonArray?: boolean }) => Promise<object|Array<object>> }}
  */
-export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = fetch }) {
+export function createGroqClient({ apiKey, model, timeoutMs = 1500, maxCompletionTokens = 512, fetchImpl = fetch }) {
   return {
     async completeJson({ system, user, jsonArray = false }) {
       const response = await fetchImpl(GROQ_URL, {
@@ -25,7 +25,7 @@ export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = 
         body: JSON.stringify({
           model,
           temperature: 0,
-          max_completion_tokens: 512,
+          max_completion_tokens: maxCompletionTokens,
           ...(!jsonArray && { response_format: { type: 'json_object' } }),
           // Only the reasoning models accept this; low effort keeps chat responsive.
           ...(model.includes('gpt-oss') && { reasoning_effort: 'low' }),
@@ -50,10 +50,10 @@ export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = 
 /**
  * Creates a round-robin Groq client with a shared per-key daily reservation cap.
  * Redis failures fail closed so multiple API replicas cannot silently bypass the cap.
- * @param {{ apiKeys: string[], model: string, redisUrl: string, dailyLimit?: number, timeoutMs?: number, fetchImpl?: typeof fetch, now?: () => number }} options
+ * @param {{ apiKeys: string[], model: string, redisUrl: string, dailyLimit?: number, timeoutMs?: number, maxCompletionTokens?: number, fetchImpl?: typeof fetch, now?: () => number, beforeRequest?: () => Promise<void> }} options
  * @returns {{ completeJson: (prompt: { system: string, user: string, jsonArray?: boolean }) => Promise<object|Array<object>> }}
  */
-export function createGroqPool({ apiKeys, model, redisUrl, dailyLimit = 90, timeoutMs = 1500, fetchImpl = fetch, now = Date.now }) {
+export function createGroqPool({ apiKeys, model, redisUrl, dailyLimit = 90, timeoutMs = 1500, maxCompletionTokens = 512, fetchImpl = fetch, now = Date.now, beforeRequest = async () => {} }) {
   const keys = [...new Set(apiKeys.filter(Boolean))];
   const redis = new Redis(redisUrl, { lazyConnect: true, maxRetriesPerRequest: 1 });
   redis.on('error', () => {});
@@ -82,8 +82,9 @@ export function createGroqPool({ apiKeys, model, redisUrl, dailyLimit = 90, time
         const apiKey = keys[index];
         if ((exhaustedUntil.get(index) ?? 0) > now()) continue;
         if (!(await reserve(apiKey))) continue;
-        const client = createGroqClient({ apiKey, model, timeoutMs, fetchImpl });
+        const client = createGroqClient({ apiKey, model, timeoutMs, maxCompletionTokens, fetchImpl });
         try {
+          await beforeRequest();
           const result = await client.completeJson(prompt);
           nextKey = (index + 1) % keys.length;
           return result;
