@@ -5,6 +5,7 @@ import { simulateDelivery } from '../simulator/model.js';
 import { realtimeBus, matchCache } from '../realtime/index.js';
 import { settleAndBroadcast } from './predictionService.js';
 import { aiService } from './aiService.js';
+import { dispatchWicketPush } from './pushService.js';
 
 function serviceError(message, status) {
   return Object.assign(new Error(message), { status });
@@ -157,6 +158,11 @@ export async function recordDelivery(matchId, override = null, { random = Math.r
         matchId,
         ball: JSON.parse(JSON.stringify(result.ball, (_key, item) => typeof item === 'bigint' ? String(item) : item)),
       });
+      if (result.ball.wicketType) {
+        void dispatchWicketPush(matchId, result.ball).catch((error) => {
+          console.error('Wicket push dispatch failed', error);
+        });
+      }
       if (result.match.aiCommentaryEnabled) {
         void aiService.generateCommentary(matchId, result.ball).catch((error) => {
           console.error('Ball commentary generation failed', error);

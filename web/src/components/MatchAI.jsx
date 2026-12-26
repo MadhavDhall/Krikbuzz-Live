@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { askMatch, getInningsSummaries, setCommentaryEnabled } from '../lib/matches.js';
 
 const SUGGESTIONS = [
@@ -19,6 +19,11 @@ export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
   const [retry, setRetry] = useState(0);
   const [changingCommentary, setChangingCommentary] = useState(false);
   const [commentaryError, setCommentaryError] = useState('');
+  const [listening, setListening] = useState(false);
+  const [transcript, setTranscript] = useState('');
+  const [voiceError, setVoiceError] = useState('');
+  const [speakAnswers, setSpeakAnswers] = useState(false);
+  const recognitionRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -39,7 +44,7 @@ export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
   }, [match.id, match.cycle, summariesVersion, retry]);
 
   async function submit(event) {
-    event.preventDefault();
+    event?.preventDefault?.();
     const text = question.trim();
     if (!text || asking) return;
     setAsking(true);
@@ -48,11 +53,48 @@ export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
     try {
       const result = await askMatch(match.id, text);
       setAnswer({ question: text, ...result });
+      if (speakAnswers && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(result.answer));
+      }
     } catch (error) {
       setAskError(error.message);
     } finally {
       setAsking(false);
     }
+  }
+
+  function toggleVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceError('Voice input is not supported in this browser. Use the text box instead.');
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    setVoiceError('');
+    setTranscript('');
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      const text = Array.from(event.results).map((result) => result[0].transcript).join(' ');
+      setTranscript(text);
+      setQuestion(text);
+    };
+    recognition.onerror = (event) => {
+      setListening(false);
+      setVoiceError(event.error === 'not-allowed'
+        ? 'Microphone permission was not granted.'
+        : 'Could not hear the question. Please try again or type it.');
+    };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    setListening(true);
+    recognition.start();
   }
 
   async function toggleCommentary() {
@@ -101,6 +143,12 @@ export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
         <form className="ai-form" onSubmit={submit}>
           <label htmlFor="match-question">YOUR QUESTION</label>
           <div className="ai-input-row">
+            <button type="button" className={`voice-mic${listening ? ' is-listening' : ''}`} onClick={toggleVoice} aria-pressed={listening} aria-label={listening ? 'Stop listening' : 'Ask with your microphone'}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" />
+              </svg>
+            </button>
             <input
               id="match-question"
               type="text"
@@ -114,6 +162,12 @@ export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
             <button type="submit" disabled={asking || !question.trim()}>{asking ? 'Asking…' : 'Ask'}</button>
           </div>
         </form>
+        <label className="voice-speak-toggle">
+          <input type="checkbox" checked={speakAnswers} onChange={(event) => setSpeakAnswers(event.target.checked)} />
+          <span>Speak answers aloud</span>
+        </label>
+        {(listening || transcript) && <p className="voice-transcript" role="status">{listening ? `Listening: ${transcript || '…'}` : `Transcript: ${transcript}`}</p>}
+        {voiceError && <p className="ai-error" role="alert">{voiceError}</p>}
         {asking && <p className="ai-status" role="status">Checking the match data…</p>}
         {askError && <p className="ai-error" role="alert">{askError}</p>}
         {answer && (

@@ -23,7 +23,10 @@ incrementally over five days.
 The API accepts the optional `CORS_ORIGIN` environment variable for the web
 frontend origin; it defaults to `http://localhost:5173` for local development.
 Vite proxies `/api` and `/ws` to the local API; use `npm run dev -- --host
-0.0.0.0` in `web/` for trusted-LAN device testing. Compose publishes PostgreSQL
+0.0.0.0` in `web/` for trusted-LAN HTTP testing. Android PWA and push testing
+uses `web/scripts/setup-local-https.sh`, `npm run dev:https` in `web/`, and
+`npm run push:setup` followed by `npm run dev:push` in `api/`; see the README
+for trusted CA installation and local key handling. Compose publishes PostgreSQL
 and Redis on loopback only. The Compose `prod` profile provides two APIs, an
 Nginx frontend, and a migration/seed job. The cloud override requires explicit
 production database, JWT and origin settings, removes database host ports, and
@@ -58,6 +61,10 @@ AI ball commentary is off by default and resets each match cycle. Any signed-in
 fan can change it for everyone using `PUT /api/matches/:id/commentary-settings`
 with `{ enabled, cycle }`; `commentary_settings` events update viewers.
 Template commentary remains available, and other Groq features are unaffected.
+Web push uses optional VAPID configuration and the service worker's push
+handler; local testing keys are stored separately in ignored `.env.push.local`.
+Compose passes the same optional VAPID settings to the preflight and both API
+replicas. Push endpoints are limited to supported browser push services.
 
 ## Conventions
 

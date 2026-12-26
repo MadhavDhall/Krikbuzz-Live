@@ -44,12 +44,23 @@
 - [x] Verified HTTP-to-HTTPS redirect, HSTS/CSP/CORS headers, active `certbot.timer` (89 days valid), and passing external `api/scripts/smoke-test.js` over HTTPS/WSS.
 - [x] Promoted the initial production user account (`id = 1`) to `is_admin = true` in Postgres on EC2.
 - [x] Added the live hosted URL (`https://3-104-220-151.sslip.io`) to `README.md` under the intro and EC2 deployment section.
+- [x] Completed Phase 9: installable PWA app shell and latest-score snapshot, opt-in VAPID wicket push, and browser voice Ask the match.
+- [x] Fixed API startup with `web-push` 4's native ESM exports and added a Node-native server import regression test.
+- [x] Fixed the dashboard's out-of-scope `PushBell` component and added a frontend rendering regression test.
+- [x] Prepared Android LAN testing with trusted local HTTPS, private VAPID keys, installable PNG icons, and a service-worker push handler.
+- [x] Prepared the existing EC2 Compose configuration for Phase 9 push: shared VAPID settings, preflight validation, browser subscription shape, and service-worker cache headers.
+- [x] Restricted push delivery to supported browser services and excluded local environment files from the API Docker build context.
+- [x] Built both production images locally, checked Nginx configuration and the Node 20 API import, and verified cloud Compose wiring without deploying.
+- [x] Passed all 76 API tests and 5 web tests; the web production build succeeds.
 
 ## Next
 
-- Start the live `demo` match from `https://3-104-220-151.sslip.io/admin` and verify live ball/chat/prediction updates.
+- Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
+- Review dependency advisories and local disk capacity before deploying; the local API image build succeeded on retry after an initial disk-space error.
+- Configure a separate stable production VAPID key pair in the protected EC2 environment file, deploy only when approved, and verify installation and real push delivery.
+- Fix the mobile chat launcher overlapping the Match AI navigation button.
+- Start the live `demo` match from `https://3-104-220-151.sslip.io/admin` and verify PWA, push, voice, ball/chat/prediction updates.
 - Swap `3-104-220-151.sslip.io` for a custom domain (and optional Elastic IP) if a permanent URL is needed.
-- Review the npm build's reported dependency advisories before wide public launch.
 - The Groq key remains quota-limited (10 requests/minute and 100/day in the current tier); upgrade before real traffic or AI features will fall back to grounded templates.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
@@ -91,6 +102,27 @@
 - Manage the EC2 instance solely through AWS Systems Manager with IMDSv2 (`HttpPutResponseHopLimit=2`) and security group ingress limited to TCP 80/443 (no SSH port 22).
 - Store `GROQ_API_KEY` in SSM Parameter Store (`SecureString` `/krikbuzz/groq-api-key`) and generate Postgres/JWT secrets on the host so secrets never appear in logs or git.
 - Use `3-104-220-151.sslip.io` with Certbot Let's Encrypt TLS to satisfy HTTPS cookie and preflight checks immediately without custom DNS setup.
+
+## Phase 9 completed
+
+- [x] Added PWA manifest, install icon, app-shell service worker, and local latest-score snapshot.
+- [x] Added an offline banner that restores the latest saved match detail.
+- [x] Added authenticated push subscriptions and a `push_subscriptions` Prisma migration.
+- [x] Added async VAPID wicket dispatch after committed deliveries; push failures do not block ball writes or WebSocket fan-out.
+- [x] Added browser microphone recognition and optional answer speech synthesis to Match AI.
+- [x] Passed 59 API tests and a clean frontend production build.
+
+## Decisions log (Phase 9)
+
+- Cache the app shell and score snapshot separately: the service worker serves the shell offline while localStorage preserves the latest match detail.
+- Keep push opt-in and browser-specific: subscriptions belong to signed-in users and expired/404 subscriptions are removed.
+- Dispatch wickets after the delivery commit and fan-out, but never await push work in the ball-write request.
+- Use Web Speech APIs behind feature and permission checks so text Ask the match remains the fallback.
+- Import `web-push` as an ES module namespace because version 4 has named exports only.
+- Run the web dashboard in a DOM-based test after match loading because a production build does not catch undefined JSX components.
+- Use a private local CA and separate test ports for phone HTTPS, avoiding an external tunnel and leaving existing dev servers untouched.
+- Keep VAPID optional for existing deployments but require a complete matching key pair and contact when enabled; both API replicas use the same settings.
+- Accept only known browser push-service hosts so signed-in users cannot direct wicket delivery to arbitrary servers.
 
 ## Phase 1 completed
 

@@ -25,6 +25,7 @@ For browser calls from a different frontend origin, set `CORS_ORIGIN` in
 HttpOnly cookie, so the API enables credentialed CORS for that exact origin.
 
 Verify the API with `curl http://localhost:3000/api/health`.
+Run frontend tests with `cd web && npm test`.
 
 ## Test on devices on the same network
 
@@ -46,6 +47,39 @@ If devices cannot connect, check the computer's firewall and whether the Wi-Fi
 network isolates clients. These development servers use unencrypted HTTP:
 use them only on a trusted network, avoid real credentials, and do not expose
 them to the public internet. Stop the network-facing servers when finished.
+
+### Android install and notification testing over local HTTPS
+
+Android requires a trusted secure context for installation and web push; the
+LAN HTTP URL above is not sufficient. The following uses a private local CA,
+not a public tunnel. Only use it on a trusted network.
+
+1. Start PostgreSQL and Redis and apply the Prisma migrations. Find the Mac's
+   current LAN IP with `ipconfig getifaddr en0`.
+2. In `web/`, generate a local CA and server certificate for that IP:
+   `sh scripts/setup-local-https.sh <LAN-IP>`. If your IP changes, run it again
+   with the new IP; the existing CA is reused.
+3. Transfer **only** `~/.krikbuzz-live-local-https/ca-cert.pem` to the phone
+   via USB or another trusted method, naming the copy `krikbuzz-local-ca.crt`.
+   In Android Settings, search for **Install a certificate**, select **CA
+   certificate**, and install that file. Menu names vary by Android version.
+   Never transfer the CA private key or server private key.
+4. In `api/`, run `npm run push:setup` once, then `npm run dev:push`. The
+   private, git-ignored VAPID keys are in `api/.env.push.local`. This API uses
+   port `3001` with its automatic simulator disabled.
+5. In another terminal, run `npm run dev:https` in `web/`, then open
+   `https://<LAN-IP>:5174` in Android Chrome. Confirm the connection is trusted;
+   do not bypass certificate warnings. Chrome's menu offers **Install app**
+   or **Add to Home screen** when its install requirements are met.
+6. Sign in, tap **Wicket alerts**, and allow notifications. To test delivery,
+   sign in as an admin at `/admin` on this HTTPS origin and record a **Wicket**
+   using manual delivery. This changes the shared local demo match. The phone
+   also needs internet access to its browser's push service.
+
+The local CA is trusted system-wide on any device where you install it. Keep
+`~/.krikbuzz-live-local-https/ca-key.pem` private and remove the installed CA
+from Android after testing. These settings are for development only; never use
+this CA or the local VAPID keys for a public deployment.
 
 ## Phase 1 auth flow
 
@@ -149,6 +183,13 @@ cloud override; the web container listens only on the host's loopback interface.
    `openssl rand -hex 32` generates a suitable value. Never commit the file.
    The password only initializes a **new** PostgreSQL volume; changing this
    setting does not rotate an existing database password.
+   For wicket push, generate a separate production key pair with
+   `cd api && npx web-push generate-vapid-keys` on a trusted machine, then set
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and a real `VAPID_SUBJECT` contact
+   such as `mailto:admin@your-domain.example` in the protected environment
+   file. Keep the pair stable across restarts and both API replicas. Leave both
+   keys empty to disable push. The migration preflight rejects incomplete,
+   invalid, or mismatched keys; it never prints them.
 2. On the host, in the project directory, apply migrations and launch:
 
    ```bash
@@ -296,6 +337,29 @@ Set `GROQ_API_KEY` to enable LLM synthesis. `GROQ_COMMENTARY_MODEL` and
 
 Commentary setting changes are broadcast as `commentary_settings` WebSocket
 events to update other viewers.
+
+## Phase 9 PWA, push and voice
+
+The web app includes an installable manifest, app-shell service worker, and a
+saved latest match snapshot. When network access fails, it shows an offline
+banner and restores the last saved score.
+
+Wicket alerts are opt-in through the bell control in the match navbar. Generate
+VAPID keys with `cd api && npx web-push generate-vapid-keys`, then set
+`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` before starting the
+API. Apply the push-subscription migration with `npm run db:migrate`.
+Subscriptions are restricted to Google FCM, Mozilla, Apple, and Windows push
+service endpoints; other or previously stored unsupported endpoints are not sent to.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/push/vapid-public-key` | Public VAPID key for browser subscription |
+| `POST /api/push/subscriptions` | Signed-in browser push subscription |
+| `DELETE /api/push/subscriptions` | Remove the signed-in browser subscription |
+
+The Match AI view also supports browser Speech Recognition and optional
+speech synthesis. Unsupported or permission-denied browsers keep the normal
+text question flow available.
 
 ### Upgrading a database created before Phase 4
 

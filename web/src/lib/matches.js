@@ -96,6 +96,30 @@ export function submitPrediction(matchId, prediction) {
   });
 }
 
+/** @returns {Promise<{ publicKey: string }>} Gets the VAPID public key. */
+export function getPushPublicKey() {
+  return request('/push/vapid-public-key');
+}
+
+/** @param {PushSubscription} subscription @returns {Promise<{ subscribed: boolean }>} Saves this browser push subscription. */
+export function subscribeToPush(subscription) {
+  const { endpoint, keys } = subscription.toJSON();
+  return request('/push/subscriptions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint, keys }),
+  });
+}
+
+/** @param {string} endpoint @returns {Promise<{ subscribed: boolean }>} Removes this browser push subscription. */
+export function unsubscribeFromPush(endpoint) {
+  return request('/push/subscriptions', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint }),
+  });
+}
+
 /** @param {string} matchId @param {(event: object) => void} onEvent @param {number} [initialSince] @returns {{ close: () => void }} */
 export function openMatchStream(matchId, onEvent, initialSince = 0) {
   let socket;

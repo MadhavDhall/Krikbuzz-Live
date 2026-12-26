@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { describeBall } from '../lib/balls.js';
-import { getMatch, getMatches, openMatchStream } from '../lib/matches.js';
+import { getMatch, getMatches, getPushPublicKey, openMatchStream, subscribeToPush, unsubscribeFromPush } from '../lib/matches.js';
 import { useMatchChat } from '../lib/useMatchChat.js';
 import { BrandMark } from './BrandMark.jsx';
 import { ChatWidget } from './ChatWidget.jsx';
@@ -225,6 +225,7 @@ function ProfileMenu({ user, onSignOut }) {
       } else if (event.type === 'pointerdown' && menuRef.current && !menuRef.current.contains(event.target)) {
         menuRef.current.open = false;
       }
+
     }
 
     document.addEventListener('pointerdown', dismiss);
@@ -252,6 +253,92 @@ function ProfileMenu({ user, onSignOut }) {
   );
 }
 
+function PushBell({ matchId }) {
+  const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    async function sync() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        if (active) setEnabled(Boolean(subscription));
+      } catch {
+        if (active) setMessage('Push unavailable');
+      }
+    }
+    void sync();
+    return () => { active = false; };
+  }, [matchId]);
+
+  async function toggle() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.isSecureContext) {
+      setMessage('HTTPS or supported browser required');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      if (!enabled) {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') throw new Error('Notification permission was not granted');
+      }
+      const registration = await navigator.serviceWorker.ready;
+      if (enabled) {
+        const subscription = await registration.pushManager.getSubscription();
+        if (subscription) {
+          await unsubscribeFromPush(subscription.endpoint);
+          await subscription.unsubscribe();
+        }
+        setEnabled(false);
+      } else {
+        const { publicKey } = await getPushPublicKey();
+        const base64 = publicKey.replaceAll('-', '+').replaceAll('_', '/');
+        const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+        const raw = Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
+        const existing = await registration.pushManager.getSubscription();
+        const subscription = existing ?? await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: raw,
+        });
+        try {
+          await subscribeToPush(subscription);
+        } catch (error) {
+          if (!existing) {
+            try {
+              if (!await subscription.unsubscribe()) console.warn('Could not remove the failed push subscription');
+            } catch (cleanupError) {
+              console.error('Could not remove the failed push subscription', cleanupError);
+            }
+          }
+          throw error;
+        }
+        setEnabled(true);
+      }
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="push-control">
+      <button type="button" className={enabled ? 'is-enabled' : ''} disabled={busy} onClick={toggle} aria-pressed={enabled} title={enabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
+        <span>{enabled ? 'Alerts on' : 'Wicket alerts'}</span>
+      </button>
+      {message && <small role="status">{message}</small>}
+    </div>
+  );
+}
+
 /** @param {{ user: object, onSignOut: () => void }} props @returns {JSX.Element} */
 export function Dashboard({ user, onSignOut }) {
   const [matches, setMatches] = useState([]);
@@ -265,10 +352,21 @@ export function Dashboard({ user, onSignOut }) {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [connection, setConnection] = useState({ status: 'connecting', count: 0, viewers: 0 });
   const [retryVersion, setRetryVersion] = useState(0);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const commentarySettingsVersion = useRef(0);
   const activeMatch = match?.id === selectedId ? match : null;
   const chat = useMatchChat(selectedId, activeMatch?.cycle ?? null);
   const { add: addChat, reload: reloadChat } = chat;
+
+  useEffect(() => {
+    function updateNetworkStatus() { setIsOffline(!navigator.onLine); }
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    return () => {
+      window.removeEventListener('online', updateNetworkStatus);
+      window.removeEventListener('offline', updateNetworkStatus);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -311,19 +409,32 @@ export function Dashboard({ user, onSignOut }) {
         const nextMatch = await getMatch(selectedId);
         if (!active || nextMatch.cycle < latestCycle) return null;
         latestCycle = nextMatch.cycle;
-        setMatch((current) => ({
-          ...nextMatch,
-          aiCommentaryEnabled: settingsVersion !== commentarySettingsVersion.current
-            && current?.id === nextMatch.id && current.cycle === nextMatch.cycle
-            ? current.aiCommentaryEnabled : nextMatch.aiCommentaryEnabled,
-          recentBalls: nextMatch.recentBalls?.map((ball) => commentaryUpdates.has(ball.seq)
-            ? { ...ball, commentary: commentaryUpdates.get(ball.seq) }
-            : ball),
-        }));
+        let resolvedMatch;
+        setMatch((current) => {
+          resolvedMatch = {
+            ...nextMatch,
+            aiCommentaryEnabled: settingsVersion !== commentarySettingsVersion.current
+              && current?.id === nextMatch.id && current.cycle === nextMatch.cycle
+              ? current.aiCommentaryEnabled : nextMatch.aiCommentaryEnabled,
+            recentBalls: nextMatch.recentBalls?.map((ball) => commentaryUpdates.has(ball.seq)
+              ? { ...ball, commentary: commentaryUpdates.get(ball.seq) }
+              : ball),
+          };
+          localStorage.setItem(`krikbuzz-score:${selectedId}`, JSON.stringify(resolvedMatch));
+          return resolvedMatch;
+        });
         setError('');
         return nextMatch;
       } catch (loadError) {
-        if (active) setError(loadError.message);
+        if (active) {
+          setError(loadError.message);
+          try {
+            const cached = localStorage.getItem(`krikbuzz-score:${selectedId}`);
+            if (cached) setMatch((current) => current ?? JSON.parse(cached));
+          } catch {
+            // Keep the normal error state if no score snapshot is available.
+          }
+        }
         return null;
       } finally {
         if (active) setIsLoading(false);
@@ -397,11 +508,17 @@ export function Dashboard({ user, onSignOut }) {
       <header className="topbar">
         <BrandMark />
         <div className="top-actions">
+          {activeMatch && <PushBell matchId={activeMatch.id} />}
           {user.isAdmin && <a className="admin-portal-link" href="/admin">Admin portal</a>}
           <ProfileMenu user={user} onSignOut={onSignOut} />
         </div>
       </header>
       <div className="match-content">
+        {isOffline && (
+          <div className="offline-banner" role="status">
+            Offline — showing the last saved score
+          </div>
+        )}
         {error && (
           <div className="match-error" role="alert">
             <span>{error}</span>

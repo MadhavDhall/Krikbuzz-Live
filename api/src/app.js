@@ -9,6 +9,7 @@ import { predictionsRouter } from './routes/predictions.js';
 import { adminRouter } from './routes/admin.js';
 import { chatRouter } from './routes/chat.js';
 import { aiRouter } from './routes/ai.js';
+import { pushRouter } from './routes/push.js';
 
 /** @param {{ authRoutes?: import('express').Router, chatRoutes?: import('express').Router, aiRoutes?: import('express').Router }} [options] @returns {import('express').Express} The configured Express application. */
 export function createApp({ authRoutes = authRouter, chatRoutes = chatRouter, aiRoutes = aiRouter } = {}) {
@@ -23,6 +24,7 @@ export function createApp({ authRoutes = authRouter, chatRoutes = chatRouter, ai
   app.use('/api/matches', predictionsRouter);
   app.use('/api/matches', chatRoutes);
   app.use('/api/matches', aiRoutes);
+  app.use('/api/push', pushRouter);
   app.use('/api/admin', adminRouter);
   app.use(errorHandler);
   return app;

@@ -37,6 +37,9 @@ services:
       DATABASE_URL: postgresql://krikbuzz:krikbuzz_dev_password@postgres:5432/krikbuzz
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-replace-with-a-production-secret}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     command: /bin/sh -c "npx prisma migrate deploy && node prisma/seed.js"
     depends_on:
       postgres:
@@ -64,6 +67,9 @@ services:
       GROQ_MODERATION_MODEL: ${GROQ_MODERATION_MODEL:-}
       GROQ_COMMENTARY_MODEL: ${GROQ_COMMENTARY_MODEL:-}
       GROQ_ANSWER_MODEL: ${GROQ_ANSWER_MODEL:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -93,6 +99,9 @@ services:
       GROQ_MODERATION_MODEL: ${GROQ_MODERATION_MODEL:-}
       GROQ_COMMENTARY_MODEL: ${GROQ_COMMENTARY_MODEL:-}
       GROQ_ANSWER_MODEL: ${GROQ_ANSWER_MODEL:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

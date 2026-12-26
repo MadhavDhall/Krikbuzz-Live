@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
+    "dev:push": "PORT=3001 RUN_SIMULATOR=false node --import ./scripts/load-local-push.js --watch src/server.js",
+    "push:setup": "node scripts/setup-local-push.js",
     "start": "node src/server.js",
     "test": "vitest run --config ./vitest.config.js",
     "test:ws-load": "node scripts/ws-load-test.js",
@@ -23,6 +25,7 @@
     "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.2",
     "obscenity": "^0.4.6",
+    "web-push": "^4.0.0",
     "ws": "^8.23.4",
     "zod": "^3.24.1"
   },
