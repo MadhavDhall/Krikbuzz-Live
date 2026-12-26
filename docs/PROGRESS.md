@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Added refresh-safe frontend match routes at `/matches/:id`, with browser back/forward navigation and a return path to the match directory.
+
 - [x] Added admin scheduling and per-ID controls for matches using existing teams; scheduled fixtures start automatically when the simulator is enabled.
 - [x] Added a home match directory, retained completed fixtures, and rotated the persistent demo through all 30 ordered pairings while exposing only the latest cycle.
 - [x] Made seed reruns preserve existing demo state and historical matches, and verified scheduling and rotation against disposable PostgreSQL.
@@ -81,6 +83,8 @@
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
 ## Decisions log
+
+- Give each match a frontend `/matches/:id` URL and keep `/` as the match directory, so refreshes and shared links reopen the selected match without API changes.
 
 - Keep one stable `demo` ID and rotate team order across cycles; preserve earlier cycle records without showing them in match replay.
 - Store scheduled start times in UTC and display/edit them in the admin's local timezone; paused matches require an explicit resume.

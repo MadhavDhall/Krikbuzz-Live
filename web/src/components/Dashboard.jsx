@@ -410,9 +410,13 @@ function PushBell({ matchId }) {
 
 /** @param {{ user: object, onSignOut: () => void }} props @returns {JSX.Element} */
 export function Dashboard({ user, onSignOut }) {
+  const getPathMatchId = () => {
+    const matchPath = window.location.pathname.match(/^\/matches\/([^/]+)\/?$/);
+    return matchPath ? decodeURIComponent(matchPath[1]) : '';
+  };
   const [matches, setMatches] = useState([]);
   const [matchesLoading, setMatchesLoading] = useState(true);
-  const [selectedId, setSelectedId] = useState('');
+  const [selectedId, setSelectedId] = useState(getPathMatchId);
   const [match, setMatch] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -428,6 +432,21 @@ export function Dashboard({ user, onSignOut }) {
   const activeMatch = match?.id === selectedId ? match : null;
   const chat = useMatchChat(selectedId, activeMatch?.cycle ?? null);
   const { add: addChat, reload: reloadChat } = chat;
+
+  function navigateMatch(id, { replace = false } = {}) {
+    const nextId = id || '';
+    const nextPath = nextId ? `/matches/${encodeURIComponent(nextId)}` : '/';
+    if (window.location.pathname !== nextPath) {
+      window.history[replace ? 'replaceState' : 'pushState']({}, '', nextPath);
+    }
+    setSelectedId(nextId);
+  }
+
+  useEffect(() => {
+    function syncRoute() { setSelectedId(getPathMatchId()); }
+    window.addEventListener('popstate', syncRoute);
+    return () => window.removeEventListener('popstate', syncRoute);
+  }, []);
 
   useEffect(() => {
     function updateNetworkStatus() { setIsOffline(!navigator.onLine); }
@@ -612,11 +631,11 @@ export function Dashboard({ user, onSignOut }) {
         )}
         {!selectedId && !error && (matchesLoading
           ? <p className="match-loading" role="status">Loading matches…</p>
-          : <MatchDirectory matches={matches} onOpen={setSelectedId} />)}
+          : <MatchDirectory matches={matches} onOpen={(id) => navigateMatch(id)} />)}
         {activeMatch && (
           <>
-            <button type="button" className="directory-back" onClick={() => { setSelectedId(''); setIsChatOpen(false); }}>← All matches</button>
-            <MatchHeader match={activeMatch} matches={matches} onChange={setSelectedId} />
+            <button type="button" className="directory-back" onClick={() => { navigateMatch(''); setIsChatOpen(false); }}>← All matches</button>
+            <MatchHeader match={activeMatch} matches={matches} onChange={(id) => navigateMatch(id)} />
             <ScoreSummary match={activeMatch} connection={connection} />
             <OverStrip balls={activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
             <div className="match-layout">
