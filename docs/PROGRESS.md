@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Added two-key Groq round-robin across moderation and match AI, with Redis-shared per-key UTC-day request reservations (default 90), `429` key cooldown, fail-closed quota tracking, and env/Compose/README documentation.
 - [x] Verified the configured Gemini Decisions key with 20 live moderation scores: all 10 clean samples were below 0.04; 8/10 labeled abusive samples were at or above 0.7 (two borderline/misaligned examples need stronger evaluation).
 - [x] Added Gemini Decisions API chat scoring (`gemini-decision-2`, `v1beta`, `>= 0.7` returns `422`), local-first filtering, Groq fallback, env configuration, and a 20-sample score runner; focused chat tests pass.
 - [x] Generated one local replay example with template commentary and verified the revised AI prompt contracts; preserved replay shot metadata and corrected run-out hat-trick facts.
@@ -90,6 +91,8 @@
 
 ## Next
 
+- Confirm each Groq account/model's current RPD in its dashboard and set `GROQ_DAILY_REQUEST_LIMIT` below the lowest advertised limit; add the second account's key to local/deployment secrets when available.
+
 - Expand moderation evaluation with clearer borderline personal-insult and sexual-harassment examples before treating the 0.7 threshold as production-validated.
 - Review the sample replay and choose the batch-commentary prompt and scoring distribution before enabling Groq generation.
 - Apply the pending Prisma migrations and regenerate the client for replay cursor and ball shot metadata fields before restarting the API.
@@ -106,6 +109,9 @@
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
 ## Decisions log
+
+- Use a conservative configurable per-key daily reservation cap in Redis, shared by both API replicas, because provider RPD varies by account/model and client-side round robin alone cannot prevent quota overruns.
+- Treat Groq `429` as exhausted for the UTC day; this may pause a key early for non-RPD rate limits, favoring quota safety over maximum throughput.
 
 - Keep the sample unactivated and use local template commentary so it can be reviewed without changing a running match or making external requests.
 - Compute commentary stats and event flags from the current cycle through the current delivery, and keep shot metadata with the ball so prompts can safely mention shot details.

@@ -1,4 +1,15 @@
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+import Redis from 'ioredis';
+import { createHash } from 'node:crypto';
+
+const DAILY_RESERVATION = `
+local used = tonumber(redis.call('GET', KEYS[1]) or '0')
+local limit = tonumber(ARGV[1])
+if used >= limit then return 0 end
+used = redis.call('INCR', KEYS[1])
+if used == 1 then redis.call('EXPIRE', KEYS[1], ARGV[2]) end
+return 1
+`;
 
 /**
  * Creates a minimal Groq client. Other providers only need to implement `completeJson`.
@@ -25,9 +36,65 @@ export function createGroqClient({ apiKey, model, timeoutMs = 1500, fetchImpl = 
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
-      if (!response.ok) throw new Error(`Groq request failed with status ${response.status}`);
+      if (!response.ok) {
+        const error = new Error(`Groq request failed with status ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
       const data = await response.json();
       return JSON.parse(data.choices?.[0]?.message?.content);
+    },
+  };
+}
+
+/**
+ * Creates a round-robin Groq client with a shared per-key daily reservation cap.
+ * Redis failures fail closed so multiple API replicas cannot silently bypass the cap.
+ * @param {{ apiKeys: string[], model: string, redisUrl: string, dailyLimit?: number, timeoutMs?: number, fetchImpl?: typeof fetch, now?: () => number }} options
+ * @returns {{ completeJson: (prompt: { system: string, user: string, jsonArray?: boolean }) => Promise<object|Array<object>> }}
+ */
+export function createGroqPool({ apiKeys, model, redisUrl, dailyLimit = 90, timeoutMs = 1500, fetchImpl = fetch, now = Date.now }) {
+  const keys = [...new Set(apiKeys.filter(Boolean))];
+  const redis = new Redis(redisUrl, { lazyConnect: true, maxRetriesPerRequest: 1 });
+  redis.on('error', () => {});
+  let nextKey = 0;
+  let connectPromise;
+  const exhaustedUntil = new Map();
+
+  async function reserve(apiKey) {
+    if (redis.status === 'wait') {
+      connectPromise ??= redis.connect();
+      await connectPromise;
+    }
+    if (redis.status !== 'ready') throw new Error('Groq quota tracker unavailable');
+    const day = Math.floor(now() / 86_400_000);
+    const secondsLeft = Math.ceil(((day + 1) * 86_400_000 - now()) / 1000);
+    const fingerprint = createHash('sha256').update(apiKey).digest('hex').slice(0, 24);
+    return Number(await redis.eval(DAILY_RESERVATION, 1, `groq:rpd:${fingerprint}:${day}`, dailyLimit, secondsLeft)) === 1;
+  }
+
+  return {
+    async completeJson(prompt) {
+      if (!keys.length) throw new Error('No Groq API keys configured');
+      let lastError;
+      for (let offset = 0; offset < keys.length; offset += 1) {
+        const index = (nextKey + offset) % keys.length;
+        const apiKey = keys[index];
+        if ((exhaustedUntil.get(index) ?? 0) > now()) continue;
+        if (!(await reserve(apiKey))) continue;
+        const client = createGroqClient({ apiKey, model, timeoutMs, fetchImpl });
+        try {
+          const result = await client.completeJson(prompt);
+          nextKey = (index + 1) % keys.length;
+          return result;
+        } catch (error) {
+          lastError = error;
+          if (error.status === 429) exhaustedUntil.set(index, (Math.floor(now() / 86_400_000) + 1) * 86_400_000);
+          else throw error;
+        }
+      }
+      if (lastError) throw lastError;
+      throw new Error('Groq daily request allowance is exhausted for all configured keys');
     },
   };
 }

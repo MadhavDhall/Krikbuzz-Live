@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createGroqClient } from '../ai/llmClient.js';
+import { createGroqPool } from '../ai/llmClient.js';
 import { config } from '../config.js';
 import { prisma } from '../db.js';
 import {
@@ -237,11 +237,11 @@ Return JSON only with this shape: {"summary":"...","highlights":["...","...","..
 }
 
 const defaultAIService = createAIService({
-  llm: config.GROQ_API_KEY && config.NODE_ENV !== 'test'
-    ? createGroqClient({ apiKey: config.GROQ_API_KEY, model: config.GROQ_ANSWER_MODEL, timeoutMs: 3000 })
+  llm: (config.GROQ_API_KEY || config.GROQ_API_KEY_2) && config.NODE_ENV !== 'test'
+    ? createGroqPool({ apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2], model: config.GROQ_ANSWER_MODEL, redisUrl: config.REDIS_URL, dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT, timeoutMs: 3000 })
     : null,
-  commentaryLlm: config.GROQ_API_KEY && config.NODE_ENV !== 'test'
-    ? createGroqClient({ apiKey: config.GROQ_API_KEY, model: config.GROQ_COMMENTARY_MODEL, timeoutMs: 3000 })
+  commentaryLlm: (config.GROQ_API_KEY || config.GROQ_API_KEY_2) && config.NODE_ENV !== 'test'
+    ? createGroqPool({ apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2], model: config.GROQ_COMMENTARY_MODEL, redisUrl: config.REDIS_URL, dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT, timeoutMs: 3000 })
     : null,
 });
 

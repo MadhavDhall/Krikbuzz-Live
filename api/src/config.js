@@ -8,7 +8,7 @@ if (missingVariables.length > 0) {
   throw new Error(`Missing required environment variables: ${missingVariables.join(', ')}`);
 }
 
-/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean, REPLAY_DIR: string, GEMINI_API_KEY: string|null, GROQ_API_KEY: string|null, GROQ_MODERATION_MODEL: string, GROQ_COMMENTARY_MODEL: string, GROQ_ANSWER_MODEL: string, VAPID_PUBLIC_KEY: string|null, VAPID_PRIVATE_KEY: string|null, VAPID_SUBJECT: string }} */
+/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean, REPLAY_DIR: string, GEMINI_API_KEY: string|null, GROQ_API_KEY: string|null, GROQ_API_KEY_2: string|null, GROQ_DAILY_REQUEST_LIMIT: number, GROQ_MODERATION_MODEL: string, GROQ_COMMENTARY_MODEL: string, GROQ_ANSWER_MODEL: string, VAPID_PUBLIC_KEY: string|null, VAPID_PRIVATE_KEY: string|null, VAPID_SUBJECT: string }} */
 export function getConfig() {
   const simulatorIntervalMs = Number(process.env.SIMULATOR_INTERVAL_MS ?? 3000);
   if (!Number.isInteger(simulatorIntervalMs) || simulatorIntervalMs < 250 || simulatorIntervalMs > 3000) {
@@ -17,6 +17,10 @@ export function getConfig() {
   const runSimulator = process.env.RUN_SIMULATOR ?? 'false';
   if (!['true', 'false'].includes(runSimulator)) {
     throw new Error('RUN_SIMULATOR must be either true or false');
+  }
+  const groqDailyRequestLimit = Number(process.env.GROQ_DAILY_REQUEST_LIMIT ?? 90);
+  if (!Number.isInteger(groqDailyRequestLimit) || groqDailyRequestLimit < 1) {
+    throw new Error('GROQ_DAILY_REQUEST_LIMIT must be a positive integer');
   }
 
   return {
@@ -31,6 +35,8 @@ export function getConfig() {
     REPLAY_DIR: resolve(process.env.REPLAY_DIR || 'replay-data'),
     GEMINI_API_KEY: process.env.GEMINI_API_KEY || null,
     GROQ_API_KEY: process.env.GROQ_API_KEY || null,
+    GROQ_API_KEY_2: process.env.GROQ_API_KEY_2 || null,
+    GROQ_DAILY_REQUEST_LIMIT: groqDailyRequestLimit,
     GROQ_MODERATION_MODEL: process.env.GROQ_MODERATION_MODEL || 'openai/gpt-oss-20b',
     GROQ_COMMENTARY_MODEL: process.env.GROQ_COMMENTARY_MODEL || 'openai/gpt-oss-20b',
     GROQ_ANSWER_MODEL: process.env.GROQ_ANSWER_MODEL || 'openai/gpt-oss-20b',
