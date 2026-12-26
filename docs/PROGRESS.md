@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Verified the configured Gemini Decisions key with 20 live moderation scores: all 10 clean samples were below 0.04; 8/10 labeled abusive samples were at or above 0.7 (two borderline/misaligned examples need stronger evaluation).
+- [x] Added Gemini Decisions API chat scoring (`gemini-decision-2`, `v1beta`, `>= 0.7` returns `422`), local-first filtering, Groq fallback, env configuration, and a 20-sample score runner; focused chat tests pass.
 - [x] Generated one local replay example with template commentary and verified the revised AI prompt contracts; preserved replay shot metadata and corrected run-out hat-trick facts.
 - [x] Applied the replay cursor and shot-field migrations to the local database after verification on disposable PostgreSQL; the local match endpoint responds successfully.
 - [x] Upgraded TV-style ball commentary and innings-summary prompts; computed delivery facts only through the current ball, passed recent lines and simulator shot metadata, and limited stored summaries to completed innings.
@@ -88,6 +90,7 @@
 
 ## Next
 
+- Expand moderation evaluation with clearer borderline personal-insult and sexual-harassment examples before treating the 0.7 threshold as production-validated.
 - Review the sample replay and choose the batch-commentary prompt and scoring distribution before enabling Groq generation.
 - Apply the pending Prisma migrations and regenerate the client for replay cursor and ball shot metadata fields before restarting the API.
 
@@ -258,6 +261,7 @@
 - [x] Added chat history and posting endpoints, with `chat` events fanned out to viewers across API replicas.
 - [x] Added a Redis sliding-window limit of 5 messages per 10 seconds per fan (`429` with `Retry-After`).
 - [x] Added a local moderation filter and an optional Groq classifier (`422`, never stored).
+- [x] Added Gemini Decisions API scoring for chat moderation with a 0.7 block threshold, preserving the local-first filter and Groq fallback; added a 20-sample live score-check script.
 - [x] Added the floating "Chat" widget with a live score header, unread badge, instant sending with retry, and a cooldown countdown.
 - [x] Verified Groq moderation against the real API (about 0.4-0.6 s per message).
 - [x] Fixed API shutdown hanging while a WebSocket was open, which stopped `node --watch` from restarting.
@@ -273,6 +277,7 @@
 - The rate limit is checked before moderation, so rejected messages count too and floods cannot run up LLM calls.
 - The limiter falls back to per-process memory if Redis is unavailable, so chat stays limited.
 - Use `openai/gpt-oss-20b` for moderation because Groq retired the Llama 8B model for free and developer tiers in August 2026.
+- Use `gemini-decision-2` through `ai.decisions.create` on `v1beta` for primary chat classification; block scores at 0.7 and fall back to Groq if the Gemini call fails.
 - Clients reload chat history after each WebSocket subscribe, so reconnecting fans do not miss messages.
 - Archive legacy chat with an unknown cycle instead of guessing its match; keep older predictions and messages in the database.
 - Keep chat open across a match reset but clear its previous-cycle contents, so fans can continue following the match.

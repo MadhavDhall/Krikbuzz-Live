@@ -301,13 +301,16 @@ as a `chat` WebSocket event, across API replicas. Each fan can send
 
 Every message is screened by a local filter (English and Hindi/Hinglish abuse,
 threats, links and floods).
-Set `GROQ_API_KEY` in `api/.env` (or in the shell for Docker Compose) to add a
-second, LLM-based check with `openai/gpt-oss-20b`, or the model named in
-`GROQ_MODERATION_MODEL`. Restart the API after changing `.env`; the dev watcher
-does not reload it. Messages that pass the local filter are then sent to
-Groq. If Groq is slow, rate limited or unavailable, the local filter's decision
-stands. Free-tier quotas are small (check your Groq limits), so repeated messages
-reuse the earlier verdict.
+Set `GEMINI_API_KEY` in `api/.env` to score messages that pass the local filter
+with Gemini Decisions (`gemini-decision-2`, API version `v1beta`). A score of
+`0.7` or higher returns HTTP `422`. Optionally set `GROQ_API_KEY` for the Groq
+fallback (`GROQ_MODERATION_MODEL`, default `openai/gpt-oss-20b`), which is used
+when Gemini is unset or unavailable. If both providers are unavailable, the
+local filter's decision stands. Restart the API after changing `.env`; the dev
+watcher does not reload it. Repeated messages reuse the earlier verdict.
+
+To inspect the Gemini score on 10 clean and 10 abusive example messages, run
+`npm run moderation:check` in `api/` after setting `GEMINI_API_KEY`.
 
 | Endpoint | Purpose |
 | --- | --- |

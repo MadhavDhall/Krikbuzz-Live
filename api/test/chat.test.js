@@ -77,6 +77,22 @@ describe('local moderation', () => {
     await expect(moderate('6!! 🔥')).resolves.toMatchObject({ allowed: true });
     expect(llm.completeJson).not.toHaveBeenCalled();
   });
+
+  it('blocks Gemini scores at 0.7 and falls back to Groq after a Gemini error', async () => {
+    const scorer = { score: vi.fn().mockResolvedValue(0.7) };
+    const llm = { completeJson: vi.fn().mockResolvedValue({ allowed: true }) };
+    const moderate = createModerator({ scorer, llm, logger: { warn: vi.fn() } });
+
+    await expect(moderate('an unclear cricket message')).resolves.toEqual({
+      allowed: false,
+      reason: 'Inappropriate language',
+    });
+    expect(llm.completeJson).not.toHaveBeenCalled();
+
+    scorer.score.mockRejectedValue(new Error('Gemini unavailable'));
+    await expect(moderate('another unclear cricket message')).resolves.toMatchObject({ allowed: true });
+    expect(llm.completeJson).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('chat rate limiter', () => {

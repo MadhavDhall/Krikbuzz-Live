@@ -53,9 +53,10 @@ Fan chat uses `GET`/`POST /api/matches/:id/chat` and a `chat` WebSocket event.
 On the web it is a floating widget (not a tab) available across match views; sent
 messages render optimistically and are reconciled by the echoed `clientId`.
 Posting is limited to 5 messages per 10 seconds per user through Redis, then
-moderated by a local filter and, when `GROQ_API_KEY` is set, a Groq classifier
-(`GROQ_MODERATION_MODEL`, default `openai/gpt-oss-20b`) that fails open to the
-local filter. LLM clients live in `api/src/ai/`.
+moderated by a local filter, then (when configured) Gemini Decisions API scoring
+(`GEMINI_API_KEY`, model `gemini-decision-2`, API version `v1beta`, block score
+`>= 0.7`), with Groq (`GROQ_API_KEY`) as fallback. Provider failures fail open
+to the local filter. Other LLM clients live in `api/src/ai/`.
 Match AI uses `POST /api/matches/:id/ask` and
 `GET /api/matches/:id/summaries`. The web match centre exposes questions and
 current-cycle recaps and the latest commentary in the Match AI view, and applies
@@ -82,7 +83,7 @@ replicas. Push endpoints are limited to supported browser push services.
 - Self-host fonts with `@fontsource-variable/inter` and `@fontsource/barlow-condensed` 500/700; use tabular numerals for live values.
 - Below 1024px, use one Live/Prediction/Ask bottom tab bar and one floating chat instance. At 1024px and above, use a left live column and a right sticky Prediction/Ask column with no bottom bar.
 - Replay matches reject manual delivery overrides; legacy matches retain them.
-- Optional AI environment variables: `GROQ_API_KEY`, `GROQ_MODERATION_MODEL` (defaults to `openai/gpt-oss-20b`), and `GROQ_COMMENTARY_MODEL` where commentary model overrides are used.
+- Optional AI environment variables: `GEMINI_API_KEY` for primary chat moderation, `GROQ_API_KEY` for moderation fallback and other AI features, `GROQ_MODERATION_MODEL` (defaults to `openai/gpt-oss-20b`), and `GROQ_COMMENTARY_MODEL` where commentary model overrides are used.
 - Seed and rerun fictional teams/players with `npm run db:seed` in `api/` (`api/prisma/seed.js`) or the deploy migration/seed workflow described in the README.
 
 - The frontend is mobile-first. Design and verify phone layouts before desktop
