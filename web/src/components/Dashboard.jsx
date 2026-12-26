@@ -37,7 +37,9 @@ function ConnectionPill({ connection }) {
   );
 }
 
-function OverStrip({ balls, openOver }) {
+function OverStrip({ balls, openOver, onSeeAll }) {
+  const containerRef = useRef(null);
+  const [visibleCount, setVisibleCount] = useState(5);
   const overs = new Map();
   for (const ball of balls ?? []) {
     const key = `${ball.innings}:${ball.over}`;
@@ -46,24 +48,42 @@ function OverStrip({ balls, openOver }) {
     item.runs += Number(ball.runsOffBat ?? 0) + Number(ball.extras?.total ?? 0);
     item.balls.push(ball);
   }
-  const rows = [...overs.values()].sort((a, b) => a.over - b.over).slice(-6);
+  const rows = [...overs.values()].sort((a, b) => a.innings - b.innings || a.over - b.over);
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      const initialCount = Math.floor(width / 42);
+      const reservedWidth = rows.length > initialCount ? 94 : 0;
+      setVisibleCount(Math.max(1, Math.floor((width - reservedWidth) / 42)));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [rows.length]);
   if (!rows.length) return <section className="over-strip" aria-label="Over-by-over runs"><span>OVERS</span><p>No deliveries yet</p></section>;
+  const visibleRows = rows.slice(-visibleCount);
   return (
     <section className="over-strip" aria-label="Over-by-over runs">
       <span>OVERS</span>
-      <div>
-        {rows.map((row) => (
-          <div
-            key={`${row.innings}-${row.over}`}
-            className={openOver?.innings === row.innings && openOver?.over === row.over ? 'is-open' : ''}
-          >
-            <strong>{row.runs}</strong>
-            <small>{row.over}</small>
-            <i aria-hidden="true">
-              {row.balls.map((ball) => <b key={ball.seq} className={describeBall(ball).tone}>{describeBall(ball).label}</b>)}
-            </i>
-          </div>
-        ))}
+      <div className="over-strip-content" ref={containerRef}>
+        <div className="over-strip-numbers">
+          {visibleRows.map((row) => (
+            <div
+              key={`${row.innings}-${row.over}`}
+              className={openOver?.innings === row.innings && openOver?.over === row.over ? 'is-open' : ''}
+              aria-label={`Innings ${row.innings}, over ${row.over}, ${row.runs} runs`}
+              title={`${row.runs} runs`}
+            >
+              <strong>{row.over}</strong>
+            </div>
+          ))}
+        </div>
+        {rows.length > visibleRows.length && (
+          <button type="button" className="over-strip-all" onClick={onSeeAll}>
+            See all overs <span aria-hidden="true">→</span>
+          </button>
+        )}
       </div>
     </section>
   );
@@ -165,8 +185,28 @@ function BowlingCard({ score }) {
   );
 }
 
-function BallFeed({ balls, squads, onViewAll }) {
+function CommentaryList({ balls, squads }) {
   const surnames = new Map(squads.map(({ player }) => [player.id, player.name.split(' ').at(-1)]));
+  return (
+    <ol>
+      {balls.map((ball) => {
+        const { label, tone } = describeBall(ball);
+        return (
+          <li key={`${ball.cycle}-${ball.seq}`}>
+            <span className="ball-number">{ball.over - 1}.{ball.ballInOver}</span>
+            <span>
+              <small>{surnames.get(ball.bowlerId) ?? 'Bowler'} to {surnames.get(ball.strikerId) ?? 'Batter'}</small>
+              {ball.commentary}
+            </span>
+            <strong className={`ball-chip ${tone}`}>{label}</strong>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function BallFeed({ balls, squads, onViewAll }) {
   return (
     <section className="data-card ball-feed">
       <div className="section-title">
@@ -176,23 +216,85 @@ function BallFeed({ balls, squads, onViewAll }) {
           : <span>Ball-by-ball updates</span>}
       </div>
       {balls.length ? (
-        <ol>
-          {balls.map((ball) => {
-            const { label, tone } = describeBall(ball);
-            return (
-              <li key={`${ball.cycle}-${ball.seq}`}>
-                <span className="ball-number">{ball.over - 1}.{ball.ballInOver}</span>
-                <span>
-                  <small>{surnames.get(ball.bowlerId)} to {surnames.get(ball.strikerId)}</small>
-                  {ball.commentary}
-                </span>
-                <strong className={`ball-chip ${tone}`}>{label}</strong>
-              </li>
-            );
-          })}
-        </ol>
+        <CommentaryList balls={balls} squads={squads} />
       ) : <p className="empty-feed">The first delivery is coming up.</p>}
     </section>
+  );
+}
+
+function MatchDetailsModal({ type, match, balls, onClose }) {
+  const dialogRef = useRef(null);
+  const overs = new Map();
+  for (const ball of balls) {
+    const key = `${ball.innings}:${ball.over}`;
+    if (!overs.has(key)) overs.set(key, { innings: ball.innings, over: ball.over, runs: 0, balls: [] });
+    const row = overs.get(key);
+    row.runs += Number(ball.runsOffBat ?? 0) + Number(ball.extras?.total ?? 0);
+    row.balls.push(ball);
+  }
+  const inningsOvers = [1, 2].map((innings) => ({
+    innings,
+    team: match.innings?.[innings - 1]?.team,
+    rows: [...overs.values()].filter((row) => row.innings === innings).sort((a, b) => a.over - b.over),
+  })).filter((item) => item.rows.length);
+
+  useEffect(() => {
+    dialogRef.current?.focus();
+    function dismiss(event) {
+      if (event.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [onClose]);
+
+  const isOvers = type === 'overs';
+  return (
+    <div className="match-modal-backdrop" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <section
+        className="match-details-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="match-details-title"
+        tabIndex={-1}
+        ref={dialogRef}
+      >
+        <header className="match-modal-header">
+          <div>
+            <p className="eyebrow">{match.title}</p>
+            <h2 id="match-details-title">{isOvers ? 'All overs' : 'Full match commentary'}</h2>
+            <p>{isOvers ? 'Every delivery, grouped by innings.' : `${balls.length} deliveries · newest first`}</p>
+          </div>
+          <button type="button" className="match-modal-close" aria-label="Close details" onClick={onClose}>×</button>
+        </header>
+        <div className="match-modal-body">
+          {isOvers ? inningsOvers.map((inning) => (
+            <section className="modal-innings" key={inning.innings}>
+              <div className="modal-innings-heading">
+                <h3>Innings {inning.innings}</h3>
+                {inning.team && <span>{inning.team.shortName} {match.innings[inning.innings - 1].score.runs}/{match.innings[inning.innings - 1].score.wickets}</span>}
+              </div>
+              <div className="modal-over-grid">
+                {inning.rows.map((row) => (
+                  <article className="modal-over-card" key={`${row.innings}-${row.over}`}>
+                    <header><strong>Over {row.over}</strong><span>{row.runs} runs</span></header>
+                    <div className="modal-over-balls">
+                      {row.balls.map((ball) => {
+                        const { label, tone } = describeBall(ball);
+                        return <span key={ball.seq} className={`ball-chip ${tone}`}>{label}</span>;
+                      })}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )) : balls.length ? (
+            <div className="modal-commentary"><CommentaryList balls={balls} squads={match.squads} /></div>
+          ) : <p className="empty-feed">No deliveries have been recorded yet.</p>}
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -385,6 +487,7 @@ export function Dashboard({ user, onSignOut }) {
   const [resultsVersion, setResultsVersion] = useState(0);
   const [summariesVersion, setSummariesVersion] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [detailsModal, setDetailsModal] = useState(null);
   const [connection, setConnection] = useState({ status: 'connecting', count: 0, viewers: 0 });
   const [retryVersion, setRetryVersion] = useState(0);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
@@ -465,6 +568,9 @@ export function Dashboard({ user, onSignOut }) {
             recentBalls: nextMatch.recentBalls?.map((ball) => commentaryUpdates.has(ball.seq)
               ? { ...ball, commentary: commentaryUpdates.get(ball.seq) }
               : ball),
+            overBalls: nextMatch.overBalls?.map((ball) => commentaryUpdates.has(ball.seq)
+              ? { ...ball, commentary: commentaryUpdates.get(ball.seq) }
+              : ball),
           };
           localStorage.setItem(`krikbuzz-score:${selectedId}`, JSON.stringify(resolvedMatch));
           return resolvedMatch;
@@ -520,6 +626,9 @@ export function Dashboard({ user, onSignOut }) {
             setMatch((current) => current?.id === selectedId ? {
               ...current,
               recentBalls: current.recentBalls?.map((ball) => ball.seq === event.seq
+                ? { ...ball, commentary: event.commentary }
+                : ball),
+              overBalls: current.overBalls?.map((ball) => ball.seq === event.seq
                 ? { ...ball, commentary: event.commentary }
                 : ball),
             } : current);
@@ -583,7 +692,11 @@ export function Dashboard({ user, onSignOut }) {
             <Link to="/" className="directory-back" onClick={() => setIsChatOpen(false)}>← All matches</Link>
             <MatchHeader match={activeMatch} />
             <ScoreSummary match={activeMatch} connection={connection} />
-            <OverStrip balls={activeMatch.overBalls ?? activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
+            <OverStrip
+              balls={activeMatch.overBalls ?? activeMatch.recentBalls ?? []}
+              openOver={activeMatch.openOver}
+              onSeeAll={() => setDetailsModal('overs')}
+            />
             <div className="match-layout">
               <div className={`live-column${view === 'live' ? ' is-selected' : ''}`}>
                 <LatestDelivery ball={activeMatch.recentBalls?.[0]} squads={activeMatch.squads} />
@@ -591,7 +704,7 @@ export function Dashboard({ user, onSignOut }) {
                   <BallFeed
                     balls={(activeMatch.recentBalls ?? []).slice(0, 10)}
                     squads={activeMatch.squads}
-                    onViewAll={() => setView('live')}
+                    onViewAll={() => setDetailsModal('commentary')}
                   />
                 )}
                 <InningsSummary innings={activeMatch.innings} currentInnings={activeMatch.currentInnings} />
@@ -667,6 +780,14 @@ export function Dashboard({ user, onSignOut }) {
           </div>
         )}
       </div>
+      {activeMatch && detailsModal && (
+        <MatchDetailsModal
+          type={detailsModal}
+          match={activeMatch}
+          balls={[...(activeMatch.overBalls ?? activeMatch.recentBalls ?? [])].reverse()}
+          onClose={() => setDetailsModal(null)}
+        />
+      )}
       {activeMatch && (
         <ChatWidget
           key={`${activeMatch.id}:${activeMatch.cycle}`}

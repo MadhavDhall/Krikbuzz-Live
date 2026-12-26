@@ -571,17 +571,39 @@ button { touch-action: manipulation; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .over-strip { display: grid; grid-template-columns: 48px minmax(0,1fr); align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border: 1px solid #e2e9e6; border-radius: 8px; background: white; }
 .over-strip > span { color: #71807d; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
-.over-strip > div { display: flex; gap: 5px; min-width: 0; overflow-x: auto; }
-.over-strip > div > div { min-width: 82px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 4px; border: 1px solid #eef2f0; border-radius: 6px; padding: 5px; font-variant-numeric: tabular-nums; }
-.over-strip > div > div.is-open { border-color: #148568; background: #eff8f4; }
-.over-strip strong { font-size: 13px; }
-.over-strip small { color: #71807d; font-size: 9px; }
-.over-strip i { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px; min-height: 18px; font-style: normal; }
-.over-strip i b { display: inline-grid; place-items: center; flex: 0 0 18px; height: 18px; border-radius: 9px; background: #eef2f0; font-size: 9px; }
-.over-strip i b.four { background: #1668b8; color: white; }
-.over-strip i b.six { background: #6d3fb5; color: white; }
-.over-strip i b.wicket { background: #c0392b; color: white; }
+.over-strip-content { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.over-strip-numbers { display: grid; flex: 1; grid-template-columns: repeat(auto-fit, minmax(30px, 1fr)); gap: 5px; min-width: 0; }
+.over-strip-numbers > div { display: grid; place-items: center; min-width: 0; min-height: 34px; border: 1px solid #eef2f0; border-radius: 9px; background: #f8f9f7; color: #52635a; font-variant-numeric: tabular-nums; }
+.over-strip-numbers > div.is-open { border-color: #148568; background: #eff8f4; color: #126d50; }
+.over-strip-numbers strong { font-size: 12px; }
+.over-strip-all { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: #eff8f4; color: #126d50; font-size: 11px; font-weight: 800; cursor: pointer; }
+.over-strip-all:hover { background: #e3f2eb; }
 .over-strip p { margin: 0; color: #71807d; font-size: 12px; }
+.match-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(14, 30, 24, .48); backdrop-filter: blur(4px); }
+.match-details-modal { display: flex; flex-direction: column; width: min(760px, 100%); max-height: min(82vh, 820px); overflow: hidden; border: 1px solid #e7e3da; border-radius: 20px; background: #fdfcf9; color: #16231d; box-shadow: 0 24px 70px rgba(7, 35, 27, .25); outline: none; }
+.match-modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 20px 22px 16px; border-bottom: 1px solid #e7e3da; background: white; }
+.match-modal-header .eyebrow { margin: 0 0 6px; color: #5f6b64; font-size: 9px; letter-spacing: .12em; }
+.match-modal-header h2 { margin: 0; font-size: clamp(20px, 3vw, 25px); letter-spacing: -.04em; }
+.match-modal-header p:last-child { margin: 5px 0 0; color: #5f6b64; font-size: 12px; }
+.match-modal-close { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid #e7e3da; border-radius: 50%; background: #f8f7f3; color: #405147; font-size: 24px; line-height: 1; cursor: pointer; }
+.match-modal-close:hover { background: #eef5f0; }
+.match-modal-body { overflow-y: auto; padding: 16px 22px 22px; }
+.modal-innings + .modal-innings { margin-top: 20px; }
+.modal-innings-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 9px; }
+.modal-innings-heading h3 { margin: 0; font-size: 14px; }
+.modal-innings-heading span { color: #5f6b64; font-size: 12px; font-variant-numeric: tabular-nums; }
+.modal-over-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; }
+.modal-over-card { min-width: 0; padding: 10px 11px; border: 1px solid #e7e3da; border-radius: 12px; background: white; }
+.modal-over-card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+.modal-over-card header span { color: #5f6b64; font-size: 11px; font-variant-numeric: tabular-nums; }
+.modal-over-balls { display: flex; flex-wrap: wrap; gap: 5px; }
+.modal-over-balls .ball-chip { min-width: 24px; height: 24px; padding: 0 6px; font-size: 10px; }
+.modal-commentary ol { list-style: none; margin: 0; padding: 0; }
+.modal-commentary li { display: grid; grid-template-columns: 38px minmax(0, 1fr) 28px; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eeece6; color: #384b45; font-size: 13px; line-height: 1.45; }
+.modal-commentary li:first-child { padding-top: 0; }
+.modal-commentary li small { display: block; margin-bottom: 2px; color: #71807d; font-size: 11px; }
+.modal-commentary li strong { text-align: center; }
+.modal-commentary .ball-chip { min-width: 26px; height: 26px; padding: 0 5px; font-size: 10px; }
 .match-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .match-error button { min-width: 64px; min-height: 44px; border: 0; background: transparent; color: #148568; font-weight: 800; cursor: pointer; }
 .match-skeleton { display: grid; gap: 12px; }
@@ -626,8 +648,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .ai-input-row input { scroll-margin-block: 90px; }
   .match-dashboard .match-content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .skeleton-score { height: 190px; }
-  .over-strip { grid-template-columns: 42px minmax(0,1fr); }
-  .over-strip > div { display: flex; }
+  .over-strip { grid-template-columns: 42px minmax(0,1fr); padding-inline: 9px; }
+  .over-strip-content { gap: 5px; }
+  .over-strip-numbers { gap: 3px; }
+  .over-strip-all { padding-inline: 6px; font-size: 10px; }
+  .match-modal-backdrop { padding: 10px; }
+  .match-details-modal { max-height: min(86dvh, 820px); border-radius: 17px; }
+  .match-modal-header { padding: 16px 16px 13px; }
+  .match-modal-body { padding: 13px 16px 18px; }
 }
 
 /* Krikbuzz Live UI polish */
