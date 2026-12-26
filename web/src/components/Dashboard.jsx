@@ -7,21 +7,14 @@ import { ChatWidget } from './ChatWidget.jsx';
 import { PredictionPanel } from './PredictionPanel.jsx';
 import { MatchAI } from './MatchAI.jsx';
 
-function MatchHeader({ match, onChange, matches }) {
+function MatchHeader({ match }) {
   return (
     <div className="match-heading">
       <div>
+        <p className="eyebrow">MATCH CENTRE</p>
         <h1>{match.title}</h1>
         <p className="match-venue">{match.venue} · Match ID: {match.id}</p>
       </div>
-      {matches.length > 1 && (
-        <label className="match-picker">
-          <span>SELECT MATCH</span>
-          <select value={match.id} onChange={(event) => onChange(event.target.value)}>
-            {matches.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.id}</option>)}
-          </select>
-        </label>
-      )}
     </div>
   );
 }
@@ -29,28 +22,47 @@ function MatchHeader({ match, onChange, matches }) {
 function MatchDirectory({ matches, onOpen }) {
   const statusOrder = { live: 0, scheduled: 1, paused: 2, completed: 3 };
   const orderedMatches = [...matches].sort((a, b) => (statusOrder[a.status] ?? 4) - (statusOrder[b.status] ?? 4));
+  const liveCount = matches.filter((item) => item.status === 'live').length;
+  const formatStart = (value) => new Intl.DateTimeFormat(undefined, {
+    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+  }).format(new Date(value));
   return (
     <section className="match-directory">
       <div className="directory-heading">
-        <p className="eyebrow">KRIKBUZZ LIVE</p>
-        <h1>Matches</h1>
-        <p>Explore live, scheduled and completed matches.</p>
+        <div>
+          <p className="eyebrow">KRIKBUZZ LIVE</p>
+          <h1>Match centre</h1>
+          <p>Every fixture, one place. Follow the live action or catch up on the results.</p>
+        </div>
+        <div className="directory-summary" aria-label={`${matches.length} matches, ${liveCount} live`}>
+          <strong>{matches.length}</strong><span>matches</span>
+          {liveCount > 0 && <b><i aria-hidden="true" />{liveCount} LIVE</b>}
+        </div>
       </div>
       <div className="match-directory-grid">
         {orderedMatches.map((item) => (
-          <button key={item.id} type="button" className="match-directory-card" onClick={() => onOpen(item.id)}>
-            <span className={`directory-status${item.status === 'live' ? ' is-live' : ''}`}>{item.status}</span>
-            <strong>{item.title}</strong>
-            <span>{item.venue}</span>
-            {item.scheduledAt && <span>Starts {new Date(item.scheduledAt).toLocaleString()}</span>}
-            {item.resultText && <span>{item.resultText}</span>}
-            {item.status === 'live' && item.score && <span>{item.battingTeam.shortName} {item.score.runs}/{item.score.wickets} · {item.score.overs} overs</span>}
-            <small>Match ID: {item.id}</small>
-            <span className="directory-open">Open match →</span>
+          <button key={item.id} type="button" className={`match-directory-card${item.status === 'live' ? ' is-live' : ''}`} onClick={() => onOpen(item.id)}>
+            <span className="directory-card-top">
+              <span className={`directory-status${item.status === 'live' ? ' is-live' : ''}`}>
+                {item.status === 'live' && <i aria-hidden="true" />}{item.status}
+              </span>
+              {item.status === 'scheduled' && item.scheduledAt && <small>{formatStart(item.scheduledAt)}</small>}
+              {item.status === 'paused' && <small>Play paused</small>}
+            </span>
+            <span className="directory-matchup">
+              <span className="directory-team"><b>{item.teamA?.shortName ?? item.title.split(' vs ')[0]}</b><small>{item.teamA?.name ?? item.title.split(' vs ')[0]}</small></span>
+              <span className="directory-versus">VS</span>
+              <span className="directory-team is-away"><b>{item.teamB?.shortName ?? item.title.split(' vs ')[1]}</b><small>{item.teamB?.name ?? item.title.split(' vs ')[1]}</small></span>
+            </span>
+            {item.status === 'live' && item.score && (
+              <span className="directory-scoreline"><strong>{item.battingTeam.shortName} {item.score.runs}/{item.score.wickets}</strong><small>{item.score.overs} overs · Innings {item.currentInnings}</small></span>
+            )}
+            {item.resultText && <span className="directory-result">{item.resultText}</span>}
+            <span className="directory-card-footer"><span>{item.venue}</span><b>View match <i aria-hidden="true">→</i></b></span>
           </button>
         ))}
       </div>
-      {!matches.length && <p>No matches are available yet.</p>}
+      {!matches.length && <div className="directory-empty"><span aria-hidden="true">🏏</span><strong>No matches just yet</strong><p>Check back soon for the next fixture.</p></div>}
     </section>
   );
 }
@@ -635,7 +647,7 @@ export function Dashboard({ user, onSignOut }) {
         {activeMatch && (
           <>
             <button type="button" className="directory-back" onClick={() => { navigateMatch(''); setIsChatOpen(false); }}>← All matches</button>
-            <MatchHeader match={activeMatch} matches={matches} onChange={(id) => navigateMatch(id)} />
+            <MatchHeader match={activeMatch} />
             <ScoreSummary match={activeMatch} connection={connection} />
             <OverStrip balls={activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
             <div className="match-layout">

@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Refreshed the home match directory with responsive, score-first fixture cards and removed the match selector from match pages.
 - [x] Added refresh-safe frontend match routes at `/matches/:id`, with browser back/forward navigation and a return path to the match directory.
 
 - [x] Added admin scheduling and per-ID controls for matches using existing teams; scheduled fixtures start automatically when the simulator is enabled.
@@ -84,6 +85,7 @@
 
 ## Decisions log
 
+- Keep match selection on the home directory and use the explicit “All matches” return link inside a match, avoiding a redundant dropdown in the match header.
 - Give each match a frontend `/matches/:id` URL and keep `/` as the match directory, so refreshes and shared links reopen the selected match without API changes.
 
 - Keep one stable `demo` ID and rotate team order across cycles; preserve earlier cycle records without showing them in match replay.
