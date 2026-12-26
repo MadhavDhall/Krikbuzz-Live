@@ -91,21 +91,15 @@
 
 ## Next
 
-- Confirm each Groq account/model's current RPD in its dashboard and set `GROQ_DAILY_REQUEST_LIMIT` below the lowest advertised limit; add the second account's key to local/deployment secrets when available.
-
-- Expand moderation evaluation with clearer borderline personal-insult and sexual-harassment examples before treating the 0.7 threshold as production-validated.
 - Review the sample replay and choose the batch-commentary prompt and scoring distribution before enabling Groq generation.
 - Apply the pending Prisma migrations and regenerate the client for replay cursor and ball shot metadata fields before restarting the API.
-
 - Complete replay generation and admin scheduling, cycle archives and pruning, and authenticated archive visibility; no production replay files have been generated.
 - Verify the match brief and responsive over cards with a live match on phone and desktop.
 - Apply the new scheduling migration and enable the simulator on exactly one API instance before using automatic starts.
-- Install the PWA on a phone/browser from `https://3-104-220-151.sslip.io`, tap the push bell, and verify a real wicket push notification arrives.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
 - Review npm dependency advisories reported during the web build (`3 moderate, 3 high, 3 critical`).
 - Start the live `demo` match from `https://3-104-220-151.sslip.io/admin` and verify PWA, push, voice, ball/chat/prediction updates.
 - Swap `3-104-220-151.sslip.io` for a custom domain (and optional Elastic IP) if a permanent URL is needed.
-- The Groq key remains quota-limited (10 requests/minute and 100/day in the current tier); upgrade before real traffic or AI features will fall back to grounded templates.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
 ## Decisions log
