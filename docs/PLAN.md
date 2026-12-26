@@ -1,7 +1,9 @@
 # Krikbuzz Live — Competition Master Plan
 
-> Status: **Finalized Blueprint — ready for Copilot implementation**.
-> Grounded in: [AGENTS.md](../AGENTS.md), [README.md](../README.md), [PROGRESS.md](./PROGRESS.md), and existing `api/` & `web/` code.
+> Status: **Historical blueprint**, not the current implementation plan. Some
+> commentary, simulator, and setup details below have since changed. For the
+> current state and next replay work, use [AGENTS.md](../AGENTS.md),
+> [README.md](../README.md), and [PROGRESS.md](./PROGRESS.md).
 
 ---
 

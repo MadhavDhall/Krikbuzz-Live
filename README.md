@@ -348,9 +348,10 @@ It contains template commentary, not Groq output, and is not activated for
 playback. To create another example without overwriting an existing file, run
 `npm run replay:sample -- samples/another-match.json` in `api/`.
 
-AI ball commentary receives scorecard, player, partnership, recent-ball, and
-event facts computed through that delivery only. Simulator deliveries include
-shot type and direction when available. Innings stories use completed scorecards,
+The currently inactive live-commentary prompt uses scorecard, player,
+partnership, recent-ball, and event facts computed through that delivery; it
+has not yet been adapted for replay batches. Simulator deliveries include shot
+type and direction when available. Innings stories use completed scorecards,
 top batters and bowlers, partnerships, wickets, and over summaries; they are
 stored and exposed only after the innings ends. Prompt text is in
 `api/src/services/aiService.js`.

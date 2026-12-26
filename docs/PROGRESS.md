@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Consolidated the agreed replay continuation requirements and marked the older master plan and commentary decisions as historical.
 - [x] Added two-key Groq round-robin across moderation and match AI, with Redis-shared per-key UTC-day request reservations (default 90), `429` key cooldown, fail-closed quota tracking, and env/Compose/README documentation.
 - [x] Verified the configured Gemini Decisions key with 20 live moderation scores: all 10 clean samples were below 0.04; 8/10 labeled abusive samples were at or above 0.7 (two borderline/misaligned examples need stronger evaluation).
 - [x] Added Gemini Decisions API chat scoring (`gemini-decision-2`, `v1beta`, `>= 0.7` returns `422`), local-first filtering, Groq fallback, env configuration, and a 20-sample score runner; focused chat tests pass.
@@ -92,7 +93,7 @@
 ## Next
 
 - Review the sample replay and choose the batch-commentary prompt and scoring distribution before enabling Groq generation.
-- Apply the pending Prisma migrations and regenerate the client for replay cursor and ball shot metadata fields before restarting the API.
+- Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
 - Complete replay generation and admin scheduling, cycle archives and pruning, and authenticated archive visibility; no production replay files have been generated.
 - Verify the match brief and responsive over cards with a live match on phone and desktop.
 - Apply the new scheduling migration and enable the simulator on exactly one API instance before using automatic starts.
@@ -102,8 +103,50 @@
 - Swap `3-104-220-151.sslip.io` for a custom domain (and optional Elastic IP) if a permanent URL is needed.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
+## Replay continuation handoff
+
+The current sample, `api/samples/sample-match.json`, is a single unactivated,
+team-independent match with template commentary, not Groq output. The current
+`api/scripts/generate-matches.js` creates only that kind of sample; it does not
+implement batch LLM generation, scheduling, or slot replacement. Replay
+playback already pins a checksum and advances a database cursor with each ball;
+the existing live-commentary prompt is not connected to this replay path.
+
+1. Review the sample, scoring distribution, and proposed batch prompt with the
+   owner before generating production commentary. Preserve reusable, team-neutral
+   ball facts; do not invent players, teams, shots, numbers, or match history.
+2. Extend generation to produce complete valid T20 files, send at most 12
+   indexed balls per Groq request with at least 15 seconds between attempts,
+   including key retries and restarts across workers,
+   validate every returned line, and persist completed batches for safe resume.
+   Reuse the Redis-backed per-key quota pool; estimates are not a guaranteed
+   credit balance. Pause failed or quota-limited jobs for admin resume.
+3. Add admin-only generation controls for any subset of five replay slots,
+   including one-time, daily, and weekly schedules with an explicit time zone.
+   Persist jobs and coordinate workers across replicas. Stage and validate each
+   replacement before activation; retain old immutable files until no running
+   match references them. Use the shared persistent replay volume.
+4. Add durable demo-cycle archives containing teams, both final scores and
+   wickets, result, and summaries. Keep detailed data for the current demo
+   cycle and previous four; prune older balls, predictions, and cycle-scoped
+   chat only after safely archiving. Keep unscoped legacy chat and any history
+   that cannot be reconstructed reliably. Scheduled matches remain single-cycle.
+5. Add an admin archive view and a global visibility switch, off by default.
+   Only signed-in users may view archives when enabled; enforce this on the API.
+   Preserve Ask AI grounding in current-cycle, already-emitted match data.
+6. Test resume, 12-ball batches, 15-second spacing, quota and invalid-output
+   failures, concurrent workers, immutable activation, running-match continuity,
+   replay sequencing, safe pruning, and archive permissions. Update setup and
+   progress documentation without deploying or changing a database silently.
+
 ## Decisions log
 
+The entries below are historical. Later changes described above supersede
+earlier decisions about live AI commentary and its switch.
+
+- Keep the replay handoff in this file and label older plans as historical so a
+  future session does not confuse superseded live-commentary behavior with the
+  intended prerecorded replay.
 - Use a conservative configurable per-key daily reservation cap in Redis, shared by both API replicas, because provider RPD varies by account/model and client-side round robin alone cannot prevent quota overruns.
 - Treat Groq `429` as exhausted for the UTC day; this may pause a key early for non-RPD rate limits, favoring quota safety over maximum throughput.
 

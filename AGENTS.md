@@ -62,13 +62,14 @@ Match AI uses `POST /api/matches/:id/ask` and
 current-cycle recaps and the latest commentary in the Match AI view, and applies
 `commentary` events to the Live ball feed. `innings_summary` events and
 WebSocket reconnects refresh the recaps.
-Commentary prompts use per-ball scorecard facts, recent lines, and simulator
-shot metadata; innings stories are computed from completed scorecards and only
-generated after the innings ends. Prompt text lives in `api/src/services/aiService.js`.
+The inactive live-commentary prompt uses per-ball scorecard facts, recent lines,
+and simulator shot metadata; it is not yet a replay batch generator. Innings
+stories are computed from completed scorecards and only generated after the
+innings ends. Prompt text lives in `api/src/services/aiService.js`.
 Live per-ball AI commentary is disabled. A replay source can supply commentary,
 with template fallback; missing replay slots use the legacy simulator.
-`REPLAY_DIR` configures replay storage, shared by Compose replicas. Replay
-Groq generation, scheduling, and archives are not yet implemented.
+`REPLAY_DIR` configures replay storage, shared by Compose replicas. Groq replay
+generation, scheduling, and archives are not yet implemented.
 `npm run replay:sample` in `api/` creates a local team-independent sample with
 template commentary; it does not activate the file or call Groq.
 Web push uses optional VAPID configuration and the service worker's push
@@ -83,7 +84,7 @@ replicas. Push endpoints are limited to supported browser push services.
 - Self-host fonts with `@fontsource-variable/inter` and `@fontsource/barlow-condensed` 500/700; use tabular numerals for live values.
 - Below 1024px, use one Live/Prediction/Ask bottom tab bar and one floating chat instance. At 1024px and above, use a left live column and a right sticky Prediction/Ask column with no bottom bar.
 - Replay matches reject manual delivery overrides; legacy matches retain them.
-- Optional AI environment variables: `GEMINI_API_KEY` for primary chat moderation, `GROQ_API_KEY` for moderation fallback and other AI features, `GROQ_MODERATION_MODEL` (defaults to `openai/gpt-oss-20b`), and `GROQ_COMMENTARY_MODEL` where commentary model overrides are used.
+- Optional AI environment variables: `GEMINI_API_KEY` for primary chat moderation; `GROQ_API_KEY` and `GROQ_API_KEY_2` for moderation fallback and other AI features; `GROQ_DAILY_REQUEST_LIMIT` for the Redis-shared per-key daily reservation cap; and `GROQ_MODERATION_MODEL`, `GROQ_COMMENTARY_MODEL`, and `GROQ_ANSWER_MODEL` for model selection.
 - Seed and rerun fictional teams/players with `npm run db:seed` in `api/` (`api/prisma/seed.js`) or the deploy migration/seed workflow described in the README.
 
 - The frontend is mobile-first. Design and verify phone layouts before desktop
