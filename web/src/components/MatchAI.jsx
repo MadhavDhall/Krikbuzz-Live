@@ -7,6 +7,11 @@ const SUGGESTIONS = [
   'Who is the best bowler?',
 ];
 
+function keepQuestionVisible(event) {
+  const input = event.currentTarget;
+  window.setTimeout(() => input.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
+}
+
 /** @param {{ match: object, summariesVersion: number, onCommentaryChange: Function }} props @returns {JSX.Element} */
 export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
   const [question, setQuestion] = useState('');
@@ -157,6 +162,8 @@ export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
               onChange={(event) => setQuestion(event.target.value)}
               placeholder="What’s happening in the match?"
               autoComplete="off"
+              enterKeyHint="send"
+              onFocus={keepQuestionVisible}
               required
             />
             <button type="submit" disabled={asking || !question.trim()}>{asking ? 'Asking…' : 'Ask'}</button>
