@@ -91,8 +91,10 @@ email and the database-provided role in React Context. Signup always creates a
 
 To create an optional local fan account from the command line, set
 `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` in `api/.env`, then run
-`npm run db:seed`. The seed also creates the India-Australia demo match and
-both 11-player squads; it is safe to rerun without resetting the match score.
+`npm run db:seed`. The seed also creates 6 fictional Indian teams (3 men's and
+3 women's squads, 11 players each, gender-neutral team names) and the Mumbai
+Mariners vs Delhi Dynamos demo match; it is safe to rerun without resetting the
+match score.
 
 ## Phase 2 live match centre
 

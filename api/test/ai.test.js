@@ -31,7 +31,7 @@ describe('ball commentary', () => {
   it('persists and broadcasts generated commentary and invalidates the match cache', async () => {
     const match = {
       id: 'demo', cycle: 1, aiCommentaryEnabled: true, title: 'Demo', venue: 'Test', status: 'live',
-      teamAId: 10n, teamBId: 20n, teamA: { name: 'India' }, teamB: { name: 'Australia' },
+      teamAId: 10n, teamBId: 20n, teamA: { name: 'Mumbai Mariners' }, teamB: { name: 'Delhi Dynamos' },
       formatOvers: 20, currentInnings: 1, targetRuns: null,
       squads: [
         { teamId: 10n, playerId: 1n, player: { name: 'Batter', role: 'batter' } },
@@ -126,7 +126,7 @@ describe('grounded AI helpers', () => {
   it('catches hallucinated numbers outside the fact sheet', () => {
     const sheet = { allowedNumbers: ['4', '120', '10'] };
     expect(verifyNumericClaims('The player scored 120 runs.', sheet).valid).toBe(true);
-    expect(verifyNumericClaims('India won by 2011 runs.', sheet)).toEqual({
+    expect(verifyNumericClaims('Mumbai Mariners won by 2011 runs.', sheet)).toEqual({
       valid: false,
       ungrounded: ['2011'],
     });
@@ -135,12 +135,12 @@ describe('grounded AI helpers', () => {
   it('builds exact top scorer and last-ball facts from persisted deliveries', () => {
     const match = {
       id: 'demo', cycle: 1, title: 'Demo', venue: 'Test', status: 'live',
-      teamAId: 10n, teamBId: 20n, teamA: { name: 'India' }, teamB: { name: 'Australia' },
+      teamAId: 10n, teamBId: 20n, teamA: { name: 'Mumbai Mariners' }, teamB: { name: 'Delhi Dynamos' },
       formatOvers: 20, currentInnings: 1, targetRuns: null,
       squads: [
-        { teamId: 10n, playerId: 1n, player: { name: 'Virat', role: 'batter' } },
-        { teamId: 10n, playerId: 2n, player: { name: 'Rohit', role: 'batter' } },
-        { teamId: 20n, playerId: 3n, player: { name: 'Cummins', role: 'bowler' } },
+        { teamId: 10n, playerId: 1n, player: { name: 'Aarav Mehta', role: 'batter' } },
+        { teamId: 10n, playerId: 2n, player: { name: 'Rohan Kulkarni', role: 'batter' } },
+        { teamId: 20n, playerId: 3n, player: { name: 'Tushar Ahlawat', role: 'bowler' } },
       ],
     };
     const balls = [
@@ -150,7 +150,7 @@ describe('grounded AI helpers', () => {
         runsOffBat: 6, extras: 0, extraType: 'none', wicketType: null, legalBall: true },
     ];
     const facts = buildMatchFactSheet(match, balls);
-    expect(facts.topScorer).toMatchObject({ name: 'Virat', runs: 10 });
+    expect(facts.topScorer).toMatchObject({ name: 'Aarav Mehta', runs: 10 });
     expect(facts.lastSixBalls.at(-1)).toMatchObject({ seq: 2, runsOffBat: 6 });
   });
 });
@@ -181,7 +181,7 @@ describe('match AI API', () => {
   });
 
   it('validates ask requests and returns grounded response contracts', async () => {
-    const answer = vi.fn().mockResolvedValue({ answer: 'Virat is the top scorer with 10 runs.', grounded: true, factsUsed: ['top_scorer'] });
+    const answer = vi.fn().mockResolvedValue({ answer: 'Aarav Mehta is the top scorer with 10 runs.', grounded: true, factsUsed: ['top_scorer'] });
     const app = createApp({ aiRoutes: createAIRouter({ answer, summaries: vi.fn().mockResolvedValue([]) }) });
     await request(app).post('/api/matches/demo/ask').send({}).expect(400);
     const response = await request(app).post('/api/matches/demo/ask').send({ question: 'who is the top scorer?' }).expect(200);

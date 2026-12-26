@@ -9,10 +9,10 @@ const score = {
   runs: 42, wickets: 1, overs: '5.0', runRate: 8.4, requiredRunRate: null,
   batters: [], bowlers: [], current: { runs: 0, balls: 0 },
 };
-const teamA = { name: 'India', shortName: 'IND' };
-const teamB = { name: 'Australia', shortName: 'AUS' };
+const teamA = { name: 'Mumbai Mariners', shortName: 'MM' };
+const teamB = { name: 'Delhi Dynamos', shortName: 'DD' };
 const match = {
-  id: 'demo', cycle: 1, title: 'India vs Australia', venue: 'Stadium', status: 'live',
+  id: 'demo', cycle: 1, title: 'Mumbai Mariners vs Delhi Dynamos', venue: 'Marine Drive Arena, Mumbai', status: 'live',
   currentInnings: 1, battingTeam: teamA, teamA, teamB, score,
   innings: [{ team: teamA, score }, { team: teamB, score }],
   recentBalls: [], squads: [], openOver: null,

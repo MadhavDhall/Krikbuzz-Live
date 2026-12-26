@@ -28,7 +28,7 @@ describe('wicket push dispatch', () => {
   });
 
   it('sends wicket details and removes expired subscriptions', async () => {
-    mocks.match.mockResolvedValue({ title: 'India vs Australia' });
+    mocks.match.mockResolvedValue({ title: 'Mumbai Mariners vs Delhi Dynamos' });
     mocks.player.mockResolvedValue({ name: 'Batter' });
     mocks.subscriptions.mockResolvedValue([
       { id: 1n, endpoint: 'https://fcm.googleapis.com/fcm/send/1', p256dh: 'key', auth: 'auth' },
@@ -40,7 +40,7 @@ describe('wicket push dispatch', () => {
 
     expect(mocks.send).toHaveBeenCalledTimes(2);
     expect(JSON.parse(mocks.send.mock.calls[0][1])).toMatchObject({
-      title: 'Wicket at India vs Australia',
+      title: 'Wicket at Mumbai Mariners vs Delhi Dynamos',
       body: 'Batter is out (run out).',
       tag: 'wicket-demo-12',
     });
