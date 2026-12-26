@@ -144,6 +144,8 @@ async function appendDelivery(tx, matchId, override, random, allowPaused) {
     extras: replayBall.extras,
     extraType: replayBall.extraType,
     wicketType: replayBall.wicketType,
+    shotType: replayBall.shotType,
+    shotDirection: replayBall.shotDirection,
   };
   const delivery = createDelivery(replayOverride || override, over, random);
   const bowlerId = chooseBowler(bowlingSquads, inningsBalls, over, match.formatOvers);

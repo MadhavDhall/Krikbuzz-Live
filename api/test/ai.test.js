@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createGroqClient } from '../src/ai/llmClient.js';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/db.js';
-import { checkQuestionScope, buildMatchFactSheet, verifyNumericClaims } from '../src/domain/aiFacts.js';
+import { buildCommentaryFacts, checkQuestionScope, buildMatchFactSheet, verifyNumericClaims } from '../src/domain/aiFacts.js';
 import { matchCache, realtimeBus } from '../src/realtime/index.js';
 import { createAIRouter } from '../src/routes/ai.js';
 import { createAIService } from '../src/services/aiService.js';
@@ -50,13 +50,13 @@ describe('ball commentary', () => {
     const update = vi.spyOn(prisma.ball, 'update').mockResolvedValue({});
     const invalidate = vi.spyOn(matchCache, 'invalidateMatch').mockResolvedValue();
     const publish = vi.spyOn(realtimeBus, 'publish').mockResolvedValue();
-    const commentaryLlm = { completeJson: vi.fn().mockResolvedValue({ commentary: 'Four runs for Batter.' }) };
+    const commentaryLlm = { completeJson: vi.fn().mockResolvedValue([{ idx: 1, line: 'Four runs for Batter.' }]) };
 
     await expect(createAIService({ commentaryLlm }).generateCommentary('demo', ball))
       .resolves.toBe('Four runs for Batter.');
     expect(commentaryLlm.completeJson).toHaveBeenCalledOnce();
     expect(JSON.parse(commentaryLlm.completeJson.mock.calls[0][0].user)).toMatchObject({
-      batter: 'Batter', bowler: 'Bowler', currentScore: { runs: 4, wickets: 0, overs: '0.1' },
+      batter: 'Batter', bowler: 'Bowler', teamScore: { runs: 4, wickets: 0, overs: '0.1' },
     });
     expect(update).toHaveBeenCalledWith({ where: { id: 1n }, data: { commentary: 'Four runs for Batter.' } });
     expect(invalidate).toHaveBeenCalledWith('demo');
@@ -69,7 +69,7 @@ describe('ball commentary', () => {
       ...ball, commentary: 'FOUR! Finds the boundary.',
     })).resolves.toBe('FOUR! Finds the boundary.');
     expect(logger.warn).toHaveBeenCalled();
-    commentaryLlm.completeJson.mockResolvedValue({ commentary: 'A record 999 runs.' });
+    commentaryLlm.completeJson.mockResolvedValue([{ idx: 1, line: 'A record 999 runs.' }]);
     await expect(createAIService({ commentaryLlm, logger }).generateCommentary('demo', {
       ...ball, commentary: 'FOUR! Finds the boundary.',
     })).resolves.toBe('FOUR! Finds the boundary.');
@@ -101,7 +101,7 @@ describe('ball commentary', () => {
     await vi.waitFor(() => expect(commentaryLlm.completeJson).toHaveBeenCalledOnce());
     const second = service.generateCommentary('demo', { ...ball, id: 2n, seq: 2 });
     findMatch.mockResolvedValue({ ...match, aiCommentaryEnabled: false });
-    release({ commentary: 'Dot ball.' });
+    release([{ idx: 1, line: 'Dot ball.' }]);
     await Promise.all([first, second]);
     expect(commentaryLlm.completeJson).toHaveBeenCalledOnce();
   });
@@ -152,6 +152,64 @@ describe('grounded AI helpers', () => {
     const facts = buildMatchFactSheet(match, balls);
     expect(facts.topScorer).toMatchObject({ name: 'Aarav Mehta', runs: 10 });
     expect(facts.lastSixBalls.at(-1)).toMatchObject({ seq: 2, runsOffBat: 6 });
+  });
+
+  it('does not count run-outs as bowler hat-trick wickets', () => {
+    const match = {
+      id: 'demo', cycle: 1, status: 'live', currentInnings: 1, formatOvers: 20,
+      teamAId: 1n, teamBId: 2n, teamA: { name: 'A' }, teamB: { name: 'B' },
+      squads: [
+        { teamId: 1n, playerId: 1n, player: { name: 'Batter' } },
+        { teamId: 1n, playerId: 2n, player: { name: 'Partner' } },
+        { teamId: 2n, playerId: 3n, player: { name: 'Bowler' } },
+      ],
+    };
+    const ball = {
+      innings: 1, over: 1, ballInOver: 1, seq: 1, strikerId: 1n,
+      nonStrikerId: 2n, bowlerId: 3n, runsOffBat: 0, extras: 0,
+      extraType: 'none', legalBall: true, wicketType: 'bowled',
+    };
+    const prior = [ball, { ...ball, seq: 2, ballInOver: 2, wicketType: 'caught' }];
+    const current = { ...ball, seq: 3, ballInOver: 3, wicketType: 'run_out' };
+    expect(buildCommentaryFacts(match, prior, current).events).toMatchObject({
+      hatTrickChance: true, hatTrickCompleted: false,
+    });
+  });
+});
+
+describe('innings summaries', () => {
+  it('passes completed innings facts to the new prompt and stores its response', async () => {
+    const match = {
+      id: 'demo', cycle: 1, title: 'A vs B', status: 'live', currentInnings: 2,
+      formatOvers: 20, teamAId: 1n, teamBId: 2n, targetRuns: 5,
+      teamA: { name: 'A' }, teamB: { name: 'B' },
+      squads: [
+        { teamId: 1n, playerId: 1n, player: { name: 'Batter' } },
+        { teamId: 1n, playerId: 2n, player: { name: 'Partner' } },
+        { teamId: 2n, playerId: 3n, player: { name: 'Bowler' } },
+      ],
+    };
+    const ball = {
+      innings: 1, over: 1, ballInOver: 1, seq: 1, strikerId: 1n,
+      nonStrikerId: 2n, bowlerId: 3n, runsOffBat: 4, extras: 0,
+      extraType: 'none', legalBall: true, wicketType: null,
+    };
+    vi.spyOn(prisma.match, 'findUnique').mockResolvedValue(match);
+    vi.spyOn(prisma.ball, 'findMany').mockResolvedValue([ball]);
+    vi.spyOn(realtimeBus, 'publish').mockResolvedValue();
+    const store = vi.spyOn(prisma.inningsSummary, 'upsert').mockImplementation(async ({ create }) => ({
+      id: 1n, ...create, createdAt: new Date('2026-01-01T00:00:00Z'),
+    }));
+    const llm = { completeJson: vi.fn().mockResolvedValue({
+      summary: 'A scored 4 runs. The innings has ended.',
+      highlights: ['A boundary', 'No wickets', 'Innings complete'],
+    }) };
+
+    const result = await createAIService({ llm }).generateSummary('demo', 1);
+    expect(result.summary).toBe('A scored 4 runs. The innings has ended.');
+    expect(JSON.parse(llm.completeJson.mock.calls[0][0].user).innings.finalScorecard)
+      .toMatchObject({ team: 'A', runs: 4, wickets: 0, target: null });
+    expect(store).toHaveBeenCalledOnce();
   });
 });
 

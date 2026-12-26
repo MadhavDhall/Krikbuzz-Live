@@ -19,7 +19,10 @@ describe('replay delivery', () => {
     const deliveries = Array.from({ length: 4 }, () => ({
       innings: 1, runsOffBat: 0, extras: 0, extraType: 'none',
     }));
-    deliveries[3] = { innings: 1, runsOffBat: 4, extras: 0, extraType: 'none', commentary: 'Four runs.' };
+    deliveries[3] = {
+      innings: 1, runsOffBat: 4, extras: 0, extraType: 'none',
+      shotType: 'drive', shotDirection: 'off side', commentary: 'Four runs.',
+    };
     vi.spyOn(replay, 'loadReplay').mockResolvedValue({ version: 1, deliveries });
     const tx = {
       match: {
@@ -35,7 +38,10 @@ describe('replay delivery', () => {
     vi.spyOn(prisma, '$transaction').mockImplementation((callback) => callback(tx));
 
     const result = await recordDelivery('demo');
-    expect(result.ball).toMatchObject({ seq: 251, cycle: 2, commentary: 'Four runs.', runsOffBat: 4 });
+    expect(result.ball).toMatchObject({
+      seq: 251, cycle: 2, commentary: 'Four runs.', runsOffBat: 4,
+      shotType: 'drive', shotDirection: 'off side',
+    });
     expect(tx.ball.create).toHaveBeenCalledOnce();
     expect(tx.match.update).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ lastSeq: { increment: 1 }, replayPosition: { increment: 1 } }),

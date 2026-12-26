@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Generated one local replay example with template commentary and verified the revised AI prompt contracts; preserved replay shot metadata and corrected run-out hat-trick facts.
+- [x] Applied the replay cursor and shot-field migrations to the local database after verification on disposable PostgreSQL; the local match endpoint responds successfully.
 - [x] Upgraded TV-style ball commentary and innings-summary prompts; computed delivery facts only through the current ball, passed recent lines and simulator shot metadata, and limited stored summaries to completed innings.
 - [x] Mapped all four LLM prompt paths: chat moderation in `api/src/services/moderationService.js`, and Ask answers, ball commentary, and innings summaries in `api/src/services/aiService.js`.
 - [x] Added checksum-pinned replay reading and transactional per-ball replay cursors, with legacy simulator fallback and no live per-ball Groq calls.
@@ -86,6 +88,7 @@
 
 ## Next
 
+- Review the sample replay and choose the batch-commentary prompt and scoring distribution before enabling Groq generation.
 - Apply the pending Prisma migrations and regenerate the client for replay cursor and ball shot metadata fields before restarting the API.
 
 - Complete replay generation and admin scheduling, cycle archives and pruning, and authenticated archive visibility; no production replay files have been generated.
@@ -101,6 +104,7 @@
 
 ## Decisions log
 
+- Keep the sample unactivated and use local template commentary so it can be reviewed without changing a running match or making external requests.
 - Compute commentary stats and event flags from the current cycle through the current delivery, and keep shot metadata with the ball so prompts can safely mention shot details.
 - Store TV-style summaries only after an innings has ended; derive their scorecard, partnership, wickets, and over context in code.
 - Pin each match to its replay source until completion so replacing files cannot change an active match; use the existing simulator when no source is available.

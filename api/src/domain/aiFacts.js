@@ -125,7 +125,7 @@ export function buildCommentaryFacts(match, priorBalls, ball) {
   let previousBowlerWickets = 0;
   for (const row of inningsBalls.slice(0, -1).reverse()) {
     if (String(row.bowlerId) !== String(ball.bowlerId)) break;
-    if (!row.wicketType) break;
+    if (!row.wicketType || row.wicketType === 'run_out') break;
     previousBowlerWickets += 1;
   }
   const beforeRuns = inningsBalls.slice(0, -1)
@@ -170,7 +170,7 @@ export function buildCommentaryFacts(match, priorBalls, ball) {
       fifty: beforeRuns < 50 && (batter?.runs ?? 0) >= 50,
       hundred: beforeRuns < 100 && (batter?.runs ?? 0) >= 100,
       hatTrickChance: previousBowlerWickets >= 2,
-      hatTrickCompleted: Boolean(ball.wicketType && previousBowlerWickets >= 2),
+      hatTrickCompleted: Boolean(ball.wicketType && ball.wicketType !== 'run_out' && previousBowlerWickets >= 2),
       maiden: Boolean(overComplete && overConceded === 0),
       lastOver: ball.over === match.formatOvers,
       matchWon,

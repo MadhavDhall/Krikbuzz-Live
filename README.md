@@ -336,8 +336,13 @@ can also read immutable replay files from `REPLAY_DIR` (default `api/replay-data
 Compose shares a persistent volume). It pins a source for the whole match cycle
 and inserts each ball only when it is emitted. Missing replay slots use the
 legacy simulator; a missing commentary line uses a template. Existing matches
-continue with their current simulation. Replay generation, scheduling, and
-cycle archives are not yet implemented; no replay files are provided.
+continue with their current simulation. Groq replay generation, scheduling, and
+cycle archives are not yet implemented; no replay files are activated.
+
+For a local, team-independent example, inspect `api/samples/sample-match.json`.
+It contains template commentary, not Groq output, and is not activated for
+playback. To create another example without overwriting an existing file, run
+`npm run replay:sample -- samples/another-match.json` in `api/`.
 
 AI ball commentary receives scorecard, player, partnership, recent-ball, and
 event facts computed through that delivery only. Simulator deliveries include

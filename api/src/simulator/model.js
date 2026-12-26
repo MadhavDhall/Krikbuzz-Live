@@ -3,7 +3,6 @@ function pick(items, random) {
 }
 
 function describeShot(runsOffBat, wicketType, random) {
-  const directions = ['off side', 'leg side', 'straight'];
   const options = runsOffBat === 6
     ? ['lofted drive', 'pull', 'sweep', 'flick']
     : runsOffBat === 4
@@ -13,7 +12,22 @@ function describeShot(runsOffBat, wicketType, random) {
         : wicketType === 'caught'
           ? ['edge', 'lofted drive', 'pull']
           : ['defence', 'leave', 'checked drive'];
-  return { shotType: pick(options, random), shotDirection: pick(directions, random) };
+  const shotType = pick(options, random);
+  const directions = {
+    'lofted drive': ['off side', 'straight'],
+    drive: ['off side', 'straight'],
+    'checked drive': ['off side', 'straight'],
+    cut: ['off side'],
+    edge: ['off side'],
+    leave: ['off side'],
+    pull: ['leg side'],
+    sweep: ['leg side'],
+    flick: ['leg side'],
+    glance: ['leg side'],
+    push: ['off side', 'leg side', 'straight'],
+    defence: ['off side', 'leg side', 'straight'],
+  };
+  return { shotType, shotDirection: pick(directions[shotType], random) };
 }
 
 /**
