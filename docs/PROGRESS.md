@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Restored an always-visible overs action and replaced over numbers with responsive delivery cards; unified overs and commentary in an innings-selectable Full match brief.
 - [x] Removed live viewer counts and the duplicate live connection pill; made the over strip horizontally scrollable and show every delivery in each displayed over, including a partially filled current over.
 - [x] Added completed-match home cards with each innings' score/wickets and a winner-plus-margin result line.
 - [x] Replaced ball chips in the match-page over strip with a viewport-sized row of over numbers and a “See all overs” modal; added a matching full-match commentary modal and kept live AI commentary updates in its full history.
@@ -79,6 +80,7 @@
 
 ## Next
 
+- Verify the match brief and responsive over cards with a live match on phone and desktop.
 - Apply the new scheduling migration and enable the simulator on exactly one API instance before using automatic starts.
 - Install the PWA on a phone/browser from `https://3-104-220-151.sslip.io`, tap the push bell, and verify a real wicket push notification arrives.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
@@ -90,6 +92,7 @@
 
 ## Decisions log
 
+- Keep the latest full over cards in a width-aware strip and always expose the shared match brief, so viewers can inspect either innings and switch between overs and commentary at any time.
 - Keep the match status pill as the sole live indicator during a healthy connection; retain connection pills only for catch-up or reconnect states, and preserve every delivery chip in displayed overs.
 - Include both innings' scorecards in match-directory API results so completed fixtures can show full scores without extra per-card requests.
 - Keep match-page over numbers compact and viewport-responsive, with full delivery details and complete commentary available in one consistent, scrollable modal pattern.

@@ -155,6 +155,90 @@ describe('Dashboard', () => {
     expect(container.querySelector('.ball-feed')).toBeNull();
   });
 
+  it('keeps the overs action visible and adjusts full over cards to the available width', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    let resize;
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback) { resize = callback; }
+      observe() {}
+      disconnect() {}
+    });
+    const balls = [1, 2, 3].map((over) => ({
+      cycle: 1, seq: over, innings: 1, over, ballInOver: 1,
+      runsOffBat: over, extras: over === 3 ? 1 : 0, commentary: `Over ${over}.`,
+    }));
+    getMatch.mockResolvedValueOnce({ ...match, overBalls: balls, recentBalls: [...balls].reverse() });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    await act(async () => resize([{ contentRect: { width: 300 } }]));
+    expect(container.querySelectorAll('.over-strip .modal-over-card')).toHaveLength(1);
+    expect(container.querySelector('.over-strip .modal-over-card').textContent).toContain('Over 3');
+    expect(container.querySelector('.over-strip .modal-over-card').textContent).toContain('4 runs');
+    expect(container.querySelector('.over-strip .ball-chip').textContent).toBe('4');
+    expect(container.querySelector('.over-strip-all')).not.toBeNull();
+
+    await act(async () => resize([{ contentRect: { width: 600 } }]));
+    expect(container.querySelectorAll('.over-strip .modal-over-card')).toHaveLength(3);
+    expect(container.querySelector('.over-strip-all')).not.toBeNull();
+  });
+
+  it('switches innings and detail types in the same match brief from either entry point', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    const balls = [
+      { cycle: 1, seq: 1, innings: 1, over: 1, ballInOver: 1, runsOffBat: 4, extras: 0, commentary: 'First innings boundary.' },
+      { cycle: 1, seq: 2, innings: 2, over: 1, ballInOver: 1, runsOffBat: 0, extras: 1, extraType: 'wide', commentary: 'Second innings wide.' },
+      { cycle: 1, seq: 3, innings: 2, over: 1, ballInOver: 2, runsOffBat: 1, extras: 0, commentary: 'Second innings single.' },
+    ];
+    getMatch.mockResolvedValueOnce({ ...match, currentInnings: 2, overBalls: balls, recentBalls: [...balls].reverse() });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    const oversButton = container.querySelector('.over-strip-all');
+    oversButton.focus();
+    await act(async () => oversButton.click());
+    const dialog = container.querySelector('[role="dialog"]');
+    const button = (text) => [...dialog.querySelectorAll('button')].find((item) => item.textContent.includes(text));
+    expect(dialog.textContent).toContain('Full match brief');
+    expect(button('Innings 2').getAttribute('aria-pressed')).toBe('true');
+    expect(dialog.querySelector('.modal-over-card').textContent).toContain('2 runs');
+    expect([...dialog.querySelectorAll('.modal-over-card .ball-chip')].map((chip) => chip.textContent)).toEqual(['Wd', '1']);
+
+    await act(async () => button('Commentary').click());
+    expect(dialog.querySelector('.modal-commentary').textContent).toContain('Second innings wide.');
+    expect(dialog.querySelector('.modal-commentary').textContent).not.toContain('First innings boundary.');
+    expect(dialog.querySelector('.modal-commentary li').textContent).toContain('Second innings single.');
+    await act(async () => button('Innings 1').click());
+    expect(dialog.querySelector('.modal-commentary').textContent).toContain('First innings boundary.');
+    await act(async () => button('Overs').click());
+    expect(dialog.querySelector('.modal-over-card').textContent).toContain('4 runs');
+    await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(oversButton);
+
+    await act(async () => container.querySelector('.commentary-view-all').click());
+    expect(container.querySelector('[role="dialog"] button[aria-pressed="true"]').textContent).toContain('Innings 2');
+    expect(container.querySelector('.modal-commentary').textContent).toContain('Second innings single.');
+  });
+
+  it('opens the match brief before the first delivery', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+    await act(async () => container.querySelector('.over-strip-all').click());
+    expect(container.querySelector('[role="dialog"]').textContent).toContain('No deliveries have been recorded in this innings yet.');
+    expect(container.querySelectorAll('[aria-label="Select innings"] button')).toHaveLength(1);
+  });
+
   it('removes a new browser subscription when saving it fails', async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
