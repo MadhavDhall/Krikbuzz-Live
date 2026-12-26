@@ -231,6 +231,29 @@ function InningsSummary({ innings, currentInnings }) {
   );
 }
 
+function TabIcon({ tab }) {
+  if (tab === 'live') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M7.05 7.05a7 7 0 0 0 0 9.9M16.95 7.05a7 7 0 0 1 0 9.9" />
+      </svg>
+    );
+  }
+  if (tab === 'predict') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.5-4A8 8 0 1 1 21 12Z" />
+    </svg>
+  );
+}
+
 function ProfileMenu({ user, onSignOut }) {
   const menuRef = useRef(null);
 
@@ -370,6 +393,7 @@ export function Dashboard({ user, onSignOut }) {
   const [connection, setConnection] = useState({ status: 'connecting', count: 0, viewers: 0 });
   const [retryVersion, setRetryVersion] = useState(0);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [isDesktop, setIsDesktop] = useState(false);
   const commentarySettingsVersion = useRef(0);
   const activeMatch = match?.id === selectedId ? match : null;
   const chat = useMatchChat(selectedId, activeMatch?.cycle ?? null);
@@ -384,6 +408,18 @@ export function Dashboard({ user, onSignOut }) {
       window.removeEventListener('offline', updateNetworkStatus);
     };
   }, []);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    function syncDesktopView() {
+      setIsDesktop(desktop.matches);
+      if (desktop.matches && view === 'live') setView('predict');
+    }
+    syncDesktopView();
+    desktop.addEventListener('change', syncDesktopView);
+    return () => desktop.removeEventListener('change', syncDesktopView);
+  }, [view]);
 
   useEffect(() => {
     let active = true;
@@ -551,39 +587,75 @@ export function Dashboard({ user, onSignOut }) {
             <MatchHeader match={activeMatch} matches={matches} onChange={setSelectedId} />
             <ScoreSummary match={activeMatch} connection={connection} />
             <OverStrip balls={activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
-            <nav className="view-switch" aria-label="Match centre view">
-              <button type="button" aria-pressed={view === 'live'} onClick={() => setView('live')}>Live</button>
-              <button type="button" aria-pressed={view === 'predict'} onClick={() => setView('predict')}>Predict &amp; ranks</button>
-              <button type="button" aria-pressed={view === 'ai'} onClick={() => setView('ai')}>Ask the match</button>
-            </nav>
-            {view !== 'live' && (
-              <LatestDelivery ball={activeMatch.recentBalls?.[0]} squads={activeMatch.squads} />
-            )}
-            {view === 'predict' ? (
-              <PredictionPanel key={`${activeMatch.id}:${activeMatch.cycle}`} match={activeMatch} resultsVersion={resultsVersion} />
-            ) : view === 'ai' ? (
-              <MatchAI
-                key={`${activeMatch.id}:${activeMatch.cycle}`}
-                match={activeMatch}
-                summariesVersion={summariesVersion}
-                onCommentaryChange={({ cycle, enabled }) => {
-                  commentarySettingsVersion.current += 1;
-                  setMatch((current) => (
-                    current?.id === activeMatch.id && current.cycle === cycle
-                      ? { ...current, aiCommentaryEnabled: enabled } : current
-                  ));
-                }}
-              />
-            ) : (
-              <>
-                <BallFeed balls={activeMatch.recentBalls ?? []} squads={activeMatch.squads} />
+            <div className="match-layout">
+              <div className={`live-column${view === 'live' ? ' is-selected' : ''}`}>
+                <LatestDelivery ball={activeMatch.recentBalls?.[0]} squads={activeMatch.squads} />
+                {(view === 'live' || isDesktop) && (
+                  <BallFeed
+                    balls={(activeMatch.recentBalls ?? []).slice(0, 10)}
+                    squads={activeMatch.squads}
+                    onViewAll={() => setView('live')}
+                  />
+                )}
                 <InningsSummary innings={activeMatch.innings} currentInnings={activeMatch.currentInnings} />
                 <div className="scorecards">
                   {currentInnings && <BattingCard score={currentInnings.score} />}
                   {currentInnings && <BowlingCard score={currentInnings.score} />}
                 </div>
-              </>
-            )}
+              </div>
+              <aside className="right-column">
+                <div className="view-switch" role="tablist" aria-label="Match centre view">
+                  {['live', 'predict', 'ai'].map((tab, index) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`match-tab-${tab}`}
+                      aria-controls={`match-panel-${tab}`}
+                      aria-selected={view === tab}
+                      tabIndex={view === tab ? 0 : -1}
+                      key={tab}
+                      onClick={() => setView(tab)}
+                      onKeyDown={(event) => {
+                        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                        event.preventDefault();
+                        const tabs = ['live', 'predict', 'ai'];
+                        const direction = event.key === 'ArrowRight' ? 1 : -1;
+                        const next = tabs[(index + direction + tabs.length) % tabs.length];
+                        setView(next);
+                        document.getElementById(`match-tab-${next}`)?.focus();
+                      }}
+                    >
+                      <TabIcon tab={tab} />
+                      <span>{tab === 'live' ? 'Live' : tab === 'predict' ? 'Predict & ranks' : 'Ask the match'}</span>
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className={`right-column-panel${view === 'live' ? ' is-live' : ''}`}
+                  id={`match-panel-${view}`}
+                  role="tabpanel"
+                  aria-labelledby={`match-tab-${view}`}
+                >
+                  {view === 'live' ? null : view === 'predict' ? (
+                    <PredictionPanel key={`${activeMatch.id}:${activeMatch.cycle}`} match={activeMatch} resultsVersion={resultsVersion} />
+                  ) : (
+                    <MatchAI
+                      key={`${activeMatch.id}:${activeMatch.cycle}`}
+                      match={activeMatch}
+                      summariesVersion={summariesVersion}
+                      isAdmin={Boolean(user.isAdmin)}
+                      onCommentaryChange={({ cycle, enabled }) => {
+                        commentarySettingsVersion.current += 1;
+                        setMatch((current) => (
+                          current?.id === activeMatch.id && current.cycle === cycle
+                            ? { ...current, aiCommentaryEnabled: enabled } : current
+                        ));
+                      }}
+                    />
+                  )}
+                </div>
+              </aside>
+            </div>
           </>
         )}
         {!activeMatch && !isLoading && !error && (

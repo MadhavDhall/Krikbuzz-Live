@@ -10,6 +10,11 @@
 
 ## Done so far
 
+- [x] Added the Krikbuzz Live UI polish pass: warm page and card tokens, mobile bottom tabs, desktop split columns, and one floating chat instance.
+- [x] Restricted AI ball commentary controls to authenticated admins while keeping template commentary available as fallback.
+- [x] Fixed the mobile match navigation so Live, Prediction, and Ask the Match remain visible and the top bar stays deep green.
+- [x] Standardized mobile top and bottom navigation colors with deep green chrome, white labels, and amber active icons.
+
 - [x] Created the monorepo structure and local PostgreSQL/Redis Compose setup.
 - [x] Created the minimal API scaffold and health endpoint test.
 - [x] Created the minimal React/Vite/Tailwind web scaffold.
@@ -58,19 +63,25 @@
 - [x] Compacted the sticky mobile scorecard and kept the Match AI question input visible above the phone keyboard.
 - [x] Added one live latest-delivery summary to Predict & ranks and Ask the match, removing the larger commentary panel from the AI view.
 - [x] Replaced legacy `India`/`Australia` seed teams with 6 fictional Indian T20 teams (3 men's and 3 women's squads with gender-neutral team names, 66 players total) and the `Mumbai Mariners vs Delhi Dynamos` demo match, cleaning up replaced players and legacy teams safely on rerun.
+- [x] Fixed the phone chat sheet to track the visual viewport, remain above the bottom navigation, use full-width text input, and restore input focus after sending.
+- [x] Constrained Match AI and Prediction tab icons to consistent 18-20px sizes across desktop and phone layouts.
 
 ## Next
 
 - Install the PWA on a phone/browser from `https://3-104-220-151.sslip.io`, tap the push bell, and verify a real wicket push notification arrives.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
 - Review npm dependency advisories reported during the web build (`3 moderate, 3 high, 3 critical`).
-- Fix the mobile chat launcher overlapping the Match AI navigation button.
 - Start the live `demo` match from `https://3-104-220-151.sslip.io/admin` and verify PWA, push, voice, ball/chat/prediction updates.
 - Swap `3-104-220-151.sslip.io` for a custom domain (and optional Elastic IP) if a permanent URL is needed.
 - The Groq key remains quota-limited (10 requests/minute and 100/day in the current tier); upgrade before real traffic or AI features will fall back to grounded templates.
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
 ## Decisions log
+
+- Use one warm, restrained UI theme: `#F5F3EE` page, `#FFFFFF` cards, `#E7E3DA` borders, `#16231D` ink, `#5F6B64` muted text, deep green as the primary brand, and amber only for live/highlight states.
+- Admin-only AI commentary toggle: fans have no toggle; admins use a compact switch and the server enforces `is_admin`.
+- AI commentary defaults on only when explicitly configured; otherwise template commentary remains the reliable fallback.
+- Fictional team rename and cleanup run through `api/prisma/seed.js`, with reruns idempotent and legacy team/player references removed safely.
 
 - Display commentary in standard cricket ball notation while retaining 1-based over numbers internally for scoring and predictions.
 - Compact the mobile scorecard to scores only and temporarily disable sticky controls while typing a Match AI question.

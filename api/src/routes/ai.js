@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { answerMatchQuestion, getMatchSummaries } from '../services/aiService.js';
 import { requireAuth } from '../auth.js';
+import { requireAdmin } from '../middleware/roles.js';
 import { prisma } from '../db.js';
 import { matchCache, realtimeBus } from '../realtime/index.js';
 
@@ -22,7 +23,7 @@ const commentarySettingsSchema = z.object({
 export function createAIRouter({ answer = answerMatchQuestion, summaries = getMatchSummaries } = {}) {
   const router = Router();
 
-  router.put('/:id/commentary-settings', requireAuth, asyncHandler(async (request, response) => {
+  router.put('/:id/commentary-settings', requireAuth, requireAdmin, asyncHandler(async (request, response) => {
     const parsed = commentarySettingsSchema.safeParse(request.body);
     if (!parsed.success) return response.status(400).json({ error: 'enabled and the current cycle are required' });
     const user = await prisma.user.findUnique({ where: { id: BigInt(request.userId) }, select: { id: true } });

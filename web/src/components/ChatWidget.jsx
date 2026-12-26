@@ -173,6 +173,7 @@ function ChatSheet({ match, chat, userId, draft, onDraft, onClose }) {
     if (!canSend) return;
     chat.send(draft);
     onDraft('');
+    window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0);
   }
 
   return (
@@ -201,6 +202,7 @@ function ChatSheet({ match, chat, userId, draft, onDraft, onClose }) {
           maxLength={MAX_LENGTH}
           enterKeyHint="send"
           autoComplete="off"
+          inputMode="text"
           value={draft}
           onChange={(event) => onDraft(event.target.value)}
         />

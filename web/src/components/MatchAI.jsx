@@ -12,8 +12,8 @@ function keepQuestionVisible(event) {
   window.setTimeout(() => input.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
 }
 
-/** @param {{ match: object, summariesVersion: number, onCommentaryChange: Function }} props @returns {JSX.Element} */
-export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
+/** @param {{ match: object, summariesVersion: number, isAdmin: boolean, onCommentaryChange: Function }} props @returns {JSX.Element} */
+export function MatchAI({ match, summariesVersion, isAdmin, onCommentaryChange }) {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState(null);
   const [asking, setAsking] = useState(false);
@@ -117,18 +117,18 @@ export function MatchAI({ match, summariesVersion, onCommentaryChange }) {
 
   return (
     <div className="match-ai">
-      <section className="data-card ai-commentary-settings" aria-labelledby="ai-commentary-heading">
-        <div>
-          <h2 id="ai-commentary-heading">AI ball commentary</h2>
-          <p>Shared for this match. AI commentary requires a configured Groq key, uses credits, and switches off when a new match starts. Any signed-in fan can change this.</p>
-          <p role="status">Currently {match.aiCommentaryEnabled ? 'on' : 'off'}. Basic ball commentary is always available.</p>
-          <p>Questions, recaps and chat moderation may still use Groq credits. Requests already in progress may finish after switching off.</p>
-        </div>
-        <button type="button" disabled={changingCommentary} onClick={toggleCommentary}>
-          {changingCommentary ? 'Saving…' : match.aiCommentaryEnabled ? 'Disable AI commentary' : 'Enable AI commentary'}
-        </button>
-        {commentaryError && <p className="ai-error" role="alert">{commentaryError}</p>}
-      </section>
+      {isAdmin && (
+        <section className="data-card ai-commentary-settings" aria-labelledby="ai-commentary-heading">
+          <div>
+            <h2 id="ai-commentary-heading">AI commentary</h2>
+            <p>{match.aiCommentaryEnabled ? 'Enabled for this match cycle.' : 'Off for this match cycle.'}</p>
+          </div>
+          <button type="button" role="switch" aria-checked={match.aiCommentaryEnabled} disabled={changingCommentary} onClick={toggleCommentary}>
+            {changingCommentary ? 'Saving…' : match.aiCommentaryEnabled ? 'On' : 'Off'}
+          </button>
+          {commentaryError && <p className="ai-error" role="alert">{commentaryError}</p>}
+        </section>
+      )}
       <section className="data-card ai-ask" aria-labelledby="ask-match-heading">
         <div className="ai-heading">
           <div>

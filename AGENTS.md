@@ -68,6 +68,14 @@ replicas. Push endpoints are limited to supported browser push services.
 
 ## Conventions
 
+- UI theme: `#F5F3EE` page, `#FFFFFF` cards, `#E7E3DA` card borders, `#16231D` ink, `#5F6B64` muted text, deep green for primary actions, and amber `#E8A317` only for live/highlight accents.
+- Use 20px desktop card padding, 16px mobile card padding, 20px card radius, 12px inner radius, and an 8px spacing grid.
+- Self-host fonts with `@fontsource-variable/inter` and `@fontsource/barlow-condensed` 500/700; use tabular numerals for live values.
+- Below 1024px, use one Live/Prediction/Ask bottom tab bar and one floating chat instance. At 1024px and above, use a left live column and a right sticky Prediction/Ask column with no bottom bar.
+- AI ball commentary controls are admin-only in both the UI and `PUT /api/matches/:id/commentary-settings`; the API and database role remain authoritative.
+- Optional AI environment variables: `GROQ_API_KEY`, `GROQ_MODERATION_MODEL` (defaults to `openai/gpt-oss-20b`), and `GROQ_COMMENTARY_MODEL` where commentary model overrides are used.
+- Seed and rerun fictional teams/players with `npm run db:seed` in `api/` (`api/prisma/seed.js`) or the deploy migration/seed workflow described in the README.
+
 - The frontend is mobile-first. Design and verify phone layouts before desktop
   layouts; form inputs must use the available width, body text must remain
   readable at phone sizes, and interactive controls must have comfortable
