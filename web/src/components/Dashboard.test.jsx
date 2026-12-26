@@ -21,6 +21,9 @@ const match = {
 vi.mock('../lib/matches.js', () => ({
   getMatches: vi.fn(async () => [{ id: 'demo' }]),
   getMatch: vi.fn(async () => match),
+  askMatch: vi.fn(),
+  getInningsSummaries: vi.fn(async () => []),
+  setCommentaryEnabled: vi.fn(),
   openMatchStream: vi.fn(() => ({ close: vi.fn() })),
   getPushPublicKey: vi.fn(),
   subscribeToPush: vi.fn(),
@@ -83,6 +86,32 @@ describe('Dashboard', () => {
 
     expect(container.querySelector('.team-score small')?.textContent).toBe(`${scoreOvers} overs`);
     expect(container.querySelector('.ball-number')?.textContent).toBe(commentaryBall);
+  });
+
+  it('shows only the latest delivery above non-live views', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    getMatch.mockResolvedValueOnce({
+      ...match,
+      recentBalls: [
+        { cycle: 1, seq: 2, innings: 1, over: 10, ballInOver: 2, runsOffBat: 4, extras: 0, commentary: 'Latest boundary.' },
+        { cycle: 1, seq: 1, innings: 1, over: 10, ballInOver: 1, runsOffBat: 0, extras: 0, commentary: 'Previous dot.' },
+      ],
+    });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
+    });
+    const askTab = [...container.querySelectorAll('.view-switch button')].find((button) => button.textContent === 'Ask the match');
+    await act(async () => askTab.click());
+
+    expect(container.querySelector('.latest-delivery')?.textContent).toContain('9.2');
+    expect(container.querySelector('.latest-delivery')?.textContent).toContain('Latest boundary.');
+    expect(container.querySelector('.latest-delivery')?.textContent).not.toContain('Previous dot.');
+    expect(container.querySelector('.ball-feed')).toBeNull();
   });
 
   it('removes a new browser subscription when saving it fails', async () => {

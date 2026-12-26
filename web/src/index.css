@@ -329,6 +329,10 @@ button { touch-action: manipulation; }
 .ball-feed li small { display: block; color: #71807d; font-size: 12px; }
 .ball-chip { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 15px; background: #eef2f0; color: #152322; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ball-feed li strong.ball-chip { text-align: center; }
+.latest-delivery { display: grid; grid-template-columns: 40px minmax(0, 1fr) 30px; align-items: center; gap: 10px; margin-top: 12px; padding: 11px 13px; border: 1px solid #d6e8e1; border-radius: 8px; background: #f5faf7; color: #384b45; }
+.latest-delivery small { display: block; color: #71807d; font-size: 11px; }
+.latest-delivery p { margin: 2px 0 0; font-size: 13px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.latest-delivery > strong { justify-self: end; }
 .ball-chip.four, .ball-feed li strong.ball-chip.four { background: #1668b8; color: white; }
 .ball-chip.six, .ball-feed li strong.ball-chip.six { background: #6d3fb5; color: white; }
 .ball-chip.wicket, .ball-feed li strong.ball-chip.wicket { background: #c0392b; color: white; }

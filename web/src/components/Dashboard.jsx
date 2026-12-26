@@ -202,6 +202,23 @@ function BallFeed({ balls, squads, onViewAll }) {
   );
 }
 
+function LatestDelivery({ ball, squads }) {
+  if (!ball) return null;
+  const bowler = squads.find(({ player }) => player.id === ball.bowlerId)?.player;
+  const batter = squads.find(({ player }) => player.id === ball.strikerId)?.player;
+  const { label, tone } = describeBall(ball);
+  return (
+    <section className="latest-delivery" aria-label="Latest ball commentary" aria-live="polite">
+      <span className="ball-number">{ball.over - 1}.{ball.ballInOver}</span>
+      <div>
+        {(bowler || batter) && <small>{bowler?.name.split(' ').at(-1)} to {batter?.name.split(' ').at(-1)}</small>}
+        <p>{ball.commentary}</p>
+      </div>
+      <strong className={`ball-chip ${tone}`}>{label}</strong>
+    </section>
+  );
+}
+
 function InningsSummary({ innings, currentInnings }) {
   if (currentInnings === 1) return null;
   const firstInnings = innings[0];
@@ -537,26 +554,26 @@ export function Dashboard({ user, onSignOut }) {
             <nav className="view-switch" aria-label="Match centre view">
               <button type="button" aria-pressed={view === 'live'} onClick={() => setView('live')}>Live</button>
               <button type="button" aria-pressed={view === 'predict'} onClick={() => setView('predict')}>Predict &amp; ranks</button>
-              <button type="button" aria-pressed={view === 'ai'} onClick={() => setView('ai')}>Match AI</button>
+              <button type="button" aria-pressed={view === 'ai'} onClick={() => setView('ai')}>Ask the match</button>
             </nav>
+            {view !== 'live' && (
+              <LatestDelivery ball={activeMatch.recentBalls?.[0]} squads={activeMatch.squads} />
+            )}
             {view === 'predict' ? (
               <PredictionPanel key={`${activeMatch.id}:${activeMatch.cycle}`} match={activeMatch} resultsVersion={resultsVersion} />
             ) : view === 'ai' ? (
-              <>
-                <BallFeed balls={(activeMatch.recentBalls ?? []).slice(0, 3)} squads={activeMatch.squads} onViewAll={() => setView('live')} />
-                <MatchAI
-                  key={`${activeMatch.id}:${activeMatch.cycle}`}
-                  match={activeMatch}
-                  summariesVersion={summariesVersion}
-                  onCommentaryChange={({ cycle, enabled }) => {
-                    commentarySettingsVersion.current += 1;
-                    setMatch((current) => (
-                      current?.id === activeMatch.id && current.cycle === cycle
-                        ? { ...current, aiCommentaryEnabled: enabled } : current
-                    ));
-                  }}
-                />
-              </>
+              <MatchAI
+                key={`${activeMatch.id}:${activeMatch.cycle}`}
+                match={activeMatch}
+                summariesVersion={summariesVersion}
+                onCommentaryChange={({ cycle, enabled }) => {
+                  commentarySettingsVersion.current += 1;
+                  setMatch((current) => (
+                    current?.id === activeMatch.id && current.cycle === cycle
+                      ? { ...current, aiCommentaryEnabled: enabled } : current
+                  ));
+                }}
+              />
             ) : (
               <>
                 <BallFeed balls={activeMatch.recentBalls ?? []} squads={activeMatch.squads} />

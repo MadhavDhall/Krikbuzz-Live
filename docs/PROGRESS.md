@@ -56,6 +56,7 @@
 - [x] Verified `api-1` and `api-2` healthy with VAPID configured, `https://3-104-220-151.sslip.io/api/push/vapid-public-key` (`200`), `/sw.js` and `/manifest.webmanifest` (`200`, `no-cache`), and passing `api/scripts/smoke-test.js` over HTTPS/WSS.
 - [x] Corrected live commentary ball notation to match the scorecard's completed-over convention.
 - [x] Compacted the sticky mobile scorecard and kept the Match AI question input visible above the phone keyboard.
+- [x] Added one live latest-delivery summary to Predict & ranks and Ask the match, removing the larger commentary panel from the AI view.
 - [x] Replaced legacy `India`/`Australia` seed teams with 6 fictional Indian T20 teams (3 men's and 3 women's squads with gender-neutral team names, 66 players total) and the `Mumbai Mariners vs Delhi Dynamos` demo match, cleaning up replaced players and legacy teams safely on rerun.
 
 ## Next
@@ -73,6 +74,7 @@
 
 - Display commentary in standard cricket ball notation while retaining 1-based over numbers internally for scoring and predictions.
 - Compact the mobile scorecard to scores only and temporarily disable sticky controls while typing a Match AI question.
+- Keep commentary compact outside the Live view: show only the latest delivery and replace it as each ball arrives.
 - Seed 6 fictional Indian franchise teams (`MM`, `DD`, `BB`, `CC`, `KF`, `JJ`) with 11 fictional players each for competition safety, migrating away from legacy `IND`/`AUS` rows inside one transaction while bumping the demo cycle so existing users, chat, and predictions stay archived cleanly. `CC`, `KF`, and `JJ` carry women's squads with gender-neutral team names; unreferenced players dropped from a seeded roster are pruned automatically on rerun.
 - Use Tailwind CSS v3 configuration for a simple, explicit Vite scaffold.
 - Use named Docker volumes so local PostgreSQL and Redis data survives container recreation.
