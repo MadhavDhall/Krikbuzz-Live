@@ -52,12 +52,15 @@
 - [x] Restricted push delivery to supported browser services and excluded local environment files from the API Docker build context.
 - [x] Built both production images locally, checked Nginx configuration and the Node 20 API import, and verified cloud Compose wiring without deploying.
 - [x] Passed all 76 API tests and 5 web tests; the web production build succeeds.
+- [x] Redeployed Phase 9 (`f7bc240`) to EC2 (`i-02427c6723a65b0c9`) with a fresh production VAPID key pair in `/etc/krikbuzz/production.env` (`chmod 600`), passed preflight validation, applied `20261225190000_phase9_push` (`push_subscriptions`), and restarted `api-1`, `api-2`, and `web` without touching Postgres/Redis data.
+- [x] Verified `api-1` and `api-2` healthy with VAPID configured, `https://3-104-220-151.sslip.io/api/push/vapid-public-key` (`200`), `/sw.js` and `/manifest.webmanifest` (`200`, `no-cache`), and passing `api/scripts/smoke-test.js` over HTTPS/WSS.
+- [x] Corrected live commentary ball notation to match the scorecard's completed-over convention.
 
 ## Next
 
+- Install the PWA on a phone/browser from `https://3-104-220-151.sslip.io`, tap the push bell, and verify a real wicket push notification arrives.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
-- Review dependency advisories and local disk capacity before deploying; the local API image build succeeded on retry after an initial disk-space error.
-- Configure a separate stable production VAPID key pair in the protected EC2 environment file, deploy only when approved, and verify installation and real push delivery.
+- Review npm dependency advisories reported during the web build (`3 moderate, 3 high, 3 critical`).
 - Fix the mobile chat launcher overlapping the Match AI navigation button.
 - Start the live `demo` match from `https://3-104-220-151.sslip.io/admin` and verify PWA, push, voice, ball/chat/prediction updates.
 - Swap `3-104-220-151.sslip.io` for a custom domain (and optional Elastic IP) if a permanent URL is needed.
@@ -66,6 +69,7 @@
 
 ## Decisions log
 
+- Display commentary in standard cricket ball notation while retaining 1-based over numbers internally for scoring and predictions.
 - Use Tailwind CSS v3 configuration for a simple, explicit Vite scaffold.
 - Use named Docker volumes so local PostgreSQL and Redis data survives container recreation.
 - Require all API environment variables at startup so configuration errors fail early.

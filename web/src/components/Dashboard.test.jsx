@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dashboard } from './Dashboard.jsx';
-import { getPushPublicKey, subscribeToPush } from '../lib/matches.js';
+import { getMatch, getPushPublicKey, subscribeToPush } from '../lib/matches.js';
 
 const score = {
   runs: 42, wickets: 1, overs: '5.0', runRate: 8.4, requiredRunRate: null,
@@ -57,6 +57,32 @@ describe('Dashboard', () => {
 
     expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42/1');
     expect(container.querySelector('.push-control button')?.textContent).toContain('Wicket alerts');
+  });
+
+  it.each([
+    { over: 1, ballInOver: 1, scoreOvers: '0.1', commentaryBall: '0.1' },
+    { over: 18, ballInOver: 4, scoreOvers: '17.4', commentaryBall: '17.4' },
+    { over: 18, ballInOver: 6, scoreOvers: '18.0', commentaryBall: '17.6' },
+  ])('shows conventional ball notation for over $over ball $ballInOver', async ({ over, ballInOver, scoreOvers, commentaryBall }) => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    const currentScore = { ...score, overs: scoreOvers };
+    getMatch.mockResolvedValueOnce({
+      ...match,
+      score: currentScore,
+      innings: [{ team: teamA, score: currentScore }, { team: teamB, score }],
+      recentBalls: [{ cycle: 1, seq: 1, innings: 1, over, ballInOver, runsOffBat: 0, extras: 0, commentary: 'Dot ball.' }],
+    });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root.render(<Dashboard user={{ name: 'Fan', email: 'fan@example.test' }} onSignOut={() => {}} />);
+    });
+
+    expect(container.querySelector('.team-score small')?.textContent).toBe(`${scoreOvers} overs`);
+    expect(container.querySelector('.ball-number')?.textContent).toBe(commentaryBall);
   });
 
   it('removes a new browser subscription when saving it fails', async () => {

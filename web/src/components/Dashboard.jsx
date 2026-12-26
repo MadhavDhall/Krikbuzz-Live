@@ -187,7 +187,7 @@ function BallFeed({ balls, squads, onViewAll }) {
             const { label, tone } = describeBall(ball);
             return (
               <li key={`${ball.cycle}-${ball.seq}`}>
-                <span className="ball-number">{ball.over}.{ball.ballInOver}</span>
+                <span className="ball-number">{ball.over - 1}.{ball.ballInOver}</span>
                 <span>
                   <small>{surnames.get(ball.bowlerId)} to {surnames.get(ball.strikerId)}</small>
                   {ball.commentary}
