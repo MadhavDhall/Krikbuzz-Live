@@ -44,7 +44,14 @@ export function MatchDirectory({ matches }) {
             {item.status === 'live' && item.score && (
               <span className="directory-scoreline"><strong>{item.battingTeam.shortName} {item.score.runs}/{item.score.wickets}</strong><small>{item.score.overs} overs · Innings {item.currentInnings}</small></span>
             )}
-            {item.resultText && <span className="directory-result">{item.resultText}</span>}
+            {item.status === 'completed' && item.innings?.length > 0 && (
+              <span className="directory-innings-scores">
+                {item.innings.map((inning) => (
+                  <span key={inning.innings}><b>{inning.team.shortName}</b> {inning.score.runs}/{inning.score.wickets} <small>({inning.score.overs})</small></span>
+                ))}
+              </span>
+            )}
+            {item.status === 'completed' && item.resultText && <span className="directory-result">{item.winnerTeam?.shortName ? `${item.winnerTeam.shortName} won by ${item.resultText.replace(/^1 wickets$/, '1 wicket')}` : item.resultText}</span>}
             <span className="directory-card-footer"><span>{item.venue}</span><b>View match <i aria-hidden="true">→</i></b></span>
           </Link>
         ))}

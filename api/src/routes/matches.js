@@ -18,16 +18,6 @@ const deliverySchema = z.object({
 }).strict();
 const jsonSafe = (value) => JSON.parse(JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? String(item) : item));
 
-function scorecardFor(balls, match, battingOrder, playerDetails) {
-  return buildScorecard(balls, {
-    targetRuns: match.currentInnings === 2 ? match.targetRuns : null,
-    formatOvers: match.formatOvers,
-    battingOrder,
-    playerDetails,
-    inningsComplete: match.status === 'completed',
-  });
-}
-
 matchesRouter.get('/', asyncHandler(async (request, response) => {
   const cursor = request.query.cursor;
   if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length < 1 || cursor.length > 100)) {
@@ -45,6 +35,7 @@ matchesRouter.get('/', asyncHandler(async (request, response) => {
       teamB: true,
       battingTeam: true,
       bowlingTeam: true,
+      winnerTeam: true,
       squads: { include: { team: true, player: true }, orderBy: { battingOrder: 'asc' } },
     },
   });
@@ -57,17 +48,31 @@ matchesRouter.get('/', asyncHandler(async (request, response) => {
       OR: matches.map((match) => ({
         matchId: match.id,
         cycle: match.cycle,
-        innings: match.currentInnings,
       })),
     },
     orderBy: { seq: 'asc' },
   });
   const responseMatches = matches.map((match) => {
-    const inningsBalls = balls.filter((ball) => ball.matchId === match.id);
-    const battingOrder = match.squads.filter((squad) => squad.teamId === match.battingTeamId);
+    const innings = [1, 2].map((inningsNumber) => {
+      const team = inningsNumber === 1 ? match.teamA : match.teamB;
+      const inningsBalls = balls.filter((ball) => ball.matchId === match.id && ball.innings === inningsNumber);
+      const battingOrder = match.squads.filter((squad) => squad.teamId === team.id);
+      return {
+        innings: inningsNumber,
+        team,
+        score: buildScorecard(inningsBalls, {
+          targetRuns: inningsNumber === 2 ? match.targetRuns : null,
+          formatOvers: match.formatOvers,
+          battingOrder,
+          playerDetails: match.squads,
+          inningsComplete: match.status === 'completed' || inningsNumber < match.currentInnings,
+        }),
+      };
+    });
     return {
       ...match,
-      score: scorecardFor(inningsBalls, match, battingOrder, match.squads),
+      score: innings[match.currentInnings - 1].score,
+      innings,
     };
   });
 
@@ -139,6 +144,7 @@ matchesRouter.get('/:id', asyncHandler(async (request, response) => {
       innings,
       players: match.squads,
       recentBalls: balls.slice(-12).reverse(),
+      overBalls: balls,
       openOver: nextOpenOver(match, balls),
     },
   });

@@ -10,6 +10,9 @@
 
 ## Done so far
 
+- [x] Removed live viewer counts and the duplicate live connection pill; made the over strip horizontally scrollable and show every delivery in each displayed over, including a partially filled current over.
+- [x] Added completed-match home cards with each innings' score/wickets and a winner-plus-margin result line.
+
 - [x] Replaced manual path/history handling with React Router routes for authentication, the match directory, match centres, and the admin portal; extracted the match directory into a focused component.
 - [x] Refreshed the home match directory with responsive, score-first fixture cards and removed the match selector from match pages.
 - [x] Added refresh-safe frontend match routes at `/matches/:id`, with browser back/forward navigation and a return path to the match directory.
@@ -85,6 +88,9 @@
 - Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
 
 ## Decisions log
+
+- Keep the match status pill as the sole live indicator during a healthy connection; retain connection pills only for catch-up or reconnect states, and preserve every delivery chip in displayed overs.
+- Include both innings' scorecards in match-directory API results so completed fixtures can show full scores without extra per-card requests.
 
 - Use React Router for the Vite frontend's explicit routes instead of migrating frameworks; this adds refresh-safe pages without a Next.js conversion.
 - Keep match selection on the home directory and use the explicit “All matches” return link inside a match, avoiding a redundant dropdown in the match header.

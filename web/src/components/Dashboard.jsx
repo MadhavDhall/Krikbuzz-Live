@@ -23,9 +23,8 @@ function MatchHeader({ match }) {
 
 function ConnectionPill({ connection }) {
   const status = connection.status;
-  const label = status === 'live'
-    ? `Live${connection.viewers ? ` · ${connection.viewers} watching` : ''}`
-    : status === 'catching-up'
+  if (status === 'live') return null;
+  const label = status === 'catching-up'
       ? `Catching up +${connection.count || 0}`
       : status === 'reconnecting'
         ? 'Reconnecting'
@@ -61,7 +60,7 @@ function OverStrip({ balls, openOver }) {
             <strong>{row.runs}</strong>
             <small>{row.over}</small>
             <i aria-hidden="true">
-              {row.balls.slice(-6).map((ball) => <b key={ball.seq} className={describeBall(ball).tone}>{describeBall(ball).label}</b>)}
+              {row.balls.map((ball) => <b key={ball.seq} className={describeBall(ball).tone}>{describeBall(ball).label}</b>)}
             </i>
           </div>
         ))}
@@ -584,7 +583,7 @@ export function Dashboard({ user, onSignOut }) {
             <Link to="/" className="directory-back" onClick={() => setIsChatOpen(false)}>← All matches</Link>
             <MatchHeader match={activeMatch} />
             <ScoreSummary match={activeMatch} connection={connection} />
-            <OverStrip balls={activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
+            <OverStrip balls={activeMatch.overBalls ?? activeMatch.recentBalls ?? []} openOver={activeMatch.openOver} />
             <div className="match-layout">
               <div className={`live-column${view === 'live' ? ' is-selected' : ''}`}>
                 <LatestDelivery ball={activeMatch.recentBalls?.[0]} squads={activeMatch.squads} />
