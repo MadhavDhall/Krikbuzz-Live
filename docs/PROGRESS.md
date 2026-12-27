@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Ran the full API test suite (18 files, 113 tests), web test suite (4 files, 18 tests), and web production build; all passed with no release-blocking failures.
 - [x] Reduced the remaining roadmap to a final verification and demo check; deferred nonessential follow-up work so the project has a clear finish line.
 - [x] Added the Phase 10 evaluation API contract suite: health, auth, matches and replay, predictions, chat, Match AI, push, and admin replay routes are covered with mounted-status assertions; all 113 API tests pass.
 - [x] Expanded replay review with a local staged-candidate audit: it reports validated delivery and commentary counts, line uniqueness, repetition, average length, and over-length lines without provider calls or slot activation; verified against the 255-delivery reviewed candidate.
@@ -108,10 +109,9 @@
 
 ## Next
 
-- Run the existing API and web tests and the web production build; fix only release-blocking failures.
 - Perform one end-to-end demo check: sign in, follow live updates, submit a prediction and chat message, and try Match AI. Check push or voice if needed for the demo.
 
-After these pass, consider the project complete. Additional quota tests, replay
+After this passes, consider the project complete. Additional quota tests, replay
 evaluation, documentation polish, and load benchmarking are optional follow-ups.
 The existing WebSocket benchmark's latency attribution is unreliable; fix it
 before using its results to claim performance numbers.
@@ -168,6 +168,7 @@ pruning have focused tests. Additional quota tests are optional follow-up work.
 
 ## Decisions log
 
+- Verified all 113 API tests, 18 web tests, and the Vite production build without code changes; no release-blocking issues found.
 - Use the existing tests, build, and one core demo check as the finish line; defer further improvements unless they block release.
 - Use a local replay candidate audit command for review expansion; it reports structural and commentary variety metrics only and never activates slots or calls providers.
 - Preserve replay immutable objects referenced by any match or active slot during pruning; only remove unreferenced objects after activation, keeping the safety boundary independent of live status.
