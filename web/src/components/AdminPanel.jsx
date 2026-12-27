@@ -269,7 +269,7 @@ export function AdminPanel({ user, onSignOut }) {
         <section className="admin-controls admin-replay">
           <div className="admin-replay-heading">
             <h2>Replay generation jobs</h2>
-            <p>Stage jobs for review. Generation and activation are not yet enabled.</p>
+            <p>Stage jobs for review. The worker generates unactivated candidates only after both replay worker opt-ins are enabled.</p>
           </div>
           <form onSubmit={stageReplayJob} className="admin-match-form admin-replay-form">
             <fieldset className="admin-replay-slots">

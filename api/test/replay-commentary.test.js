@@ -10,6 +10,7 @@ import {
   isReplayJobDue,
   listReplayJobs,
   persistReplayJob,
+  runReplayJobTick,
 } from '../src/simulator/replayCommentary.js';
 import { validateReplay } from '../src/simulator/replay.js';
 
@@ -50,6 +51,32 @@ async function setupReplay() {
 }
 
 describe('resumable replay commentary generation', () => {
+  it('claims one due replay occurrence across workers and completes one-time jobs', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'krikbuzz-replay-worker-'));
+    directories.push(directory);
+    const job = await persistReplayJob(directory, {
+      id: '67c5d7a7-4c1b-4e50-9bb6-0a8c39f5e8dd',
+      slotIds: [2, 4],
+      mode: 'one-time',
+      scheduledAt: '2027-01-01T04:30:00.000Z',
+      timeZone: 'Asia/Kolkata',
+      status: 'pending',
+      createdAt: '2026-12-26T18:30:15.000Z',
+    });
+    const claimed = new Set();
+    const redis = {
+      set: vi.fn(async (key) => claimed.has(key) ? null : (claimed.add(key), 'OK')),
+    };
+    const generate = vi.fn(async () => {});
+    const now = new Date('2027-01-01T05:00:00Z');
+
+    expect(await runReplayJobTick({ directory, redis, now, generate })).toEqual({ claimed: 1, skipped: 0 });
+    expect(await runReplayJobTick({ directory, redis, now, generate })).toEqual({ claimed: 0, skipped: 0 });
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(generate.mock.calls[0][0]).toMatchObject({ id: job.id, slotIds: [2, 4] });
+    expect((await listReplayJobs(directory)).find(({ id }) => id === job.id)?.status).toBe('completed');
+  });
+
   it('calculates first, daily, and weekly replay run times', () => {
     const anchor = new Date('2027-01-01T04:30:00.000Z');
     const oneTime = { mode: 'one-time', scheduledAt: anchor.toISOString(), status: 'pending' };

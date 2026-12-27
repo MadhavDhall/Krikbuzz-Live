@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Added Redis-coordinated replay worker ticks for due one-time, daily, and weekly jobs, with explicit live-Groq opt-ins, unactivated candidate output, and one-time completion state. Worker and recurrence behavior are covered by focused mocks.
 - [x] Added replay schedule recurrence helpers and IST first-run controls for one-time, daily, and weekly generation jobs; next-run calculation is tested and jobs still make no provider calls or slot changes.
 - [x] Increased replay commentary batch size from 12 to 24 deliveries (with 1536 max completion tokens), added recent completed commentary lines plus per-delivery match context (over, phase, innings score, target/runs needed) to batch prompts, and whitelisted those supplied context numbers in the replay fact guard.
 - [x] Refined replay job controls with compact touch-friendly slot checkboxes and fixed new replay job schedules to IST, including time entry and display independent of the browser timezone.

@@ -8,7 +8,7 @@ if (missingVariables.length > 0) {
   throw new Error(`Missing required environment variables: ${missingVariables.join(', ')}`);
 }
 
-/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean, REPLAY_DIR: string, GEMINI_API_KEY: string|null, GROQ_API_KEY: string|null, GROQ_API_KEY_2: string|null, GROQ_DAILY_REQUEST_LIMIT: number, GROQ_MODERATION_MODEL: string, GROQ_COMMENTARY_MODEL: string, GROQ_ANSWER_MODEL: string, VAPID_PUBLIC_KEY: string|null, VAPID_PRIVATE_KEY: string|null, VAPID_SUBJECT: string }} */
+/** @returns {{ PORT: number, DATABASE_URL: string, REDIS_URL: string, JWT_SECRET: string, CORS_ORIGIN: string, NODE_ENV: string, SIMULATOR_INTERVAL_MS: number, RUN_SIMULATOR: boolean, REPLAY_DIR: string, REPLAY_INPUT_PATH: string, REPLAY_WORKER_ENABLED: boolean, REPLAY_ALLOW_LIVE_GROQ: boolean, REPLAY_WORKER_INTERVAL_MS: number, GEMINI_API_KEY: string|null, GROQ_API_KEY: string|null, GROQ_API_KEY_2: string|null, GROQ_DAILY_REQUEST_LIMIT: number, GROQ_MODERATION_MODEL: string, GROQ_COMMENTARY_MODEL: string, GROQ_ANSWER_MODEL: string, VAPID_PUBLIC_KEY: string|null, VAPID_PRIVATE_KEY: string|null, VAPID_SUBJECT: string }} */
 export function getConfig() {
   const simulatorIntervalMs = Number(process.env.SIMULATOR_INTERVAL_MS ?? 3000);
   if (!Number.isInteger(simulatorIntervalMs) || simulatorIntervalMs < 250 || simulatorIntervalMs > 3000) {
@@ -22,6 +22,16 @@ export function getConfig() {
   if (!Number.isInteger(groqDailyRequestLimit) || groqDailyRequestLimit < 1) {
     throw new Error('GROQ_DAILY_REQUEST_LIMIT must be a positive integer');
   }
+  const replayWorkerIntervalMs = Number(process.env.REPLAY_WORKER_INTERVAL_MS ?? 60_000);
+  if (!Number.isInteger(replayWorkerIntervalMs) || replayWorkerIntervalMs < 10_000 || replayWorkerIntervalMs > 3_600_000) {
+    throw new Error('REPLAY_WORKER_INTERVAL_MS must be an integer between 10000 and 3600000');
+  }
+  for (const [name, value] of [
+    ['REPLAY_WORKER_ENABLED', process.env.REPLAY_WORKER_ENABLED ?? 'false'],
+    ['REPLAY_ALLOW_LIVE_GROQ', process.env.REPLAY_ALLOW_LIVE_GROQ ?? 'false'],
+  ]) {
+    if (!['true', 'false'].includes(value)) throw new Error(`${name} must be either true or false`);
+  }
 
   return {
     PORT: Number(process.env.PORT),
@@ -33,6 +43,10 @@ export function getConfig() {
     SIMULATOR_INTERVAL_MS: simulatorIntervalMs,
     RUN_SIMULATOR: runSimulator === 'true',
     REPLAY_DIR: resolve(process.env.REPLAY_DIR || 'replay-data'),
+    REPLAY_INPUT_PATH: resolve(process.env.REPLAY_INPUT_PATH || 'samples/sample-match.json'),
+    REPLAY_WORKER_ENABLED: (process.env.REPLAY_WORKER_ENABLED ?? 'false') === 'true',
+    REPLAY_ALLOW_LIVE_GROQ: (process.env.REPLAY_ALLOW_LIVE_GROQ ?? 'false') === 'true',
+    REPLAY_WORKER_INTERVAL_MS: replayWorkerIntervalMs,
     GEMINI_API_KEY: process.env.GEMINI_API_KEY || null,
     GROQ_API_KEY: process.env.GROQ_API_KEY || null,
     GROQ_API_KEY_2: process.env.GROQ_API_KEY_2 || null,

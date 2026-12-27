@@ -15,7 +15,7 @@ const replayJobSchema = z.object({
   mode: z.enum(['one-time', 'daily', 'weekly']),
   scheduledAt: z.string().datetime({ offset: true }).nullable(),
   timeZone: z.string().trim().min(1).max(100),
-  status: z.enum(['pending', 'cancelled']),
+  status: z.enum(['pending', 'cancelled', 'completed']),
   createdAt: z.string().datetime({ offset: true }),
 }).strict();
 
@@ -44,6 +44,49 @@ export function getNextReplayRun(job, now = new Date()) {
  */
 export function isReplayJobDue(job, now = new Date()) {
   return job.status === 'pending' && getNextReplayRun(job, now)?.getTime() <= now.getTime();
+}
+
+/**
+ * Runs due replay jobs once per schedule occurrence using Redis coordination.
+ * @param {{ directory: string, redis: { set: Function }, now?: Date, generate: (job: object, runAt: Date) => Promise<void>, logger?: Pick<Console, 'error'>, leaseMs?: number }} options
+ * @returns {Promise<{ claimed: number, skipped: number }>}
+ */
+export async function runReplayJobTick({ directory, redis, now = new Date(), generate, logger = console, leaseMs = 3_600_000 }) {
+  const jobs = await listReplayJobs(directory);
+  let claimed = 0;
+  let skipped = 0;
+  for (const job of jobs) {
+    if (!isReplayJobDue(job, now)) continue;
+    const runAt = getNextReplayRun(job, now);
+    if (!runAt) continue;
+    const key = `krikbuzz:replay:job:${job.id}:${runAt.toISOString()}`;
+    const token = `${process.pid}:${Math.random().toString(36).slice(2)}`;
+    let acquired;
+    try {
+      acquired = await redis.set(key, token, 'PX', leaseMs, 'NX');
+    } catch (error) {
+      skipped += 1;
+      logger.error(`Replay job coordination unavailable for ${job.id}`, error);
+      continue;
+    }
+    if (acquired !== 'OK') {
+      skipped += 1;
+      continue;
+    }
+    claimed += 1;
+    try {
+      await generate(job, runAt);
+      if (job.mode === 'one-time') {
+        const latest = (await listReplayJobs(directory)).find((candidate) => candidate.id === job.id);
+        if (latest?.status === 'pending') {
+          await persistReplayJob(directory, { ...latest, status: 'completed' });
+        }
+      }
+    } catch (error) {
+      logger.error(`Replay job ${job.id} failed`, error);
+    }
+  }
+  return { claimed, skipped };
 }
 
 /**

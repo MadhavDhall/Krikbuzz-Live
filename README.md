@@ -349,7 +349,7 @@ playback. To create another example without overwriting an existing file, run
 `npm run replay:sample -- samples/another-match.json` in `api/`.
 
 Replay commentary generation is implemented as a resumable offline batch job.
-It sends at most 12 indexed delivery facts per Groq request, spaces every
+It sends at most 24 indexed delivery facts per Groq request, spaces every
 provider attempt (including key retries) by 15 seconds through a
 Redis-coordinated gate, serializes workers, and reuses the
 shared Redis per-key daily reservation pool. The output and checkpoint paths are
@@ -362,6 +362,13 @@ npm run replay:commentary -- samples/sample-match.json \
   samples/sample-match-commentary.json \
   samples/sample-match-commentary.checkpoint.json --allow-live-groq
 ```
+
+Scheduled replay jobs can be executed by the API worker when both
+`REPLAY_WORKER_ENABLED=true` and `REPLAY_ALLOW_LIVE_GROQ=true` are set explicitly.
+The worker polls every `REPLAY_WORKER_INTERVAL_MS` (default 60000), coordinates
+due occurrences through Redis, and writes unactivated candidates under
+`REPLAY_DIR/candidates/<job-id>/<run-time>/`. It does not activate replay slots.
+Keep both opt-ins false until owner approval is granted for live provider calls.
 
 The job validates complete T20 input, exact indexed batch responses, concise
 team-neutral lines, and delivery-grounded dismissal/extra/boundary facts. A
