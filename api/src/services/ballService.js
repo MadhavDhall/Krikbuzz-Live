@@ -273,7 +273,7 @@ export async function restartCompletedMatch(matchId) {
         }))),
       });
     }
-    return tx.match.update({
+    const restartedMatch = await tx.match.update({
       where: { id: matchId },
       data: {
         status: 'live',
@@ -292,6 +292,28 @@ export async function restartCompletedMatch(matchId) {
         resultText: null,
       },
     });
+    const nextCycle = match.cycle + 1;
+    if (nextCycle > 5) {
+      const pruneBeforeCycle = nextCycle - 4;
+      await Promise.all([
+        tx.ball.deleteMany({
+          where: { matchId, cycle: { lt: pruneBeforeCycle } },
+        }),
+        tx.prediction.deleteMany({
+          where: { matchId, cycle: { lt: pruneBeforeCycle } },
+        }),
+        tx.chatMessage.deleteMany({
+          where: {
+            matchId,
+            cycle: { not: null, lt: pruneBeforeCycle },
+          },
+        }),
+        tx.inningsSummary.deleteMany({
+          where: { matchId, cycle: { lt: pruneBeforeCycle } },
+        }),
+      ]);
+    }
+    return restartedMatch;
   }, { isolationLevel: 'Serializable' });
   if (restarted?.status === 'live') {
     await matchCache.invalidateMatch(matchId);

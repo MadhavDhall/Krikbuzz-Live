@@ -196,6 +196,56 @@ describe('match API contract', () => {
     expect(tx.matchSquad.createMany.mock.calls[0][0].data).toHaveLength(22);
   });
 
+  it('prunes old demo-cycle data while preserving unscoped chat', async () => {
+    const completedMatch = {
+      id: 'demo',
+      status: 'completed',
+      cycle: 7,
+      lastSeq: 1120,
+      teamAId: 10n,
+      teamBId: 20n,
+      title: 'Old matchup',
+    };
+    const tx = {
+      match: {
+        findUnique: vi.fn().mockResolvedValue(completedMatch),
+        update: vi.fn().mockImplementation(({ data }) => ({ ...completedMatch, ...data, cycle: 8 })),
+      },
+      team: {
+        findMany: vi.fn().mockResolvedValue(Array.from({ length: 6 }, (_, index) => ({
+          id: BigInt((index + 1) * 10),
+          name: `Team ${index + 1}`,
+          shortName: `T${index + 1}`,
+          players: Array.from({ length: 11 }, (_, player) => ({
+            id: BigInt(index * 11 + player + 1),
+            role: 'batter',
+          })),
+        }))),
+      },
+      matchSquad: { deleteMany: vi.fn(), createMany: vi.fn() },
+      ball: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      prediction: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      chatMessage: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      inningsSummary: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+    };
+    prisma.$transaction = vi.fn((callback) => callback(tx));
+
+    await restartCompletedMatch('demo');
+
+    expect(tx.ball.deleteMany).toHaveBeenCalledWith({
+      where: { matchId: 'demo', cycle: { lt: 4 } },
+    });
+    expect(tx.prediction.deleteMany).toHaveBeenCalledWith({
+      where: { matchId: 'demo', cycle: { lt: 4 } },
+    });
+    expect(tx.chatMessage.deleteMany).toHaveBeenCalledWith({
+      where: { matchId: 'demo', cycle: { not: null, lt: 4 } },
+    });
+    expect(tx.inningsSummary.deleteMany).toHaveBeenCalledWith({
+      where: { matchId: 'demo', cycle: { lt: 4 } },
+    });
+  });
+
   it('rotates through all 30 ordered pairings without changing match IDs', async () => {
     let cycle = 0;
     const teams = Array.from({ length: 6 }, (_, index) => ({
@@ -209,6 +259,10 @@ describe('match API contract', () => {
       },
       team: { findMany: vi.fn().mockResolvedValue(teams) },
       matchSquad: { deleteMany: vi.fn(), createMany: vi.fn() },
+      ball: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      prediction: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      chatMessage: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      inningsSummary: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
     };
     prisma.$transaction = vi.fn((callback) => callback(tx));
     const pairs = new Set();

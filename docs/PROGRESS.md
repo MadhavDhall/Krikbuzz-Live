@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Implemented safe demo-cycle pruning after reset: retained the current cycle and previous four, removed older balls, predictions, cycle-scoped chat, and innings summaries, and preserved unscoped legacy chat.
 - [x] Added checksum-verified replay candidate activation: admin-only API/UI controls list validated candidates, copy immutable objects, and replace one slot while rejecting changes during live matches.
 - [x] Added Redis-coordinated replay worker ticks for due one-time, daily, and weekly jobs, with explicit live-Groq opt-ins, unactivated candidate output, and one-time completion state. Worker and recurrence behavior are covered by focused mocks.
 - [x] Added replay schedule recurrence helpers and IST first-run controls for one-time, daily, and weekly generation jobs; next-run calculation is tested and jobs still make no provider calls or slot changes.
@@ -100,7 +101,6 @@
 
 - Ask the owner to approve any live Groq run; then generate one unactivated candidate with the reviewed sample and assess line quality before expanding to replay slots.
 - Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
-- Implement safe old-cycle pruning for balls, predictions, and cycle-scoped chat while preserving legacy chat; scheduled matches remain single-cycle.
 - Implement replay old-object retention and safe pruning after running matches stop referencing each immutable object.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
 - Review npm dependency advisories reported during the web build (`3 moderate, 3 high, 3 critical`).
@@ -152,7 +152,7 @@ commentary generator and does not modify or activate the existing sample.
    replacement before activation. Use the shared persistent replay volume.
    Candidate activation is implemented; old immutable object retention/pruning
    remains a separate safety step.
-2. Keep detailed demo-cycle data for the current cycle and previous four; safely
+2. [x] Keep detailed demo-cycle data for the current cycle and previous four; safely
    prune older balls, predictions, and cycle-scoped chat while keeping unscoped
    legacy chat intact. Scheduled matches remain single-cycle. Preserve Ask AI
    grounding in current-cycle, already-emitted match data.
