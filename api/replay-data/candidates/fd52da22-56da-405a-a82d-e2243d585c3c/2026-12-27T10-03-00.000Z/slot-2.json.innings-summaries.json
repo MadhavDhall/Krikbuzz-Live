@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "innings": [
+    {
+      "innings": 1,
+      "summary": "The team scored 221 runs for 4 wickets in a complete 20 overs, with 5 extras added to the total. They hit 20 fours and 6 sixes across 120 legal deliveries.",
+      "highlights": [
+        "20 fours",
+        "6 sixes",
+        "5 extras"
+      ]
+    },
+    {
+      "innings": 2,
+      "summary": "In innings two, the team scored 181 runs for 10 wickets in 17.4 overs, with 6 extras. They hit 15 fours and 8 sixes.",
+      "highlights": [
+        "181 runs in 17.4 overs",
+        "10 wickets fallen",
+        "15 fours and 8 sixes"
+      ]
+    }
+  ]
+}

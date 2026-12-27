@@ -6,6 +6,8 @@
   "mode": "one-time",
   "scheduledAt": "2026-12-27T10:03:00.000Z",
   "timeZone": "Asia/Kolkata",
-  "status": "pending",
-  "createdAt": "2026-12-27T10:02:29.482Z"
+  "status": "completed",
+  "createdAt": "2026-12-27T10:02:29.482Z",
+  "lastError": null,
+  "lastAttemptAt": "2026-12-27T12:00:37.231Z"
 }

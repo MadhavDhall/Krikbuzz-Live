@@ -356,10 +356,10 @@ each innings as a separate JSON sidecar; summaries are not part of the replay
 slot file. For the reviewed sample (128 and 127 deliveries), this is 6
 commentary requests per innings plus 2 summary requests. Provider attempts are
 spaced by 15 seconds through a Redis-coordinated gate, workers are serialized,
-and requests use the shared Redis per-key daily reservation pool. The CLI uses
-the primary Groq key only by default; `--use-secondary-groq` explicitly selects
-the second key. It never falls back between keys automatically, so one batch or
-summary results in at most one HTTP attempt. Output, summary, and checkpoint
+and requests use the shared Redis per-key daily reservation pool. By default the
+CLI rotates among the configured Groq keys and can try another key after a 429.
+Use `--use-secondary-groq` or `--use-tertiary-groq` to select one key explicitly.
+Output, summary, and checkpoint
 paths are explicit and separate from active replay slots; generation never
 activates a file. The command requires an explicit `--allow-live-groq` flag and
 must only be run after owner approval for live provider calls. For example,

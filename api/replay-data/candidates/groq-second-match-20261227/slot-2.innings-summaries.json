@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "innings": [
+    {
+      "innings": 1,
+      "summary": "The team scored 249 runs for 6 wickets in a complete 20 overs, with 7 extras contributing to the total. They hit 20 fours and 13 sixes across 120 legal deliveries.",
+      "highlights": [
+        "20 fours",
+        "13 sixes",
+        "7 extras"
+      ]
+    },
+    {
+      "innings": 2,
+      "summary": "The innings finished at 187 runs for 7 wickets in 20 overs. Extras contributed 6 runs, with 12 fours and 7 sixes hit. The batting side faced 120 legal deliveries to reach the total.",
+      "highlights": [
+        "187 runs for 7 wickets in 20 overs",
+        "12 fours and 7 sixes",
+        "6 extras added to the score"
+      ]
+    }
+  ]
+}

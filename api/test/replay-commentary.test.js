@@ -265,6 +265,40 @@ describe('resumable replay commentary generation', () => {
     expect(JSON.parse(await readFile(paths.outputPath, 'utf8')).deliveries[0].commentary).toBe('No-ball.');
   });
 
+  it('accepts non-breaking hyphens in grounded extras and dismissals', async () => {
+    const paths = await setupReplay();
+    const replay = completeReplayWithNoBall();
+    replay.deliveries[1].wicketType = 'run_out';
+    await writeFile(paths.inputPath, JSON.stringify(replay));
+    const llm = {
+      completeJson: vi.fn(async ({ user, jsonArray }) => {
+        const payload = JSON.parse(user);
+        if (!jsonArray) return summaryFor(payload.innings);
+        return payload.deliveries.map(({ idx, extraType, wicketType }) => ({
+          idx,
+          line: wicketType === 'run_out' ? 'Run‑out.'
+            : extraType === 'no_ball' ? 'No‑ball.' : 'Defended.',
+        }));
+      }),
+    };
+
+    await generateReplayCommentary({ ...paths, llm });
+    const output = JSON.parse(await readFile(paths.outputPath, 'utf8'));
+    expect(output.deliveries.slice(0, 2).map(({ commentary }) => commentary)).toEqual(['No‑ball.', 'Run‑out.']);
+  });
+
+  it('rejects invented non-breaking-hyphen extras', async () => {
+    const paths = await setupReplay();
+    const llm = {
+      completeJson: vi.fn(async ({ user }) => JSON.parse(user).deliveries.map(({ idx }) => ({
+        idx, line: idx === 1 ? 'No‑ball.' : 'Defended.',
+      }))),
+    };
+
+    await expect(generateReplayCommentary({ ...paths, llm, logger: { warn: vi.fn() } }))
+      .rejects.toThrow('fact guard');
+  });
+
   it('persists complete batches and resumes after a mocked provider failure', async () => {
     const paths = await setupReplay();
     const firstClient = mockedBatchClient({ failOnCall: 2 });

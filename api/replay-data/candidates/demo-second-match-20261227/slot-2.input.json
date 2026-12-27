@@ -1,0 +1,2268 @@
+{
+  "version": 1,
+  "deliveries": [
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "One bye."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "edge",
+      "shotDirection": "off side",
+      "commentary": "Wicket: caught."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "No-ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Wicket: caught."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "leg_bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "One leg bye."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Wicket: bowled."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Wicket: run out."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "No-ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Wicket: run out."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Wicket: run out."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "stumped",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Wicket: stumped."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "lbw",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Wicket: lbw."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "One bye."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Wicket: bowled."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "stumped",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Wicket: stumped."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "lbw",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Wicket: lbw."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "No-ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "3 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Wicket: caught."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Wicket: bowled."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "1 run off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Six runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "2 runs off the bat."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Dot ball."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "3 runs off the bat."
+    }
+  ]
+}

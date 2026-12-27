@@ -10,6 +10,12 @@
 
 ## Done so far
 
+- [x] Stopped the extra assistant-started API process that held port 3000, leaving the user's watcher untouched.
+- [x] Resumed the original second replay's checkpoint with its reconstructed, checksum-matching input and completed 250 Groq commentary lines and two Groq innings summaries under `api/replay-data/candidates/groq-second-match-20261227/`; the candidate remains unactivated.
+- [x] Started a distinct third replay input and saved 48 of 249 Groq commentary lines in `api/replay-data/candidates/groq-matches-20261227/slot-3.checkpoint.json`; generation paused on the shared daily quota, before either innings summary.
+- [x] Fixed replay fact-guard handling of non-breaking hyphens and clarified the prompt after Groq returned inaccurate scores and a three-run boundary; 17 focused replay tests pass.
+- [x] Corrected the earlier misunderstanding: advancing live demo cycles and creating runtime database summaries did not generate replay candidates. The temporary 250 ms simulator was restored to the 3000 ms default.
+
 - [x] Extended Groq configuration and round-robin pools to include `GROQ_API_KEY_3` for moderation, match AI, commentary replay workers, and replay generation; Compose, env examples, README, and project guide now document all three keys.
 - [x] Staged a distinct second demo replay candidate for slot 2 with 250 deliveries and 157 unique shot-aware local commentary lines; it is separate from active slot 1 and remains unactivated while the live demo is pinned to its replay source.
 - [x] Compared slot 1 and the second candidate: the first 20 delivery outcomes and shot metadata differ, and replay validation/audit confirmed 250 deliveries with no invalid facts or over-length lines.
@@ -123,9 +129,8 @@
 
 ## Next
 
-- Activate the staged second replay candidate for slot 2 after the current live
-  demo completes or is paused through admin controls; it is not activated now
-  because a live match remains pinned to slot 1.
+- Resume the third replay checkpoint when the Groq UTC-day allowance resets, then generate distinct fourth and fifth candidates if quota remains.
+- Review generated replay candidates before activating any slots; activation remains blocked while a match is live.
 - Optional follow-ups are quota tests,
   replay evaluation, documentation polish, and load benchmarking.
 The existing WebSocket benchmark's latency attribution is unreliable; fix it
@@ -183,6 +188,7 @@ pruning have focused tests. Additional quota tests are optional follow-up work.
 
 ## Decisions log
 
+- Keep Groq-generated replay candidates separate from the local template candidate and active slots, so neither is overwritten before review.
 - Verified all 113 API tests, 18 web tests, and the Vite production build without code changes; no release-blocking issues found.
 - Use the existing tests, build, and one core demo check as the finish line; defer further improvements unless they block release.
 - Use a local replay candidate audit command for review expansion; it reports structural and commentary variety metrics only and never activates slots or calls providers.
