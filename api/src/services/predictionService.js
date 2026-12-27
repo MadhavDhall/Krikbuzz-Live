@@ -39,12 +39,27 @@ export async function submitPrediction(userId, matchId, { innings, over, bucket,
   }
   if (over > match.formatOvers) throw serviceError(`over must be at most ${match.formatOvers}`, 400);
 
+  if (match.status === 'completed' || innings < match.currentInnings) {
+    throw serviceError('Predictions for this over are locked', 409);
+  }
+  if (innings > match.currentInnings) {
+    const finalOverStarted = over === 1
+      ? await prisma.ball.findFirst({
+        where: { matchId, cycle: match.cycle, innings: match.currentInnings, over: match.formatOvers },
+        select: { id: true },
+      })
+      : null;
+    if (!finalOverStarted) {
+      throw serviceError('Predictions for this over are locked', 409);
+    }
+  }
+
   // A request that passes this check was received before the over's first ball was committed.
   const started = await prisma.ball.findFirst({
-    where: { matchId, cycle: match.cycle, innings, over },
+    where: { matchId, cycle: match.cycle, innings, over: { gte: over } },
     select: { id: true },
   });
-  if (match.status === 'completed' || innings < match.currentInnings || started) {
+  if (started) {
     throw serviceError('Predictions for this over are locked', 409);
   }
 

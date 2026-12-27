@@ -8,6 +8,19 @@ const isSameOver = (prediction, cycle, open) => prediction.cycle === cycle
   && prediction.innings === open.innings
   && prediction.over === open.over;
 
+function hasOverStarted(match, open) {
+  if (!open || match.status === 'completed') return true;
+  if (open.innings < match.currentInnings) return true;
+  const balls = match.overBalls ?? match.recentBalls ?? [];
+  if (balls.some((ball) => ball.innings === open.innings && ball.over === open.over)) return true;
+  if (open.innings === match.currentInnings && match.score?.overs) {
+    const [completedOvers = 0, ballsInOver = 0] = String(match.score.overs).split('.').map(Number);
+    if (ballsInOver > 0 && open.over <= completedOvers + 1) return true;
+    if (open.over <= completedOvers) return true;
+  }
+  return false;
+}
+
 function resultText({ status, pointsAwarded, actualRuns }) {
   if (status === 'pending') return 'Pending';
   if (status === 'void') return 'No result';
@@ -26,6 +39,7 @@ function PredictionCard({ match, prediction, isBusy, message, onPick }) {
     );
   }
 
+  const isLocked = hasOverStarted(match, open);
   const battingTeam = open.innings === match.currentInnings ? match.battingTeam : match.bowlingTeam;
   return (
     <section className="data-card prediction-card">
@@ -39,7 +53,7 @@ function PredictionCard({ match, prediction, isBusy, message, onPick }) {
             key={bucket}
             type="button"
             aria-pressed={prediction?.bucket === bucket}
-            disabled={isBusy || Boolean(prediction)}
+            disabled={isBusy || Boolean(prediction) || isLocked}
             onClick={() => onPick(open, bucket)}
           >
             <strong>{bucketLabel(bucket)}</strong>
@@ -50,7 +64,9 @@ function PredictionCard({ match, prediction, isBusy, message, onPick }) {
       <p className="prediction-note" aria-live="polite">
         {message || (prediction
           ? `Locked in: ${bucketLabel(prediction.bucket)} runs. Scored when the over ends.`
-          : 'Exact range 10 pts · next range 3 pts · locks at the first ball.')}
+          : isLocked
+            ? 'Predictions for this over are locked while it is being played.'
+            : 'Exact range 10 pts · next range 3 pts · locks at the first ball.')}
       </p>
     </section>
   );

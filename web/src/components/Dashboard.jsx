@@ -712,6 +712,32 @@ export function Dashboard({ user, onSignOut }) {
             setMatch(null);
             setIsLoading(true);
           }
+          if (event.type === 'ball' && active && event.ball) {
+            setMatch((current) => {
+              if (!current || current.id !== selectedId || event.ball.cycle !== current.cycle) return current;
+              const hasBall = (list) => list?.some((item) => item.seq === event.ball.seq);
+              const recentBalls = hasBall(current.recentBalls)
+                ? current.recentBalls
+                : [event.ball, ...(current.recentBalls ?? [])].slice(0, 12);
+              const overBalls = hasBall(current.overBalls)
+                ? current.overBalls
+                : [...(current.overBalls ?? []), event.ball];
+              let openOver = current.openOver;
+              if (current.status !== 'completed' && event.ball.innings === current.currentInnings) {
+                const nextOver = event.ball.over + 1;
+                if (nextOver <= Number(current.formatOvers ?? 20)) {
+                  if (!openOver || (openOver.innings === current.currentInnings && openOver.over < nextOver)) {
+                    openOver = { innings: current.currentInnings, over: nextOver };
+                  }
+                } else if (current.currentInnings === 1) {
+                  openOver = { innings: 2, over: 1 };
+                } else {
+                  openOver = null;
+                }
+              }
+              return { ...current, recentBalls, overBalls, openOver };
+            });
+          }
           if (active && (event.type === 'ball' || event.type === 'match_reset' || event.type === 'match_status')) void updateMatch();
         }, initialSince);
       }

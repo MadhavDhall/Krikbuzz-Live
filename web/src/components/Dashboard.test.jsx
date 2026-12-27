@@ -29,6 +29,9 @@ vi.mock('../lib/matches.js', () => ({
   getPushPublicKey: vi.fn(),
   subscribeToPush: vi.fn(),
   unsubscribeFromPush: vi.fn(),
+  getMyPredictions: vi.fn(async () => ({ predictions: [], standing: null })),
+  getLeaderboard: vi.fn(async () => []),
+  submitPrediction: vi.fn(),
 }));
 vi.mock('../lib/useMatchChat.js', () => {
   const add = vi.fn();
@@ -366,5 +369,28 @@ describe('Dashboard', () => {
     const reorderedSections = [...bowlingDialog.querySelectorAll('.squad-team-card')];
     expect(reorderedSections[0].textContent).toContain('Delhi Dynamos');
     expect(reorderedSections[1].textContent).toContain('Mumbai Mariners');
+  });
+
+  it('locks predictions on the frontend when the open over has already started', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    vi.stubGlobal('navigator', { onLine: true });
+    getMatch.mockResolvedValueOnce({
+      ...match,
+      score: { ...score, overs: '3.1' },
+      openOver: { innings: 1, over: 4 },
+      recentBalls: [{ seq: 19, cycle: 1, innings: 1, over: 4, ballInOver: 1, runsOffBat: 1, extras: 0, legalBall: true, commentary: 'Single.' }],
+    });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+    const predictTab = [...container.querySelectorAll('.view-switch button')].find((button) => button.textContent.includes('Predict'));
+    await act(async () => predictTab.click());
+
+    const bucketButtons = [...container.querySelectorAll('.bucket-options button')];
+    expect(bucketButtons).toHaveLength(3);
+    expect(bucketButtons.every((button) => button.disabled)).toBe(true);
+    expect(container.querySelector('.prediction-note').textContent).toContain('locked while it is being played');
   });
 });

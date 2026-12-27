@@ -105,6 +105,26 @@ describe('prediction API', () => {
 
     prisma.ball.findFirst = vi.fn().mockResolvedValue({ id: 1n });
     expect((await submit({ ...pick, innings: 2 }).expect(409)).body.error).toMatch(/locked/);
+    expect(prisma.ball.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { matchId: 'demo', cycle: 2, innings: 2, over: { gte: 4 } },
+    }));
+  });
+
+  it('rejects premature second-innings predictions before the first innings final over starts', async () => {
+    prisma.match.findUnique = vi.fn().mockResolvedValue(match);
+    prisma.ball.findFirst = vi.fn().mockResolvedValue(null);
+    prisma.prediction.create = vi.fn();
+
+    expect((await submit({ innings: 2, over: 1, bucket: '6-10' }).expect(409)).body.error).toMatch(/locked/);
+    expect(prisma.prediction.create).not.toHaveBeenCalled();
+
+    prisma.ball.findFirst = vi.fn()
+      .mockResolvedValueOnce({ id: 1n })
+      .mockResolvedValueOnce(null);
+    prisma.prediction.create = vi.fn().mockImplementation(async ({ data }) => ({
+      id: 2n, actualRuns: null, pointsAwarded: null, scoredAt: null, ...data,
+    }));
+    await submit({ innings: 2, over: 1, bucket: '6-10' }).expect(201);
   });
 
   it('rejects a pick submitted for an earlier cycle', async () => {
