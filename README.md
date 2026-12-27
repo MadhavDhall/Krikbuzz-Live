@@ -5,6 +5,76 @@ ball-by-ball updates, predictions, leaderboards, fan chat, and match AI.
 
 **Live demo:** https://3-104-220-151.sslip.io (hosted on AWS EC2, `ap-southeast-2`, with HTTPS/WSS)
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Client["Web / PWA<br/>HTTP + WebSocket"] --> Nginx["Nginx"]
+    Nginx --> API1["API 1<br/>Express + WS"]
+    Nginx --> API2["API 2<br/>Express + WS"]
+    API1 <--> PG["PostgreSQL + Prisma"]
+    API2 <--> PG
+    API1 <--> Redis["Redis<br/>Pub/Sub, cache, locks, limits"]
+    API2 <--> Redis
+    Simulator["Single Redis-coordinated<br/>ball simulator"] --> PG
+    Simulator --> Redis
+    API1 --> AI["Grounded Match AI"]
+    API2 --> AI
+    AI --> Groq["Groq / Gemini"]
+```
+
+## One-command local production-like stack
+
+```bash
+docker compose --profile prod up --build -d
+```
+
+Open `http://localhost:8080`. The stack starts PostgreSQL, Redis, one migration
+and seed job, two API replicas, and Nginx. Only `api-1` runs the simulator.
+Stop and remove local containers and volumes with:
+
+```bash
+docker compose --profile prod down -v
+```
+
+Demo credentials are not hard-coded. To seed a local fan account, set
+`DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` in `api/.env` and run
+`npm run db:seed` in `api/`. Admin access is granted only through the database
+`users.is_admin` column; never use an email or role from environment variables
+to grant admin access.
+
+### Core API contract
+
+| Area | Endpoints |
+| --- | --- |
+| Health and auth | `GET /api/health`, `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/me` |
+| Matches and replay | `GET /api/matches`, `GET /api/matches/:id`, `GET /api/matches/:id/balls?since=<seq>`, `POST /api/matches/:id/simulate` |
+| Predictions | `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, `GET /api/matches/:id/leaderboard` |
+| Chat | `GET /api/matches/:id/chat`, `POST /api/matches/:id/chat` |
+| Match AI | `POST /api/matches/:id/ask`, `GET /api/matches/:id/summaries` |
+| Push | `GET /api/push/vapid-public-key`, `POST /api/push/subscriptions`, `DELETE /api/push/subscriptions` |
+| Admin | `GET /api/admin/status`, `GET /api/admin/teams`, `POST /api/admin/matches`, replay job and candidate routes under `/api/admin/replay` |
+| WebSocket | `ws://host/ws?matchId=<id>&since=<seq>`; `ball`, `chat`, `leaderboard`, `commentary`, `innings_summary`, and `match_reset` events |
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL Prisma connection string |
+| `REDIS_URL` | Redis Pub/Sub, cache, locks, and limits |
+| `JWT_SECRET` | Session and bearer-token signing secret |
+| `CORS_ORIGIN` | Exact browser origin allowed for credentialed API requests |
+| `RUN_SIMULATOR`, `SIMULATOR_INTERVAL_MS` | Enable the single worker and set the 250-3000 ms delivery interval |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`/`GROQ_API_KEY_2`/`GROQ_API_KEY_3` | Optional chat moderation and Match AI providers |
+| `GROQ_DAILY_REQUEST_LIMIT` | Redis-shared conservative per-key UTC-day reservation cap |
+| `GROQ_MODERATION_MODEL`, `GROQ_COMMENTARY_MODEL`, `GROQ_ANSWER_MODEL` | Optional provider model overrides |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional browser push configuration |
+| `REPLAY_DIR`, `REPLAY_WORKER_ENABLED`, `REPLAY_ALLOW_LIVE_GROQ` | Replay storage and explicit live worker opt-ins |
+| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Optional local seed fan account; never grants admin access |
+
+See [LIVE-DEMO.md](docs/LIVE-DEMO.md) for the competition run sheet and
+[BENCHMARKS.md](docs/BENCHMARKS.md) for the measured WebSocket load results.
+
 ## How to run locally
 
 1. Copy `api/.env.example` to `api/.env`.

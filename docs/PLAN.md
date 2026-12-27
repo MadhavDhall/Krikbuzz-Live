@@ -273,10 +273,10 @@ Visual & interaction goals so it looks like a flagship competition entry:
 3. **Voice "Ask the match" (integrated last)**: Mic button using browser Web Speech API (`SpeechRecognition`) → feeds straight into `/api/matches/:id/ask` → live transcript + optional spoken answer (`speechSynthesis`) with text fallback for unsupported browsers.
 
 ### Phase 10 — Final Verification & Competition Readiness
-- Full **evaluation contract test suite** verifying every single required endpoint & WS contract end-to-end.
-- Run **50-client WS load & reconnect benchmark** against the running stack (including multi-instance mode) and record measured p50/p95/p99 latency in `docs/BENCHMARKS.md`.
-- Update `README.md` (1-command Docker setup, API contract table, env vars, demo credentials note, architecture diagram).
-- Prepare a concise 2-minute live demo script (reconnect catch-up, admin wicket push, prediction lock + score, chat 422 + 429, Ask grounded vs refusal, 2-instance scale).
+- [x] Full **evaluation contract test suite** verifying every single required endpoint & WS contract end-to-end.
+- [x] Run **50-client WS load & reconnect benchmark** against the running stack (including multi-instance mode) and record measured p50/p95/p99 latency in `docs/BENCHMARKS.md`.
+- [x] Update `README.md` (1-command Docker setup, API contract table, env vars, demo credentials note, architecture diagram).
+- [x] Prepare a concise 2-minute live demo script (reconnect catch-up, admin wicket push, prediction lock + score, chat 422 + 429, Ask grounded vs refusal, 2-instance scale).
 
 ---
 

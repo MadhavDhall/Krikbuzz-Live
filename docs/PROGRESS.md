@@ -42,6 +42,8 @@
 - [x] Reran the full API test suite (18 files, 121 tests), web test suite (5 files, 21 tests), and web production build; all passed with no release-blocking failures.
 - [x] Reduced the remaining roadmap to a final verification and demo check; deferred nonessential follow-up work so the project has a clear finish line.
 - [x] Added the Phase 10 evaluation API contract suite: health, auth, matches and replay, predictions, chat, Match AI, push, and admin replay routes are covered with mounted-status assertions; all 121 API tests pass.
+- [x] Completed Phase 10: documented the architecture, one-command Docker stack, core API contract, environment variables, demo credential setup, measured the 50-client WebSocket benchmark on the two-instance Compose stack, and added a two-minute live demo script.
+- [x] Measured the latest 50-client benchmark with 0 initial missing receivers, 0 reconnect missing receivers, p50 130 ms, p95 137 ms, p99 203 ms, and max 203 ms; results are recorded in `docs/BENCHMARKS.md`.
 - [x] Expanded replay review with a local staged-candidate audit: it reports validated delivery and commentary counts, line uniqueness, repetition, average length, and over-length lines without provider calls or slot activation; verified against the 255-delivery reviewed candidate.
 - [x] Added safe replay immutable-object pruning after candidate activation: preserve active slot objects and every database match reference, remove only unreferenced objects, and return pruning counts from the admin activation response.
 - [x] Updated replay generation to keep 24-delivery batches within each innings, create two fact-guarded team-neutral innings summaries as a sidecar, resume unfinished work, and close its Redis quota connection. Focused AI and replay tests pass.
@@ -143,10 +145,7 @@
 - Keep match records when retaining their ball history; previously pruned deliveries can only be restored from a backup.
 - Resume the third replay checkpoint when the Groq UTC-day allowance resets, then generate distinct fourth and fifth candidates if quota remains.
 - Review generated replay candidates before activating any slots; activation remains blocked while a match is live.
-- Optional follow-ups are quota tests,
-  replay evaluation, documentation polish, and load benchmarking.
-The existing WebSocket benchmark's latency attribution is unreliable; fix it
-before using its results to claim performance numbers.
+- Optional follow-ups are quota tests and replay evaluation.
 
 ## Replay continuation handoff
 

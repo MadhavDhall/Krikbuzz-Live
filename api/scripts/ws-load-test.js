@@ -27,33 +27,54 @@ for (let index = 0; index < clientCount; index += 1) {
 }
 
 const latencies = [];
-const receiveCounts = new Map();
-let emitStartedAt = 0;
+const receivedSeqs = new Map(clients.map((socket) => [socket, new Set()]));
+const receivedAt = new Map(clients.map((socket) => [socket, new Map()]));
 for (const socket of clients) {
-  receiveCounts.set(socket, 0);
-  socket.on('message', () => {
-    receiveCounts.set(socket, receiveCounts.get(socket) + 1);
-    if (emitStartedAt) latencies.push(Date.now() - emitStartedAt);
+  socket.on('message', (payload) => {
+    try {
+      const event = JSON.parse(payload.toString());
+      if (Number.isInteger(event.seq)) {
+        receivedSeqs.get(socket)?.add(event.seq);
+        receivedAt.get(socket)?.set(event.seq, Date.now());
+      }
+    } catch {
+      // Ignore malformed non-JSON frames.
+    }
   });
 }
 
-emitStartedAt = Date.now();
+const emitStartedAt = Date.now();
 const delivered = await recordDelivery('demo', null, { allowPaused: true });
-await new Promise((resolve) => setTimeout(resolve, 100));
+await new Promise((resolve) => setTimeout(resolve, 250));
+
+for (const socket of clients) {
+  const arrivedAt = receivedAt.get(socket)?.get(delivered.ball.seq);
+  if (arrivedAt) {
+    latencies.push(arrivedAt - emitStartedAt);
+  }
+}
+const initialMissing = clients.filter(
+  (socket) => !receivedSeqs.get(socket)?.has(delivered.ball.seq),
+).length;
 
 const reconnecting = [];
 for (let index = 0; index < reconnectCount; index += 1) {
   const oldSocket = clients[index];
-  const seq = delivered.ball.seq;
   await new Promise((resolve) => {
     oldSocket.once('close', resolve);
     oldSocket.close();
   });
-  const socket = new WebSocket(`${targetUrl}?matchId=demo&since=${seq - 1}`);
+  const socket = new WebSocket(`${targetUrl}?matchId=demo&since=${delivered.ball.seq - 1}`);
   await waitOpen(socket);
-  receiveCounts.set(socket, 0);
-  socket.on('message', () => {
-    receiveCounts.set(socket, receiveCounts.get(socket) + 1);
+  const seqs = new Set();
+  receivedSeqs.set(socket, seqs);
+  socket.on('message', (payload) => {
+    try {
+      const event = JSON.parse(payload.toString());
+      if (Number.isInteger(event.seq)) seqs.add(event.seq);
+    } catch {
+      // Ignore malformed non-JSON frames.
+    }
   });
   reconnecting.push(socket);
 }
@@ -61,7 +82,10 @@ for (let index = 0; index < reconnectCount; index += 1) {
 const beforeReconnect = await recordDelivery('demo', null, { allowPaused: true });
 await new Promise((resolve) => setTimeout(resolve, 300));
 
-const missing = reconnecting.some((socket) => receiveCounts.get(socket) === 0);
+const missingReconnectSeq = reconnecting.filter((socket) =>
+  !receivedSeqs.get(socket)?.has(delivered.ball.seq) ||
+  !receivedSeqs.get(socket)?.has(beforeReconnect.ball.seq)
+).length;
 const p50 = percentile(latencies, 0.50);
 const p95 = percentile(latencies, 0.95);
 const p99 = percentile(latencies, 0.99);
@@ -71,18 +95,21 @@ console.log(JSON.stringify({
   clients: clientCount,
   reconnects: reconnecting.length,
   lastSeq: beforeReconnect.ball.seq,
+  initialMissing,
+  missingReconnectReceivers: missingReconnectSeq,
   minMs: Math.min(...latencies),
   p50Ms: p50,
   p95Ms: p95,
   p99Ms: p99,
   maxMs: maxLatency,
-  missingReconnectReceivers: missing,
 }, null, 2));
 
 for (const socket of [...clients, ...reconnecting]) {
   if (socket.readyState === WebSocket.OPEN) socket.close();
 }
 await new Promise((resolve) => setTimeout(resolve, 50));
-await Promise.all([realtimeBus.close(), matchCache.close(), prisma.$disconnect()]);
+await Promise.all([realtimeBus.close(), matchCache.close(), prisma.$disconnect()])
+  .catch(() => {});
 
-if (p95 >= 1000 || missing) process.exit(1);
+const failed = p95 >= 1000 || initialMissing > 0 || missingReconnectSeq > 0;
+process.exit(failed ? 1 : 0);
