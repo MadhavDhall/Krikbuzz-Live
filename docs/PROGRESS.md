@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Refined replay job controls with compact touch-friendly slot checkboxes and fixed new replay job schedules to IST, including time entry and display independent of the browser timezone.
+- [x] Added the approved replay job staging slice: admin-only API and UI controls persist one-time, daily, or weekly replay-generation manifests for slots 1-5 on the shared replay volume, with cancellation and no provider calls or slot activation.
 - [x] Consolidated the agreed replay continuation requirements and marked the older master plan and commentary decisions as historical.
 - [x] Added two-key Groq round-robin across moderation and match AI, with Redis-shared per-key UTC-day request reservations (default 90), `429` key cooldown, fail-closed quota tracking, and env/Compose/README documentation.
 - [x] Verified the configured Gemini Decisions key with 20 live moderation scores: all 10 clean samples were below 0.04; 8/10 labeled abusive samples were at or above 0.7 (two borderline/misaligned examples need stronger evaluation).
@@ -92,6 +94,7 @@
 
 ## Next
 
+- Implement the replay job worker, recurring schedule times, safe cross-replica coordination and reviewed slot activation; staged manifests do not execute yet.
 - Ask the owner to approve any live Groq run; then generate one unactivated candidate with the reviewed sample and assess line quality before expanding to replay slots.
 - Add admin-only scheduled generation, slot staging/activation, archive/pruning, and authenticated archive visibility in later phases.
 - Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
@@ -142,8 +145,8 @@ commentary generator and does not modify or activate the existing sample.
 - Keep activation and scheduling out of this phase so generated commentary can
   be reviewed before it becomes playback data.
 
-1. Add admin-only generation controls for any subset of five replay slots,
-   including one-time, daily, and weekly schedules with an explicit time zone.
+1. Complete admin-only generation controls for any subset of five replay slots,
+   including one-time, daily, and weekly schedules in IST.
    Persist jobs and coordinate workers across replicas. Stage and validate each
    replacement before activation; retain old immutable files until no running
    match references them. Use the shared persistent replay volume.
@@ -161,6 +164,8 @@ commentary generator and does not modify or activate the existing sample.
    provider calls, deployments, and database changes.
 
 ## Decisions log
+
+- Use `Asia/Kolkata` for new replay jobs and display their times as IST, so scheduling is consistent across admin devices; retain the original timezone on existing job manifests.
 
 The entries below are historical. Later changes described above supersede
 earlier decisions about live AI commentary and its switch.

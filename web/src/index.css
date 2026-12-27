@@ -551,6 +551,43 @@ button { touch-action: manipulation; }
   .admin-status-heading { align-items: start; flex-direction: column; gap: 12px; }
 }
 
+.admin-replay {
+  border-color: var(--card-border);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+}
+.admin-replay-heading { margin-bottom: 20px; }
+.admin-replay-heading h2 { margin: 0 0 8px; font-size: 18px; }
+.admin-replay-heading p, .admin-replay-timezone { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.admin-replay-slots { grid-column: 1 / -1; min-width: 0; padding: 0; margin: 0; border: 0; }
+.admin-replay-slots legend { padding: 0; margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.admin-replay-slot-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-replay-form .admin-replay-slot-list label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.admin-replay-form .admin-replay-slot-list label:has(input:checked) { border-color: var(--primary); background: #edf5f1; }
+.admin-replay-form .admin-replay-slot-list input { width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: var(--primary); }
+.admin-replay-timezone { grid-column: 1 / -1; }
+.admin-replay-form .admin-primary { background: var(--primary); border-color: var(--primary); border-radius: 12px; }
+.admin-replay-jobs { display: grid; gap: 8px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--card-border); }
+.admin-replay-job { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--card-border); border-radius: 12px; }
+.admin-replay-job > div { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.admin-replay-job small { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-replay-job .admin-secondary { width: auto; flex: 0 0 auto; border-radius: 12px; }
+@media (max-width: 800px) {
+  .admin-replay { padding: 16px; }
+}
+
 .profile-menu { position: relative; }
 .profile-menu summary { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; color: white; cursor: pointer; list-style: none; }
 .profile-menu summary::-webkit-details-marker { display: none; }

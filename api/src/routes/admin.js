@@ -7,11 +7,55 @@ import { requireAuth } from '../auth.js';
 import { requireAdmin } from '../middleware/roles.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { pauseMatch, startMatch } from '../services/matchControl.js';
+import { cancelReplayJob, listReplayJobs, persistReplayJob } from '../simulator/replayCommentary.js';
 
 export const adminRouter = Router();
 const jsonSafe = (value) => JSON.parse(JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? String(item) : item));
 
 adminRouter.use(requireAuth, requireAdmin);
+
+const replayJobSchema = z.object({
+  slotIds: z.array(z.number().int().min(1).max(5)).min(1).max(5),
+  mode: z.enum(['one-time', 'daily', 'weekly']),
+  scheduledAt: z.string().datetime({ offset: true }).nullable().optional(),
+  timeZone: z.literal('Asia/Kolkata').optional(),
+}).strict();
+
+adminRouter.get('/replay/jobs', asyncHandler(async (_request, response) => {
+  const jobs = await listReplayJobs(config.REPLAY_DIR);
+  response.json({ jobs });
+}));
+
+adminRouter.post('/replay/jobs', asyncHandler(async (request, response) => {
+  const parsed = replayJobSchema.safeParse(request.body);
+  if (!parsed.success) return response.status(400).json({ error: 'Select valid replay slots and schedule; replay jobs use IST.' });
+  const slotIds = [...new Set(parsed.data.slotIds)].sort();
+  const scheduledAt = parsed.data.mode === 'one-time'
+    ? parsed.data.scheduledAt
+    : null;
+  if (parsed.data.mode === 'one-time' && !scheduledAt) {
+    return response.status(400).json({ error: 'One-time replay jobs require a scheduled time.' });
+  }
+  if (scheduledAt && !Number.isFinite(new Date(scheduledAt).getTime())) {
+    return response.status(400).json({ error: 'Choose a valid scheduled time.' });
+  }
+  const job = await persistReplayJob(config.REPLAY_DIR, {
+    id: randomUUID(),
+    slotIds,
+    mode: parsed.data.mode,
+    scheduledAt,
+    timeZone: 'Asia/Kolkata',
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  });
+  response.status(201).json({ job });
+}));
+
+adminRouter.post('/replay/jobs/:id/cancel', asyncHandler(async (request, response) => {
+  const job = await cancelReplayJob(config.REPLAY_DIR, request.params.id);
+  if (!job) return response.status(404).json({ error: 'Replay job was not found or is already inactive.' });
+  response.json({ job });
+}));
 
 adminRouter.get('/status', (_request, response) => {
   response.json({

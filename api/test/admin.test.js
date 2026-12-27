@@ -5,6 +5,7 @@ import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
 import { prisma } from '../src/db.js';
 import { startScheduledMatch } from '../src/services/matchControl.js';
+import * as replayCommentary from '../src/simulator/replayCommentary.js';
 
 const original = {
   userFindUnique: prisma.user.findUnique,
@@ -22,6 +23,18 @@ function token(id) {
 }
 
 describe('admin match controls', () => {
+  it('stores new replay jobs in IST and rejects other timezones', async () => {
+    prisma.user.findUnique = vi.fn().mockResolvedValue({ isAdmin: true });
+    const persist = vi.spyOn(replayCommentary, 'persistReplayJob').mockImplementation(async (_directory, job) => job);
+    const headers = { Authorization: `Bearer ${token(8)}` };
+    const payload = { slotIds: [1, 5], mode: 'one-time', scheduledAt: '2027-01-01T04:30:00.000Z' };
+
+    const response = await request(createApp()).post('/api/admin/replay/jobs').set(headers).send(payload).expect(201);
+    expect(response.body.job).toMatchObject({ ...payload, timeZone: 'Asia/Kolkata' });
+    await request(createApp()).post('/api/admin/replay/jobs').set(headers).send({ ...payload, timeZone: 'UTC' }).expect(400);
+    expect(persist).toHaveBeenCalledTimes(1);
+  });
+
   it('only auto-starts matches that are still scheduled and due', async () => {
     const update = vi.spyOn(prisma.match, 'updateMany').mockResolvedValue({ count: 0 });
     const now = new Date('2026-12-27T00:00:00Z');

@@ -68,8 +68,10 @@ stories are computed from completed scorecards and only generated after the
 innings ends. Prompt text lives in `api/src/services/aiService.js`.
 Live per-ball AI commentary is disabled. A replay source can supply commentary,
 with template fallback; missing replay slots use the legacy simulator.
-`REPLAY_DIR` configures replay storage, shared by Compose replicas. Groq replay
-generation, scheduling, and archives are not yet implemented.
+`REPLAY_DIR` configures replay storage, shared by Compose replicas. Admin replay
+job manifests can be staged via `/api/admin/replay/jobs`; new jobs use IST
+(`Asia/Kolkata`). They do not run automatically or activate slots yet. Replay
+archives and the scheduled generation worker are not yet implemented.
 `npm run replay:sample` in `api/` creates a local team-independent sample with
 template commentary; it does not activate the file or call Groq.
 Web push uses optional VAPID configuration and the service worker's push

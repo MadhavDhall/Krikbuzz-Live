@@ -2,7 +2,13 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createReplayAttemptGate, generateReplayCommentary } from '../src/simulator/replayCommentary.js';
+import {
+  cancelReplayJob,
+  createReplayAttemptGate,
+  generateReplayCommentary,
+  listReplayJobs,
+  persistReplayJob,
+} from '../src/simulator/replayCommentary.js';
 import { validateReplay } from '../src/simulator/replay.js';
 
 const directories = [];
@@ -42,6 +48,24 @@ async function setupReplay() {
 }
 
 describe('resumable replay commentary generation', () => {
+  it('persists and cancels replay jobs without activating replay slots', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'krikbuzz-replay-jobs-'));
+    directories.push(directory);
+    const job = await persistReplayJob(directory, {
+      id: '67c5d7a7-4c1b-4e50-9bb6-0a8c39f5e8dd',
+      slotIds: [1, 3, 5],
+      mode: 'weekly',
+      scheduledAt: null,
+      timeZone: 'Asia/Kolkata',
+      status: 'pending',
+      createdAt: '2026-12-26T18:30:15.000Z',
+    });
+
+    expect(await listReplayJobs(directory)).toEqual([job]);
+    expect(await cancelReplayJob(directory, job.id)).toMatchObject({ status: 'cancelled' });
+    expect(await cancelReplayJob(directory, job.id)).toBeNull();
+  });
+
   it('requests at most 12 indexed team-neutral deliveries per batch and writes a complete unactivated output', async () => {
     const paths = await setupReplay();
     const llm = mockedBatchClient();

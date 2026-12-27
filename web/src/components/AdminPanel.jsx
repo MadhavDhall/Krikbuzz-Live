@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
-import { createMatch, getAdminRuntime, getTeams, pauseMatch, simulateOneDelivery, startMatch } from '../lib/admin.js';
+import {
+  cancelReplayJob,
+  createMatch,
+  createReplayJob,
+  getAdminRuntime,
+  getReplayJobs,
+  getTeams,
+  pauseMatch,
+  simulateOneDelivery,
+  startMatch,
+} from '../lib/admin.js';
 import { getMatch, getMatches } from '../lib/matches.js';
 import { BrandMark } from './BrandMark.jsx';
 
@@ -12,6 +22,10 @@ const MANUAL_DELIVERIES = [
   { label: 'Wide', delivery: { extraType: 'wide' } },
   { label: 'No-ball', delivery: { extraType: 'no_ball' } },
 ];
+
+const replayTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
+});
 
 function MatchStatus({ match }) {
   const score = match.score;
@@ -79,6 +93,12 @@ export function AdminPanel({ user, onSignOut }) {
   const [notice, setNotice] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
+  const [replayJobs, setReplayJobs] = useState([]);
+  const [replayForm, setReplayForm] = useState({
+    slotIds: [1],
+    mode: 'one-time',
+    scheduledAt: '',
+  });
 
   useEffect(() => {
     let active = true;
@@ -127,6 +147,14 @@ export function AdminPanel({ user, onSignOut }) {
     };
   }, [selectedId]);
 
+  useEffect(() => {
+    let active = true;
+    getReplayJobs()
+      .then((jobs) => { if (active) setReplayJobs(jobs); })
+      .catch((loadError) => { if (active) setError(loadError.message); });
+    return () => { active = false; };
+  }, []);
+
   async function runAction(action, successMessage) {
     setIsBusy(true);
     setError('');
@@ -155,6 +183,40 @@ export function AdminPanel({ user, onSignOut }) {
       setSelectedId(created.id);
       setForm({ teamAId: '', teamBId: '', venue: '', scheduledAt: '' });
       setNotice(`Match ${created.id} scheduled.`);
+    } catch (actionError) {
+      setError(actionError.message);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function stageReplayJob(event) {
+    event.preventDefault();
+    setIsBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const scheduledAt = replayForm.mode === 'one-time'
+        ? new Date(`${replayForm.scheduledAt}+05:30`).toISOString()
+        : null;
+      const job = await createReplayJob({ ...replayForm, scheduledAt });
+      setReplayJobs(await getReplayJobs());
+      setNotice(`Replay job ${job.id} staged without live provider calls or slot activation.`);
+    } catch (actionError) {
+      setError(actionError.message);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function cancelReplay(jobId) {
+    setIsBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await cancelReplayJob(jobId);
+      setReplayJobs(await getReplayJobs());
+      setNotice('Replay job cancelled.');
     } catch (actionError) {
       setError(actionError.message);
     } finally {
@@ -205,6 +267,61 @@ export function AdminPanel({ user, onSignOut }) {
             <label>Start time<input required type="datetime-local" value={form.scheduledAt} onChange={(event) => setForm({ ...form, scheduledAt: event.target.value })} /></label>
             <button type="submit" className="admin-primary" disabled={isBusy}>Schedule match</button>
           </form>
+        </section>
+        <section className="admin-controls admin-replay">
+          <div className="admin-replay-heading">
+            <h2>Replay generation jobs</h2>
+            <p>Stage jobs for review. Generation and activation are not yet enabled.</p>
+          </div>
+          <form onSubmit={stageReplayJob} className="admin-match-form admin-replay-form">
+            <fieldset className="admin-replay-slots">
+              <legend>Replay slots</legend>
+              <div className="admin-replay-slot-list">
+                {[1, 2, 3, 4, 5].map((slot) => (
+                  <label key={slot}>
+                    <input
+                      type="checkbox"
+                      checked={replayForm.slotIds.includes(slot)}
+                      onChange={(event) => setReplayForm({
+                        ...replayForm,
+                        slotIds: event.target.checked
+                          ? [...replayForm.slotIds, slot].sort()
+                          : replayForm.slotIds.filter((item) => item !== slot),
+                      })}
+                    />
+                    <span>Slot {slot}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <label>Mode
+              <select value={replayForm.mode} onChange={(event) => setReplayForm({ ...replayForm, mode: event.target.value })}>
+                <option value="one-time">One-time</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+              </select>
+            </label>
+            {replayForm.mode === 'one-time' && (
+              <label>Start time (IST)<input required type="datetime-local" value={replayForm.scheduledAt} onChange={(event) => setReplayForm({ ...replayForm, scheduledAt: event.target.value })} /></label>
+            )}
+            <p className="admin-replay-timezone">All replay times use Indian Standard Time (IST, UTC+05:30).</p>
+            <button type="submit" className="admin-primary" disabled={isBusy || replayForm.slotIds.length === 0}>Stage replay job</button>
+          </form>
+          {replayJobs.length > 0 && (
+            <div className="admin-replay-jobs">
+              {replayJobs.map((job) => (
+                <div key={job.id} className="admin-replay-job">
+                  <div>
+                    <strong>{job.mode} · slots {job.slotIds.join(', ')}</strong>
+                    <small>{job.status} · {job.scheduledAt ? `${replayTimeFormatter.format(new Date(job.scheduledAt))} IST` : 'No one-time date'}
+                      {job.timeZone !== 'Asia/Kolkata' && ` · Original timezone: ${job.timeZone}`}
+                    </small>
+                  </div>
+                  {job.status === 'pending' && <button className="admin-secondary" type="button" onClick={() => cancelReplay(job.id)} disabled={isBusy}>Cancel</button>}
+                </div>
+              ))}
+            </div>
+          )}
         </section>
         <label className="admin-match-select">Manage match
           <select value={selectedId} onChange={(event) => { setMatch(null); setSelectedId(event.target.value); }}>

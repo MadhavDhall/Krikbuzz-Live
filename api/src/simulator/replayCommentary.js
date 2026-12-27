@@ -1,11 +1,68 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { validateReplay } from './replay.js';
 
 export const REPLAY_COMMENTARY_BATCH_SIZE = 12;
 export const REPLAY_COMMENTARY_GAP_MS = 15_000;
+
+const replayJobSchema = z.object({
+  id: z.string().uuid(),
+  slotIds: z.array(z.number().int().min(1).max(5)).min(1).max(5),
+  mode: z.enum(['one-time', 'daily', 'weekly']),
+  scheduledAt: z.string().datetime({ offset: true }).nullable(),
+  timeZone: z.string().trim().min(1).max(100),
+  status: z.enum(['pending', 'cancelled']),
+  createdAt: z.string().datetime({ offset: true }),
+}).strict();
+
+/**
+ * Lists replay generation job manifests from the shared replay volume.
+ * @param {string} directory
+ * @returns {Promise<Array<object>>}
+ */
+export async function listReplayJobs(directory) {
+  const jobsDirectory = join(directory, 'jobs');
+  let names;
+  try {
+    names = await readdir(jobsDirectory);
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+  const jobs = await Promise.all(names.filter((name) => name.endsWith('.json')).map(async (name) => (
+    replayJobSchema.parse(JSON.parse(await readFile(join(jobsDirectory, name), 'utf8')))
+  )));
+  return jobs.sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+}
+
+/**
+ * Persists a replay generation job without activating a replay slot.
+ * @param {string} directory
+ * @param {object} job
+ * @returns {Promise<object>}
+ */
+export async function persistReplayJob(directory, job) {
+  const parsed = replayJobSchema.parse(job);
+  await writeJsonAtomic(join(directory, 'jobs', `${parsed.id}.json`), parsed);
+  return parsed;
+}
+
+/**
+ * Cancels a pending replay generation job.
+ * @param {string} directory
+ * @param {string} id
+ * @returns {Promise<object|null>}
+ */
+export async function cancelReplayJob(directory, id) {
+  const jobs = await listReplayJobs(directory);
+  const job = jobs.find((candidate) => candidate.id === id);
+  if (!job || job.status !== 'pending') return null;
+  const cancelled = { ...job, status: 'cancelled' };
+  await persistReplayJob(directory, cancelled);
+  return cancelled;
+}
 
 const checkpointSchema = z.object({
   version: z.literal(1),

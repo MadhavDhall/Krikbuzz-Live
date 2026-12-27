@@ -49,6 +49,24 @@ export function pauseMatch(matchId) {
   return request(`/admin/matches/${encodeURIComponent(matchId)}/pause`, { method: 'POST' });
 }
 
+/** @returns {Promise<Array<object>>} Replay generation job manifests. */
+export async function getReplayJobs() {
+  const result = await request('/admin/replay/jobs');
+  return result.jobs;
+}
+
+/** @param {object} job Replay job details. @returns {Promise<object>} */
+export async function createReplayJob(job) {
+  const result = await request('/admin/replay/jobs', { method: 'POST', body: JSON.stringify(job) });
+  return result.job;
+}
+
+/** @param {string} jobId @returns {Promise<object>} */
+export async function cancelReplayJob(jobId) {
+  const result = await request(`/admin/replay/jobs/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' });
+  return result.job;
+}
+
 /** @param {string} matchId @param {object} delivery @returns {Promise<object>} */
 export function simulateOneDelivery(matchId, delivery = {}) {
   return request(`/matches/${encodeURIComponent(matchId)}/simulate`, {
