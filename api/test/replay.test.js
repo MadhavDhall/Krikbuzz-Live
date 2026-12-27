@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, rmdir, rm, unlink, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { activateReplayCandidate, listReplayCandidates, loadReplay, pruneReplayObjects, readReplaySlot, validateReplay } from '../src/simulator/replay.js';
+import { activateReplayCandidate, auditReplayCandidate, listReplayCandidates, loadReplay, pruneReplayObjects, readReplaySlot, validateReplay } from '../src/simulator/replay.js';
 
 function completeReplay() {
   return {
@@ -104,5 +104,29 @@ describe('replay files', () => {
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
+  });
+
+  it('audits multiple candidates without treating candidate review as activation', () => {
+    const replay = completeReplay();
+    replay.deliveries = replay.deliveries.map((delivery, index) => ({
+      ...delivery,
+      commentary: index === 0 ? 'A controlled opening delivery.' : 'A controlled opening delivery.',
+    }));
+    replay.deliveries[2].commentary = 'The batter defended with a straight bat.';
+
+    expect(auditReplayCandidate(replay)).toEqual({
+      deliveries: 240,
+      commentaryLines: 240,
+      uniqueLines: 2,
+      repeatedLines: 238,
+      averageWords: 4,
+      overLengthLines: 0,
+    });
+
+    replay.deliveries = replay.deliveries.map((delivery, index) => ({
+      ...delivery,
+      commentary: `Delivery ${index + 1} was played defensively.`,
+    }));
+    expect(auditReplayCandidate(replay).uniqueLines).toBe(240);
   });
 });

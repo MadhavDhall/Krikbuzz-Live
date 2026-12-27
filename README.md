@@ -373,6 +373,16 @@ npm run replay:commentary -- samples/sample-match.json \
   --use-secondary-groq --allow-live-groq
 ```
 
+After candidates are staged, audit every validated file under `REPLAY_DIR` without
+making a provider call or changing replay slots:
+
+```bash
+npm run replay:audit
+```
+
+Pass an explicit replay directory as an optional argument to audit another
+shared volume or local review directory.
+
 Scheduled replay jobs can be executed by the API worker when both
 `REPLAY_WORKER_ENABLED=true` and `REPLAY_ALLOW_LIVE_GROQ=true` are set explicitly.
 The worker polls every `REPLAY_WORKER_INTERVAL_MS` (default 60000), coordinates

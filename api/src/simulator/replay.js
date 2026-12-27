@@ -119,6 +119,30 @@ export async function listReplayCandidates(directory) {
 }
 
 /**
+ * Produces local review metrics for a validated replay candidate.
+ * @param {object} replay
+ * @returns {{ deliveries: number, commentaryLines: number, uniqueLines: number, repeatedLines: number, averageWords: number, overLengthLines: number }}
+ */
+export function auditReplayCandidate(replay) {
+  const validated = validateReplay(replay);
+  const lines = validated.deliveries
+    .map((delivery) => typeof delivery.commentary === 'string' ? delivery.commentary.trim() : '')
+    .filter(Boolean);
+  const unique = new Set(lines);
+  const wordCounts = lines.map((line) => line.split(/\s+/u).length);
+  return {
+    deliveries: validated.deliveries.length,
+    commentaryLines: lines.length,
+    uniqueLines: unique.size,
+    repeatedLines: lines.length - unique.size,
+    averageWords: lines.length
+      ? Number((wordCounts.reduce((sum, count) => sum + count, 0) / lines.length).toFixed(1))
+      : 0,
+    overLengthLines: wordCounts.filter((count) => count > 25).length,
+  };
+}
+
+/**
  * Copies a validated candidate into an immutable object and atomically activates a replay slot.
  * @param {{ directory: string, candidatePath: string, slot: number }} options
  * @returns {Promise<{ digest: string, slot: number }>}

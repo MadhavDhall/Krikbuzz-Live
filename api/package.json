@@ -8,6 +8,7 @@
     "push:setup": "node scripts/setup-local-push.js",
     "replay:sample": "node scripts/generate-matches.js",
     "replay:commentary": "node scripts/generate-replay-commentary.js",
+    "replay:audit": "node scripts/audit-replay-candidates.js",
     "start": "node src/server.js",
     "test": "vitest run --config ./vitest.config.js",
     "test:ws-load": "node scripts/ws-load-test.js",

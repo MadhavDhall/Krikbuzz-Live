@@ -76,6 +76,8 @@ uses a separate admin-only reviewed-candidate API/UI and is blocked while a
 match is live.
 `npm run replay:sample` in `api/` creates a local team-independent sample with
 template commentary; it does not activate the file or call Groq.
+`npm run replay:audit` in `api/` reports local metrics for every staged validated
+candidate without provider calls or replay-slot activation.
 Web push uses optional VAPID configuration and the service worker's push
 handler; local testing keys are stored separately in ignored `.env.push.local`.
 Compose passes the same optional VAPID settings to the preflight and both API

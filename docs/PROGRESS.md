@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Expanded replay review with a local staged-candidate audit: it reports validated delivery and commentary counts, line uniqueness, repetition, average length, and over-length lines without provider calls or slot activation; verified against the 255-delivery reviewed candidate.
 - [x] Added safe replay immutable-object pruning after candidate activation: preserve active slot objects and every database match reference, remove only unreferenced objects, and return pruning counts from the admin activation response.
 - [x] Updated replay generation to keep 24-delivery batches within each innings, create two fact-guarded team-neutral innings summaries as a sidecar, resume unfinished work, and close its Redis quota connection. Focused AI and replay tests pass.
 - [x] Normalized hyphenated replay event notation in the fact guard (including `no-ball` and `run-out`) after a valid no-ball line was rejected; added regression coverage.
@@ -105,7 +106,6 @@
 
 ## Next
 
-- Expand replay evaluation beyond the reviewed candidate now that the owner approved it; keep replay slot 1 unchanged until a separate activation approval.
 - Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
 - Implement replay old-object retention and safe pruning after running matches stop referencing each immutable object.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
@@ -169,6 +169,7 @@ commentary generator and does not modify or activate the existing sample.
 
 ## Decisions log
 
+- Use a local replay candidate audit command for review expansion; it reports structural and commentary variety metrics only and never activates slots or calls providers.
 - Preserve replay immutable objects referenced by any match or active slot during pruning; only remove unreferenced objects after activation, keeping the safety boundary independent of live status.
 - Expand replay evaluation beyond the one reviewed candidate, but keep slot 1 unchanged until separate activation approval.
 - Keep the 24-delivery request limit but reset batches at innings boundaries; save each generated innings summary separately so the validated replay candidate schema stays unchanged.
