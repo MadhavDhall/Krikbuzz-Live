@@ -70,10 +70,10 @@ Live per-ball AI commentary is disabled. A replay source can supply commentary,
 with template fallback; missing replay slots use the legacy simulator.
 `REPLAY_DIR` configures replay storage, shared by Compose replicas. Admin replay
 job manifests can be staged via `/api/admin/replay/jobs`; new jobs use IST
-(`Asia/Kolkata`). They do not run automatically or activate slots yet. The
-scheduled worker generates unactivated candidates only when
+(`Asia/Kolkata`). The scheduled worker executes due jobs only when
 `REPLAY_WORKER_ENABLED=true` and `REPLAY_ALLOW_LIVE_GROQ=true`; slot activation
-is still not implemented and requires separate approval.
+uses a separate admin-only reviewed-candidate API/UI and is blocked while a
+match is live.
 `npm run replay:sample` in `api/` creates a local team-independent sample with
 template commentary; it does not activate the file or call Groq.
 Web push uses optional VAPID configuration and the service worker's push

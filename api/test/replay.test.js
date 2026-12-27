@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rmdir, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadReplay, readReplaySlot, validateReplay } from '../src/simulator/replay.js';
+import { activateReplayCandidate, listReplayCandidates, loadReplay, readReplaySlot, validateReplay } from '../src/simulator/replay.js';
 
 function completeReplay() {
   return {
@@ -15,6 +15,35 @@ function completeReplay() {
 }
 
 describe('replay files', () => {
+  it('lists and activates only a validated candidate in its requested immutable slot', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'krikbuzz-replay-activation-'));
+    const candidateDirectory = join(directory, 'candidates', 'job-1', 'run-1');
+    await mkdir(candidateDirectory, { recursive: true });
+    const replay = completeReplay();
+    await writeFile(join(candidateDirectory, 'slot-3.json'), JSON.stringify(replay));
+    try {
+      const candidates = await listReplayCandidates(directory);
+      expect(candidates).toHaveLength(1);
+      expect(candidates[0]).toMatchObject({ slotId: 3, path: 'candidates/job-1/run-1/slot-3.json' });
+      const result = await activateReplayCandidate({
+        directory,
+        candidatePath: candidates[0].path,
+        slot: 3,
+      });
+      expect(result.slot).toBe(3);
+      expect(result.digest).toBe(createHash('sha256').update(JSON.stringify(replay)).digest('hex'));
+      expect(await readReplaySlot(directory, 3)).toBe(result.digest);
+      expect((await loadReplay(directory, result.digest)).deliveries).toHaveLength(240);
+      await expect(activateReplayCandidate({
+        directory,
+        candidatePath: '../outside.json',
+        slot: 3,
+      })).rejects.toThrow('candidates directory');
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   it('accepts a complete T20 and rejects incomplete or impossible innings', () => {
     const replay = completeReplay();
     expect(validateReplay(replay).deliveries).toHaveLength(240);

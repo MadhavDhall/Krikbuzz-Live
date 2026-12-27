@@ -8,6 +8,7 @@ import { requireAdmin } from '../middleware/roles.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { pauseMatch, startMatch } from '../services/matchControl.js';
 import { cancelReplayJob, listReplayJobs, persistReplayJob } from '../simulator/replayCommentary.js';
+import { activateReplayCandidate, listReplayCandidates } from '../simulator/replay.js';
 
 export const adminRouter = Router();
 const jsonSafe = (value) => JSON.parse(JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? String(item) : item));
@@ -51,6 +52,35 @@ adminRouter.post('/replay/jobs/:id/cancel', asyncHandler(async (request, respons
   const job = await cancelReplayJob(config.REPLAY_DIR, request.params.id);
   if (!job) return response.status(404).json({ error: 'Replay job was not found or is already inactive.' });
   response.json({ job });
+}));
+
+adminRouter.get('/replay/candidates', asyncHandler(async (_request, response) => {
+  const candidates = await listReplayCandidates(config.REPLAY_DIR);
+  response.json({ candidates: candidates.map(({ path, slotId }) => ({ path, slotId })) });
+}));
+
+const activateReplaySchema = z.object({
+  candidatePath: z.string().trim().min(1).max(500),
+  slotId: z.number().int().min(1).max(5),
+}).strict();
+
+adminRouter.post('/replay/candidates/activate', asyncHandler(async (request, response) => {
+  const parsed = activateReplaySchema.safeParse(request.body);
+  if (!parsed.success) return response.status(400).json({ error: 'Select a valid replay candidate and slot.' });
+  const liveMatches = await prisma.match.count({ where: { status: 'live' } });
+  if (liveMatches > 0) {
+    return response.status(409).json({ error: 'Replay slots cannot change while a match is live.' });
+  }
+  try {
+    const result = await activateReplayCandidate({
+      directory: config.REPLAY_DIR,
+      candidatePath: parsed.data.candidatePath,
+      slot: parsed.data.slotId,
+    });
+    response.status(201).json({ activation: result });
+  } catch (error) {
+    return response.status(400).json({ error: error.message });
+  }
 }));
 
 adminRouter.get('/status', (_request, response) => {

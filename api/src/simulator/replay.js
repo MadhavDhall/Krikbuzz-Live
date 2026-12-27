@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { z } from 'zod';
 import { resolveDelivery } from '../domain/delivery.js';
 
@@ -82,4 +82,76 @@ export async function readReplaySlot(directory, slot) {
     throw error;
   }
   return digestSchema.parse(JSON.parse(contents).digest);
+}
+
+/**
+ * Lists candidate replay files under the shared candidates directory.
+ * @param {string} directory
+ * @returns {Promise<Array<{ path: string, slotId: number, replay: object }>>}
+ */
+export async function listReplayCandidates(directory) {
+  const root = resolve(directory, 'candidates');
+  const candidates = [];
+  async function visit(folder) {
+    let names;
+    try {
+      names = await readdir(folder, { withFileTypes: true });
+    } catch (error) {
+      if (error.code === 'ENOENT') return;
+      throw error;
+    }
+    for (const entry of names) {
+      const path = join(folder, entry.name);
+      if (entry.isDirectory()) await visit(path);
+      else if (/^slot-[1-5]\.json$/u.test(entry.name)) {
+        const bytes = await readFile(path);
+        const replay = validateReplay(JSON.parse(bytes.toString('utf8')));
+        candidates.push({
+          path: relative(resolve(directory), path).split('\\').join('/'),
+          slotId: Number(entry.name.match(/([1-5])\.json$/u)[1]),
+          replay,
+        });
+      }
+    }
+  }
+  await visit(root);
+  return candidates.sort((left, right) => left.path.localeCompare(right.path));
+}
+
+/**
+ * Copies a validated candidate into an immutable object and atomically activates a replay slot.
+ * @param {{ directory: string, candidatePath: string, slot: number }} options
+ * @returns {Promise<{ digest: string, slot: number }>}
+ */
+export async function activateReplayCandidate({ directory, candidatePath, slot }) {
+  if (!Number.isInteger(slot) || slot < 1 || slot > 5) throw new Error('Invalid replay slot');
+  const root = resolve(directory);
+  const candidate = resolve(root, candidatePath);
+  if (candidate === root || isAbsolute(candidatePath) || relative(join(root, 'candidates'), candidate).startsWith('..')) {
+    throw new Error('Candidate path must stay inside the replay candidates directory');
+  }
+  const candidateRelative = relative(join(root, 'candidates'), candidate);
+  const slotMatch = candidateRelative.match(/slot-([1-5])\.json$/u);
+  if (!slotMatch || Number(slotMatch[1]) !== slot) throw new Error('Candidate does not belong to the requested replay slot');
+
+  const bytes = await readFile(candidate);
+  const replay = validateReplay(JSON.parse(bytes.toString('utf8')));
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  await writeBytesAtomic(join(root, 'objects', `${digest}.json`), bytes);
+  await writeJsonAtomic(join(root, 'slots', `${slot}.json`), { digest });
+  return { digest, slot };
+}
+
+async function writeBytesAtomic(path, bytes) {
+  await mkdir(dirname(path), { recursive: true });
+  const temporary = `${path}.${process.pid}.tmp`;
+  await writeFile(temporary, bytes);
+  await rename(temporary, path);
+}
+
+async function writeJsonAtomic(path, value) {
+  await mkdir(dirname(path), { recursive: true });
+  const temporary = `${path}.${process.pid}.tmp`;
+  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`);
+  await rename(temporary, path);
 }

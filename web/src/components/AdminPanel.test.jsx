@@ -6,10 +6,12 @@ import { AdminPanel } from './AdminPanel.jsx';
 import { createReplayJob } from '../lib/admin.js';
 
 vi.mock('../lib/admin.js', () => ({
+  activateReplayCandidate: vi.fn(),
   cancelReplayJob: vi.fn(),
   createMatch: vi.fn(),
   createReplayJob: vi.fn(async () => ({ id: 'job-1' })),
   getAdminRuntime: vi.fn(async () => ({ simulator: { enabled: false } })),
+  getReplayCandidates: vi.fn(async () => []),
   getReplayJobs: vi.fn(async () => [{
     id: 'job-1', mode: 'one-time', slotIds: [1], status: 'pending',
     timeZone: 'Asia/Kolkata', scheduledAt: '2027-01-01T04:30:00.000Z',

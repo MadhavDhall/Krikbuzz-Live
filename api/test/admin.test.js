@@ -6,6 +6,7 @@ import { config } from '../src/config.js';
 import { prisma } from '../src/db.js';
 import { startScheduledMatch } from '../src/services/matchControl.js';
 import * as replayCommentary from '../src/simulator/replayCommentary.js';
+import * as replay from '../src/simulator/replay.js';
 
 const original = {
   userFindUnique: prisma.user.findUnique,
@@ -23,6 +24,23 @@ function token(id) {
 }
 
 describe('admin match controls', () => {
+  it('activates candidates only while no match is live', async () => {
+    prisma.user.findUnique = vi.fn().mockResolvedValue({ isAdmin: true });
+    const count = vi.spyOn(prisma.match, 'count').mockResolvedValueOnce(0).mockResolvedValueOnce(1);
+    const activate = vi.spyOn(replay, 'activateReplayCandidate').mockResolvedValue({ digest: 'a'.repeat(64), slot: 3 });
+    const headers = { Authorization: `Bearer ${token(8)}` };
+    const payload = { candidatePath: 'candidates/job/run/slot-3.json', slotId: 3 };
+
+    await request(createApp()).post('/api/admin/replay/candidates/activate').set(headers).send(payload).expect(201);
+    expect(activate).toHaveBeenCalledWith({
+      directory: config.REPLAY_DIR,
+      candidatePath: payload.candidatePath,
+      slot: payload.slotId,
+    });
+    await request(createApp()).post('/api/admin/replay/candidates/activate').set(headers).send(payload).expect(409);
+    expect(count).toHaveBeenCalledTimes(2);
+  });
+
   it('stores new replay jobs in IST and rejects other timezones', async () => {
     prisma.user.findUnique = vi.fn().mockResolvedValue({ isAdmin: true });
     const persist = vi.spyOn(replayCommentary, 'persistReplayJob').mockImplementation(async (_directory, job) => job);

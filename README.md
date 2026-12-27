@@ -340,8 +340,9 @@ can also read immutable replay files from `REPLAY_DIR` (default `api/replay-data
 Compose shares a persistent volume). It pins a source for the whole match cycle
 and inserts each ball only when it is emitted. Missing replay slots use the
 legacy simulator; a missing commentary line uses a template. Existing matches
-continue with their current simulation. Replay scheduling and cycle archives
-are not implemented; generated outputs remain unactivated until a later phase.
+continue with their current simulation. Replay scheduling, worker coordination,
+and reviewed slot activation are implemented, but production replay activation
+and cycle archives still require the remaining approval and safety work.
 
 For a local, team-independent example, inspect `api/samples/sample-match.json`.
 It contains template commentary, not Groq output, and is not activated for
@@ -369,6 +370,10 @@ The worker polls every `REPLAY_WORKER_INTERVAL_MS` (default 60000), coordinates
 due occurrences through Redis, and writes unactivated candidates under
 `REPLAY_DIR/candidates/<job-id>/<run-time>/`. It does not activate replay slots.
 Keep both opt-ins false until owner approval is granted for live provider calls.
+
+Admin replay activation lists validated candidate files and can immutably copy
+one candidate into replay slot 1-5. Activation is blocked while any match is
+live, and replay slot changes do not alter an already pinned running match.
 
 The job validates complete T20 input, exact indexed batch responses, concise
 team-neutral lines, and delivery-grounded dismissal/extra/boundary facts. A

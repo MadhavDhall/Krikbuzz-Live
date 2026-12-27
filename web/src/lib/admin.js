@@ -67,6 +67,21 @@ export async function cancelReplayJob(jobId) {
   return result.job;
 }
 
+/** @returns {Promise<Array<{ path: string, slotId: number }>>} Candidate replay files. */
+export async function getReplayCandidates() {
+  const result = await request('/admin/replay/candidates');
+  return result.candidates;
+}
+
+/** @param {{ candidatePath: string, slotId: number }} activation */
+export async function activateReplayCandidate(activation) {
+  const result = await request('/admin/replay/candidates/activate', {
+    method: 'POST',
+    body: JSON.stringify(activation),
+  });
+  return result.activation;
+}
+
 /** @param {string} matchId @param {object} delivery @returns {Promise<object>} */
 export function simulateOneDelivery(matchId, delivery = {}) {
   return request(`/matches/${encodeURIComponent(matchId)}/simulate`, {

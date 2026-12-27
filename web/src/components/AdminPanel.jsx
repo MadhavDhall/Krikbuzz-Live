@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
+  activateReplayCandidate,
   cancelReplayJob,
   createMatch,
   createReplayJob,
   getAdminRuntime,
+  getReplayCandidates,
   getReplayJobs,
   getTeams,
   pauseMatch,
@@ -94,6 +96,7 @@ export function AdminPanel({ user, onSignOut }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [replayJobs, setReplayJobs] = useState([]);
+  const [replayCandidates, setReplayCandidates] = useState([]);
   const [replayForm, setReplayForm] = useState({
     slotIds: [1],
     mode: 'one-time',
@@ -149,8 +152,13 @@ export function AdminPanel({ user, onSignOut }) {
 
   useEffect(() => {
     let active = true;
-    getReplayJobs()
-      .then((jobs) => { if (active) setReplayJobs(jobs); })
+    Promise.all([getReplayJobs(), getReplayCandidates()])
+      .then(([jobs, candidates]) => {
+        if (active) {
+          setReplayJobs(jobs);
+          setReplayCandidates(candidates);
+        }
+      })
       .catch((loadError) => { if (active) setError(loadError.message); });
     return () => { active = false; };
   }, []);
@@ -215,6 +223,21 @@ export function AdminPanel({ user, onSignOut }) {
       await cancelReplayJob(jobId);
       setReplayJobs(await getReplayJobs());
       setNotice('Replay job cancelled.');
+    } catch (actionError) {
+      setError(actionError.message);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function activateCandidate(candidate) {
+    setIsBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await activateReplayCandidate({ candidatePath: candidate.path, slotId: candidate.slotId });
+      setReplayCandidates(await getReplayCandidates());
+      setNotice(`Replay candidate activated in slot ${candidate.slotId}.`);
     } catch (actionError) {
       setError(actionError.message);
     } finally {
@@ -321,6 +344,27 @@ export function AdminPanel({ user, onSignOut }) {
                     </small>
                   </div>
                   {job.status === 'pending' && <button className="admin-secondary" type="button" onClick={() => cancelReplay(job.id)} disabled={isBusy}>Cancel</button>}
+                </div>
+              ))}
+            </div>
+          )}
+          {replayCandidates.length > 0 && (
+            <div className="admin-replay-jobs">
+              <strong>Reviewed candidates</strong>
+              {replayCandidates.map((candidate) => (
+                <div key={candidate.path} className="admin-replay-job">
+                  <div>
+                    <strong>Slot {candidate.slotId}</strong>
+                    <small>{candidate.path}</small>
+                  </div>
+                  <button
+                    className="admin-secondary"
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => activateCandidate(candidate)}
+                  >
+                    Activate
+                  </button>
                 </div>
               ))}
             </div>
