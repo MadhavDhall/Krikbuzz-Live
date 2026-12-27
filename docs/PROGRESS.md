@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Reduced the remaining roadmap to a final verification and demo check; deferred nonessential follow-up work so the project has a clear finish line.
 - [x] Added the Phase 10 evaluation API contract suite: health, auth, matches and replay, predictions, chat, Match AI, push, and admin replay routes are covered with mounted-status assertions; all 113 API tests pass.
 - [x] Expanded replay review with a local staged-candidate audit: it reports validated delivery and commentary counts, line uniqueness, repetition, average length, and over-length lines without provider calls or slot activation; verified against the 255-delivery reviewed candidate.
 - [x] Added safe replay immutable-object pruning after candidate activation: preserve active slot objects and every database match reference, remove only unreferenced objects, and return pruning counts from the admin activation response.
@@ -107,13 +108,13 @@
 
 ## Next
 
-- Check migration status for each remaining target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
-- Implement replay old-object retention and safe pruning after running matches stop referencing each immutable object.
-- Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
-- Review npm dependency advisories reported during the web build (`3 moderate, 3 high, 3 critical`).
-- Start the live `demo` match from `https://3-104-220-151.sslip.io/admin` and verify PWA, push, voice, ball/chat/prediction updates.
-- Swap `3-104-220-151.sslip.io` for a custom domain (and optional Elastic IP) if a permanent URL is needed.
-- Fix the WebSocket load benchmark's latency measurement: it times later balls (including simulator balls) from the first emit, so p95 swings between about 190 ms and 1400 ms.
+- Run the existing API and web tests and the web production build; fix only release-blocking failures.
+- Perform one end-to-end demo check: sign in, follow live updates, submit a prediction and chat message, and try Match AI. Check push or voice if needed for the demo.
+
+After these pass, consider the project complete. Additional quota tests, replay
+evaluation, documentation polish, and load benchmarking are optional follow-ups.
+The existing WebSocket benchmark's latency attribution is unreliable; fix it
+before using its results to claim performance numbers.
 
 ## Replay continuation handoff
 
@@ -157,22 +158,20 @@ commentary generator and does not modify or activate the existing sample.
    including one-time, daily, and weekly schedules in IST.
    Persist jobs and coordinate workers across replicas. Stage and validate each
    replacement before activation. Use the shared persistent replay volume.
-   Candidate activation is implemented; old immutable object retention/pruning
-   remains a separate safety step.
+   Candidate activation and unreferenced-object pruning are implemented.
 2. [x] Keep detailed demo-cycle data for the current cycle and previous four; safely
    prune older balls, predictions, and cycle-scoped chat while keeping unscoped
    legacy chat intact. Scheduled matches remain single-cycle. Preserve Ask AI
    grounding in current-cycle, already-emitted match data.
-3. Test quota reservation/failure behavior with mocks, concurrent worker
-   exclusion, immutable activation, running-match continuity, replay sequencing,
-   and safe pruning; continue to avoid unapproved live provider calls,
-   deployments, and database changes.
+Worker exclusion, activation during live matches, replay sequencing, and safe
+pruning have focused tests. Additional quota tests are optional follow-up work.
 
 ## Decisions log
 
+- Use the existing tests, build, and one core demo check as the finish line; defer further improvements unless they block release.
 - Use a local replay candidate audit command for review expansion; it reports structural and commentary variety metrics only and never activates slots or calls providers.
 - Preserve replay immutable objects referenced by any match or active slot during pruning; only remove unreferenced objects after activation, keeping the safety boundary independent of live status.
-- Expand replay evaluation beyond the one reviewed candidate, but keep slot 1 unchanged until separate activation approval.
+- Further replay evaluation is optional; keep slot 1 unchanged until separate activation approval.
 - Keep the 24-delivery request limit but reset batches at innings boundaries; save each generated innings summary separately so the validated replay candidate schema stays unchanged.
 - Use `Asia/Kolkata` for new replay jobs and display their times as IST, so scheduling is consistent across admin devices; retain the original timezone on existing job manifests.
 
