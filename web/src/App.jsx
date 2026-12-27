@@ -40,7 +40,7 @@ export function App() {
         <Route path="/matches/:matchId" element={<Dashboard user={user} onSignOut={logout} />} />
         <Route
           path="/admin"
-          element={user.isAdmin ? <AdminPanel user={user} onSignOut={logout} /> : <AdminAccessDenied />}
+          element={user?.isAdmin ? <AdminPanel user={user} onSignOut={logout} /> : <AdminAccessDenied />}
         />
       </Route>
       <Route path="*" element={<Navigate to={user ? '/' : '/auth'} replace />} />

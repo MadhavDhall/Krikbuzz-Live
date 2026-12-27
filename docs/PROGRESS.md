@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Completed the final end-to-end demo check: created a fan account, followed live score updates, submitted and locked a prediction, posted and saw a chat message, and received a grounded Match AI score answer.
+- [x] Fixed the unauthenticated `/admin` route crash by guarding the database-backed admin check when `user` is null; added a focused route regression test.
 - [x] Ran the full API test suite (18 files, 113 tests), web test suite (4 files, 18 tests), and web production build; all passed with no release-blocking failures.
 - [x] Reduced the remaining roadmap to a final verification and demo check; deferred nonessential follow-up work so the project has a clear finish line.
 - [x] Added the Phase 10 evaluation API contract suite: health, auth, matches and replay, predictions, chat, Match AI, push, and admin replay routes are covered with mounted-status assertions; all 113 API tests pass.
@@ -109,10 +111,8 @@
 
 ## Next
 
-- Perform one end-to-end demo check: sign in, follow live updates, submit a prediction and chat message, and try Match AI. Check push or voice if needed for the demo.
-
-After this passes, consider the project complete. Additional quota tests, replay
-evaluation, documentation polish, and load benchmarking are optional follow-ups.
+- No required implementation remains. Optional follow-ups are quota tests,
+  replay evaluation, documentation polish, and load benchmarking.
 The existing WebSocket benchmark's latency attribution is unreliable; fix it
 before using its results to claim performance numbers.
 
