@@ -1,0 +1,14 @@
+{
+  "id": "833e07d1-d982-4ea7-b9f0-5c78407794af",
+  "slotIds": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "mode": "one-time",
+  "scheduledAt": "2026-12-27T09:34:00.000Z",
+  "timeZone": "Asia/Kolkata",
+  "status": "pending",
+  "createdAt": "2026-12-27T09:31:26.499Z"
+}

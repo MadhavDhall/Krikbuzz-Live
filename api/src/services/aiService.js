@@ -209,7 +209,13 @@ For the first innings, describe the innings without predicting the result. Use a
 Return JSON only with this shape: {"summary":"...","highlights":["...","...","..."]}.`,
             user: JSON.stringify({ innings: storyFacts }),
           }));
-          const verified = verifyNumericClaims(`${parsed.summary} ${parsed.highlights.join(' ')}`, loaded.factSheet);
+          const verified = verifyNumericClaims(`${parsed.summary} ${parsed.highlights.join(' ')}`, {
+            allowedNumbers: [
+              ...(loaded.factSheet.allowedNumbers ?? []),
+              String(storyFacts.bestPartnership.runs),
+              String(storyFacts.bestPartnership.balls),
+            ],
+          });
           if (verified.valid) { summary = parsed.summary; highlights = parsed.highlights; }
           else logger.warn('AI innings summary guardrail rejected an ungrounded number:', verified.ungrounded);
         } catch (error) {

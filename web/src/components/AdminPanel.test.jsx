@@ -15,6 +15,13 @@ vi.mock('../lib/admin.js', () => ({
   getReplayJobs: vi.fn(async () => [{
     id: 'job-1', mode: 'one-time', slotIds: [1], status: 'pending',
     timeZone: 'Asia/Kolkata', scheduledAt: '2027-01-01T04:30:00.000Z',
+    progress: {
+      latestRunAt: '2027-01-01T04-30-00.000Z',
+      totalDeliveries: 255,
+      totalSummaries: 2,
+      completedSlots: 0,
+      slots: [{ slotId: 1, status: 'running', completedDeliveries: 48, completedSummaries: 0, error: null }],
+    },
   }]),
   getTeams: vi.fn(async () => []),
   pauseMatch: vi.fn(),
@@ -44,6 +51,9 @@ it('uses IST for replay entry and display regardless of browser timezone', async
   const section = container.querySelector('.admin-replay');
   expect(section.textContent).toContain('Indian Standard Time (IST, UTC+05:30)');
   expect(section.textContent).toContain('1 Jan 2027, 10:00 am IST');
+  expect(section.textContent).toContain('0/1 slots complete');
+  expect(section.textContent).toContain('48/255 deliveries');
+  expect(section.textContent).toContain('Slot 1: running · 48/255 balls · 0/2 summaries');
   expect(section.querySelectorAll('input[type="checkbox"]')).toHaveLength(5);
   expect(section.querySelector('input[maxlength="100"]')).toBeNull();
 

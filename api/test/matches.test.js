@@ -8,6 +8,7 @@ import { restartCompletedMatch } from '../src/services/ballService.js';
 import { aiService } from '../src/services/aiService.js';
 
 const original = {
+  replayDir: config.REPLAY_DIR,
   userFindUnique: prisma.user.findUnique,
   matchFindUnique: prisma.match.findUnique,
   matchFindMany: prisma.match.findMany,
@@ -16,6 +17,7 @@ const original = {
 };
 
 afterEach(() => {
+  config.REPLAY_DIR = original.replayDir;
   prisma.user.findUnique = original.userFindUnique;
   prisma.match.findUnique = original.matchFindUnique;
   prisma.match.findMany = original.matchFindMany;
@@ -116,6 +118,7 @@ describe('match API contract', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
 
     prisma.user.findUnique = vi.fn().mockResolvedValue({ isAdmin: true });
+    config.REPLAY_DIR = '/nonexistent-replay-dir';
     const response = await request(createApp())
       .post('/api/matches/demo/simulate')
       .set('Authorization', `Bearer ${token(8)}`)

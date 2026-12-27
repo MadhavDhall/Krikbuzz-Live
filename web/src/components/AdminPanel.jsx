@@ -150,6 +150,12 @@ export function AdminPanel({ user, onSignOut }) {
     };
   }, [selectedId]);
 
+  async function refreshReplayState() {
+    const [jobs, candidates] = await Promise.all([getReplayJobs(), getReplayCandidates()]);
+    setReplayJobs(jobs);
+    setReplayCandidates(candidates);
+  }
+
   useEffect(() => {
     let active = true;
     Promise.all([getReplayJobs(), getReplayCandidates()])
@@ -162,6 +168,23 @@ export function AdminPanel({ user, onSignOut }) {
       .catch((loadError) => { if (active) setError(loadError.message); });
     return () => { active = false; };
   }, []);
+
+  const hasActiveReplayJobs = replayJobs.some((job) => (
+    job.status === 'pending' || job.progress?.slots?.some((slot) => slot.status === 'running')
+  ));
+
+  useEffect(() => {
+    if (!hasActiveReplayJobs) return undefined;
+    const timer = setInterval(() => {
+      void Promise.all([getReplayJobs(), getReplayCandidates()])
+        .then(([jobs, candidates]) => {
+          setReplayJobs(jobs);
+          setReplayCandidates(candidates);
+        })
+        .catch(() => {});
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [hasActiveReplayJobs]);
 
   async function runAction(action, successMessage) {
     setIsBusy(true);
@@ -293,6 +316,11 @@ export function AdminPanel({ user, onSignOut }) {
           <div className="admin-replay-heading">
             <h2>Replay generation jobs</h2>
             <p>Stage jobs for review. The worker generates unactivated candidates only after both replay worker opt-ins are enabled.</p>
+            {runtime?.replayWorker && (!runtime.replayWorker.enabled || !runtime.replayWorker.allowLiveGroq) && (
+              <p className="admin-replay-worker-note" role="status">
+                Replay worker is currently off (<code>REPLAY_WORKER_ENABLED</code> / <code>REPLAY_ALLOW_LIVE_GROQ</code>). Scheduled jobs stay pending until both are enabled.
+              </p>
+            )}
           </div>
           <form onSubmit={stageReplayJob} className="admin-match-form admin-replay-form">
             <fieldset className="admin-replay-slots">
@@ -335,17 +363,59 @@ export function AdminPanel({ user, onSignOut }) {
           </form>
           {replayJobs.length > 0 && (
             <div className="admin-replay-jobs">
-              {replayJobs.map((job) => (
-                <div key={job.id} className="admin-replay-job">
-                  <div>
-                    <strong>{job.mode} · slots {job.slotIds.join(', ')}</strong>
-                    <small>{job.status} · {job.scheduledAt ? `${replayTimeFormatter.format(new Date(job.scheduledAt))} IST` : 'No one-time date'}
-                      {job.timeZone !== 'Asia/Kolkata' && ` · Original timezone: ${job.timeZone}`}
-                    </small>
+              <div className="admin-replay-jobs-header">
+                <strong>Scheduled &amp; recent jobs</strong>
+                <button
+                  className="admin-secondary"
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => void refreshReplayState().catch((loadError) => setError(loadError.message))}
+                >
+                  Refresh
+                </button>
+              </div>
+              {replayJobs.map((job) => {
+                const slots = job.progress?.slots ?? [];
+                const totalDeliveries = job.progress?.totalDeliveries;
+                const totalSummaries = job.progress?.totalSummaries ?? 2;
+                const doneDeliveries = slots.reduce((sum, slot) => sum + (slot.completedDeliveries ?? 0), 0);
+                const targetDeliveries = totalDeliveries ? totalDeliveries * Math.max(1, job.slotIds.length) : 0;
+                const pct = targetDeliveries > 0 ? Math.min(100, Math.round((doneDeliveries / targetDeliveries) * 100)) : 0;
+                return (
+                  <div key={job.id} className="admin-replay-job">
+                    <div>
+                      <strong>{job.mode} · slots {job.slotIds.join(', ')}</strong>
+                      <small>{job.status} · {job.scheduledAt ? `${replayTimeFormatter.format(new Date(job.scheduledAt))} IST` : 'No one-time date'}
+                        {job.timeZone !== 'Asia/Kolkata' && ` · Original timezone: ${job.timeZone}`}
+                      </small>
+                      {job.progress && (
+                        <div className="admin-replay-progress">
+                          <div className="admin-replay-progress-summary">
+                            <span>{job.progress.completedSlots}/{job.slotIds.length} slots complete</span>
+                            {targetDeliveries > 0 && (
+                              <span>{doneDeliveries}/{targetDeliveries} deliveries ({pct}%)</span>
+                            )}
+                          </div>
+                          {targetDeliveries > 0 && (
+                            <progress max={targetDeliveries} value={doneDeliveries} aria-label={`Progress for job ${job.id}`} />
+                          )}
+                          <div className="admin-replay-slot-progress">
+                            {slots.map((slot) => (
+                              <small key={slot.slotId} className={`admin-replay-slot-badge is-${slot.status}`}>
+                                Slot {slot.slotId}: {slot.status}
+                                {totalDeliveries ? ` · ${slot.completedDeliveries}/${totalDeliveries} balls` : ''}
+                                {` · ${slot.completedSummaries}/${totalSummaries} summaries`}
+                                {slot.error ? ` · ${slot.error}` : ''}
+                              </small>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    {job.status === 'pending' && <button className="admin-secondary" type="button" onClick={() => cancelReplay(job.id)} disabled={isBusy}>Cancel</button>}
                   </div>
-                  {job.status === 'pending' && <button className="admin-secondary" type="button" onClick={() => cancelReplay(job.id)} disabled={isBusy}>Cancel</button>}
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
           {replayCandidates.length > 0 && (

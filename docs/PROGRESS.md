@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Added replay generation job progress reporting (`listReplayJobsWithProgress` + `/api/admin/status` worker state) and live progress bars, per-slot status/ball/summary counts, worker opt-in notice, and 5s auto-refresh in `AdminPanel`; added API and web tests.
+- [x] Fixed `generateSummary` numeric guardrail in `api/src/services/aiService.js` to include `bestPartnership.runs` and `bestPartnership.balls` from `storyFacts`, preventing valid innings summary stands from being rejected; added a regression test in `api/test/ai.test.js`.
 - [x] Completed the final end-to-end demo check: created a fan account, followed live score updates, submitted and locked a prediction, posted and saw a chat message, and received a grounded Match AI score answer.
 - [x] Fixed the unauthenticated `/admin` route crash by guarding the database-backed admin check when `user` is null; added a focused route regression test.
 - [x] Ran the full API test suite (18 files, 113 tests), web test suite (4 files, 18 tests), and web production build; all passed with no release-blocking failures.

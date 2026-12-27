@@ -53,6 +53,41 @@ describe('admin match controls', () => {
     expect(persist).toHaveBeenCalledTimes(1);
   });
 
+  it('returns replay jobs with per-slot progress and worker status', async () => {
+    prisma.user.findUnique = vi.fn().mockResolvedValue({ isAdmin: true });
+    vi.spyOn(replayCommentary, 'listReplayJobsWithProgress').mockResolvedValue([{
+      id: 'job-1',
+      slotIds: [1, 2],
+      mode: 'one-time',
+      scheduledAt: '2027-01-01T04:30:00.000Z',
+      timeZone: 'Asia/Kolkata',
+      status: 'pending',
+      createdAt: '2027-01-01T04:00:00.000Z',
+      progress: {
+        latestRunAt: '2027-01-01T04-30-00.000Z',
+        totalDeliveries: 255,
+        totalSummaries: 2,
+        completedSlots: 1,
+        slots: [
+          { slotId: 1, status: 'complete', completedDeliveries: 255, completedSummaries: 2, error: null, lastAttemptAt: 1000 },
+          { slotId: 2, status: 'running', completedDeliveries: 48, completedSummaries: 0, error: null, lastAttemptAt: 2000 },
+        ],
+      },
+    }]);
+    const headers = { Authorization: `Bearer ${token(8)}` };
+
+    const jobsResponse = await request(createApp()).get('/api/admin/replay/jobs').set(headers).expect(200);
+    expect(jobsResponse.body.jobs[0].progress).toMatchObject({
+      totalDeliveries: 255,
+      completedSlots: 1,
+    });
+    const statusResponse = await request(createApp()).get('/api/admin/status').set(headers).expect(200);
+    expect(statusResponse.body.replayWorker).toMatchObject({
+      enabled: config.REPLAY_WORKER_ENABLED,
+      allowLiveGroq: config.REPLAY_ALLOW_LIVE_GROQ,
+    });
+  });
+
   it('only auto-starts matches that are still scheduled and due', async () => {
     const update = vi.spyOn(prisma.match, 'updateMany').mockResolvedValue({ count: 0 });
     const now = new Date('2026-12-27T00:00:00Z');

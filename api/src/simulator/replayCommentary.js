@@ -118,6 +118,84 @@ export async function listReplayJobs(directory) {
   return jobs.sort((left, right) => right.createdAt.localeCompare(left.createdAt));
 }
 
+async function readInputTotals(inputPath) {
+  if (!inputPath) return { totalDeliveries: null, totalSummaries: 2 };
+  try {
+    const source = validateReplay(JSON.parse(await readFile(inputPath, 'utf8')));
+    const inningsCount = new Set(source.deliveries.map((delivery) => delivery.innings)).size || 2;
+    return { totalDeliveries: source.deliveries.length, totalSummaries: inningsCount };
+  } catch {
+    return { totalDeliveries: null, totalSummaries: 2 };
+  }
+}
+
+/**
+ * Lists replay generation job manifests along with per-slot checkpoint progress.
+ * @param {string} directory
+ * @param {string|null} [inputPath]
+ * @returns {Promise<Array<object>>}
+ */
+export async function listReplayJobsWithProgress(directory, inputPath = null) {
+  const [jobs, totals] = await Promise.all([listReplayJobs(directory), readInputTotals(inputPath)]);
+  return Promise.all(jobs.map(async (job) => {
+    const jobCandidatesDir = join(directory, 'candidates', job.id);
+    let latestRunAt = null;
+    try {
+      const entries = await readdir(jobCandidatesDir, { withFileTypes: true });
+      const runs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort().reverse();
+      latestRunAt = runs[0] ?? null;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+
+    const slots = await Promise.all(job.slotIds.map(async (slotId) => {
+      if (!latestRunAt) {
+        return {
+          slotId,
+          status: job.status === 'cancelled' ? 'cancelled' : 'pending',
+          completedDeliveries: 0,
+          completedSummaries: 0,
+          error: null,
+          lastAttemptAt: null,
+        };
+      }
+      const checkpointFile = join(jobCandidatesDir, latestRunAt, `slot-${slotId}.checkpoint.json`);
+      try {
+        const raw = JSON.parse(await readFile(checkpointFile, 'utf8'));
+        const parsed = checkpointSchema.safeParse(raw);
+        if (!parsed.success) {
+          return { slotId, status: 'pending', completedDeliveries: 0, completedSummaries: 0, error: null, lastAttemptAt: null };
+        }
+        const cp = parsed.data;
+        return {
+          slotId,
+          status: cp.status,
+          completedDeliveries: Object.keys(cp.completed).length,
+          completedSummaries: Object.keys(cp.completedSummaries ?? {}).length,
+          error: cp.error,
+          lastAttemptAt: cp.lastAttemptAt,
+        };
+      } catch (error) {
+        if (error.code === 'ENOENT') {
+          return { slotId, status: 'pending', completedDeliveries: 0, completedSummaries: 0, error: null, lastAttemptAt: null };
+        }
+        throw error;
+      }
+    }));
+
+    return {
+      ...job,
+      progress: {
+        latestRunAt,
+        totalDeliveries: totals.totalDeliveries,
+        totalSummaries: totals.totalSummaries,
+        completedSlots: slots.filter((slot) => slot.status === 'complete').length,
+        slots,
+      },
+    };
+  }));
+}
+
 /**
  * Persists a replay generation job without activating a replay slot.
  * @param {string} directory

@@ -580,10 +580,21 @@ button { touch-action: manipulation; }
 .admin-replay-timezone { grid-column: 1 / -1; }
 .admin-replay-form .admin-primary { background: var(--primary); border-color: var(--primary); border-radius: 12px; }
 .admin-replay-jobs { display: grid; gap: 8px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--card-border); }
-.admin-replay-job { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--card-border); border-radius: 12px; }
-.admin-replay-job > div { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.admin-replay-jobs-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-replay-jobs-header .admin-secondary { width: auto; border-radius: 12px; }
+.admin-replay-worker-note { margin-top: 8px !important; padding: 10px 12px; border: 1px solid #f0d79a; border-radius: 12px; background: #fff9eb; color: #7a5200 !important; }
+.admin-replay-job { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--card-border); border-radius: 12px; }
+.admin-replay-job > div { display: grid; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: 13px; }
 .admin-replay-job small { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .admin-replay-job .admin-secondary { width: auto; flex: 0 0 auto; border-radius: 12px; }
+.admin-replay-progress { display: grid; gap: 6px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.admin-replay-progress-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.admin-replay-progress progress { width: 100%; height: 8px; accent-color: var(--primary); }
+.admin-replay-slot-progress { display: grid; gap: 4px; }
+.admin-replay-slot-badge { padding: 4px 8px; border-radius: 8px; background: #f5f3ee; color: var(--ink); }
+.admin-replay-slot-badge.is-complete { background: #edf5f1; color: #164e36; }
+.admin-replay-slot-badge.is-running { background: #fff9eb; color: #7a5200; }
+.admin-replay-slot-badge.is-paused { background: #fdecec; color: #8c1d18; }
 @media (max-width: 800px) {
   .admin-replay { padding: 16px; }
 }

@@ -216,6 +216,50 @@ describe('innings summaries', () => {
       .toMatchObject({ team: 'A', runs: 4, wickets: 0, target: null });
     expect(store).toHaveBeenCalledOnce();
   });
+
+  it('allows bestPartnership runs and balls from storyFacts in generated summaries', async () => {
+    const match = {
+      id: 'demo', cycle: 1, title: 'A vs B', status: 'live', currentInnings: 2,
+      formatOvers: 20, teamAId: 1n, teamBId: 2n, targetRuns: 11,
+      teamA: { name: 'A' }, teamB: { name: 'B' },
+      squads: [
+        { teamId: 1n, playerId: 1n, player: { name: 'Batter' } },
+        { teamId: 1n, playerId: 2n, player: { name: 'Partner' } },
+        { teamId: 1n, playerId: 4n, player: { name: 'Finisher' } },
+        { teamId: 2n, playerId: 3n, player: { name: 'Bowler' } },
+      ],
+    };
+    const balls = [
+      {
+        innings: 1, over: 1, ballInOver: 1, seq: 1, strikerId: 1n,
+        nonStrikerId: 2n, bowlerId: 3n, runsOffBat: 6, extras: 0,
+        extraType: 'none', legalBall: true, wicketType: null,
+      },
+      {
+        innings: 1, over: 1, ballInOver: 2, seq: 2, strikerId: 1n,
+        nonStrikerId: 2n, bowlerId: 3n, runsOffBat: 0, extras: 0,
+        extraType: 'none', legalBall: true, wicketType: 'bowled',
+      },
+      {
+        innings: 1, over: 1, ballInOver: 3, seq: 3, strikerId: 4n,
+        nonStrikerId: 2n, bowlerId: 3n, runsOffBat: 4, extras: 0,
+        extraType: 'none', legalBall: true, wicketType: null,
+      },
+    ];
+    vi.spyOn(prisma.match, 'findUnique').mockResolvedValue(match);
+    vi.spyOn(prisma.ball, 'findMany').mockResolvedValue(balls);
+    vi.spyOn(realtimeBus, 'publish').mockResolvedValue();
+    vi.spyOn(prisma.inningsSummary, 'upsert').mockImplementation(async ({ create }) => ({
+      id: 1n, ...create, createdAt: new Date('2026-01-01T00:00:00Z'),
+    }));
+    const llm = { completeJson: vi.fn().mockResolvedValue({
+      summary: 'A posted 10/1 in 0.3 overs. Batter and Partner shared a 6-run stand in 2 balls.',
+      highlights: ['6-run opening stand', '10 runs total', '1 wicket fell'],
+    }) };
+
+    const result = await createAIService({ llm }).generateSummary('demo', 1);
+    expect(result.summary).toContain('6-run stand in 2 balls');
+  });
 });
 
 describe('match AI API', () => {

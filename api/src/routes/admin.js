@@ -7,7 +7,7 @@ import { requireAuth } from '../auth.js';
 import { requireAdmin } from '../middleware/roles.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { pauseMatch, startMatch } from '../services/matchControl.js';
-import { cancelReplayJob, listReplayJobs, persistReplayJob } from '../simulator/replayCommentary.js';
+import { cancelReplayJob, listReplayJobsWithProgress, persistReplayJob } from '../simulator/replayCommentary.js';
 import { activateReplayCandidate, listReplayCandidates, pruneReplayObjects } from '../simulator/replay.js';
 
 export const adminRouter = Router();
@@ -23,7 +23,7 @@ const replayJobSchema = z.object({
 }).strict();
 
 adminRouter.get('/replay/jobs', asyncHandler(async (_request, response) => {
-  const jobs = await listReplayJobs(config.REPLAY_DIR);
+  const jobs = await listReplayJobsWithProgress(config.REPLAY_DIR, config.REPLAY_INPUT_PATH);
   response.json({ jobs });
 }));
 
@@ -96,6 +96,10 @@ adminRouter.get('/status', (_request, response) => {
     simulator: {
       enabled: config.RUN_SIMULATOR,
       intervalMs: config.SIMULATOR_INTERVAL_MS,
+    },
+    replayWorker: {
+      enabled: config.REPLAY_WORKER_ENABLED,
+      allowLiveGroq: config.REPLAY_ALLOW_LIVE_GROQ,
     },
   });
 });
