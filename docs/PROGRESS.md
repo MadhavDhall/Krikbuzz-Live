@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Added a `Playing XI` button to both the `Batting` and `Bowling` scorecard cards in `web/src/components/Dashboard.jsx` that opens a single `PlayingXIModal` (`web/src/components/PlayingXIModal.jsx`) displaying both teams' Playing XI sorted by batting order, with player roles (`Batter`, `Bowler`, `All-rounder`, `Wicketkeeper`) and captain/keeper badges; added unit tests in `web/src/components/Dashboard.test.jsx`.
+- [x] Redesigned the Ask the match input composer and Match AI card accents in `web/src/components/MatchAI.jsx` and `web/src/index.css` into a unified `12px`-radius `#FAF8F4`/`#FFFFFF` input bar with `#073D36` focus and primary submit styling, `#E7E3DA` borders, and fixed the `.ai-input-row button` specificity conflict that caused `.voice-mic` to overlap the input.
 - [x] Updated `replayWorker.js` (`ensureSlotInputFile` + `api/src/simulator/sampleMatch.js`) to generate distinct, resumable match deliveries per job run and slot instead of reusing `sample-match.json`, and cancelled the pending replay job.
 - [x] Rotated `demo` and scheduled matches across only the currently activated replay slots (`listAvailableReplaySlots`), and persisted job-level `lastError` / `lastAttemptAt` in `runReplayJobTick` for display in `AdminPanel`.
 - [x] Added replay generation job progress reporting (`listReplayJobsWithProgress` + `/api/admin/status` worker state) and live progress bars, per-slot status/ball/summary counts, worker opt-in notice, and 5s auto-refresh in `AdminPanel`; added API and web tests.

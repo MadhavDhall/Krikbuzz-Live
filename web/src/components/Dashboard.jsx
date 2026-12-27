@@ -8,6 +8,7 @@ import { BrandMark } from './BrandMark.jsx';
 import { ChatWidget } from './ChatWidget.jsx';
 import { PredictionPanel } from './PredictionPanel.jsx';
 import { MatchAI } from './MatchAI.jsx';
+import { PlayingXIModal } from './PlayingXIModal.jsx';
 import { MatchDirectory } from './MatchDirectory.jsx';
 
 function MatchHeader({ match }) {
@@ -182,12 +183,22 @@ function ScoreSummary({ match, connection }) {
   );
 }
 
-function BattingCard({ score }) {
+function BattingCard({ score, onOpenPlayingXI }) {
   const activeBatters = score.batters.filter((batter) => batter.status !== 'did_not_bat');
   const yetToBat = score.batters.filter((batter) => batter.status === 'did_not_bat').length;
   return (
     <section className="data-card">
-      <div className="section-title"><h3>Batting</h3><span>{score.overs} ov · {score.runs}/{score.wickets}</span></div>
+      <div className="section-title">
+        <h3>Batting</h3>
+        <div className="section-title-actions">
+          <span>{score.overs} ov · {score.runs}/{score.wickets}</span>
+          {onOpenPlayingXI && (
+            <button type="button" className="squad-view-btn" onClick={onOpenPlayingXI}>
+              Playing XI
+            </button>
+          )}
+        </div>
+      </div>
       <div className="table-scroll">
         <table>
           <thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
@@ -210,10 +221,20 @@ function BattingCard({ score }) {
   );
 }
 
-function BowlingCard({ score }) {
+function BowlingCard({ score, onOpenPlayingXI }) {
   return (
     <section className="data-card">
-      <div className="section-title"><h3>Bowling</h3><span>Current innings</span></div>
+      <div className="section-title">
+        <h3>Bowling</h3>
+        <div className="section-title-actions">
+          <span>Current innings</span>
+          {onOpenPlayingXI && (
+            <button type="button" className="squad-view-btn" onClick={onOpenPlayingXI}>
+              Playing XI
+            </button>
+          )}
+        </div>
+      </div>
       <div className="table-scroll">
         <table>
           <thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECON</th></tr></thead>
@@ -545,6 +566,7 @@ export function Dashboard({ user, onSignOut }) {
   const [summariesVersion, setSummariesVersion] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [detailsModal, setDetailsModal] = useState(null);
+  const [playingXIModal, setPlayingXIModal] = useState(null);
   const [connection, setConnection] = useState({ status: 'connecting', count: 0, viewers: 0 });
   const [retryVersion, setRetryVersion] = useState(0);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
@@ -757,8 +779,8 @@ export function Dashboard({ user, onSignOut }) {
                 )}
                 <InningsSummary innings={activeMatch.innings} currentInnings={activeMatch.currentInnings} />
                 <div className="scorecards">
-                  {currentInnings && <BattingCard score={currentInnings.score} />}
-                  {currentInnings && <BowlingCard score={currentInnings.score} />}
+                  {currentInnings && <BattingCard score={currentInnings.score} onOpenPlayingXI={() => setPlayingXIModal('batting')} />}
+                  {currentInnings && <BowlingCard score={currentInnings.score} onOpenPlayingXI={() => setPlayingXIModal('bowling')} />}
                 </div>
               </div>
               <aside className="right-column">
@@ -826,6 +848,13 @@ export function Dashboard({ user, onSignOut }) {
           match={activeMatch}
           balls={activeMatch.overBalls ?? activeMatch.recentBalls ?? []}
           onClose={() => setDetailsModal(null)}
+        />
+      )}
+      {activeMatch && playingXIModal && (
+        <PlayingXIModal
+          match={activeMatch}
+          initialFocus={playingXIModal}
+          onClose={() => setPlayingXIModal(null)}
         />
       )}
       {activeMatch && (

@@ -121,12 +121,6 @@ export function MatchAI({ match, summariesVersion }) {
         <form className="ai-form" onSubmit={submit}>
           <label htmlFor="match-question">YOUR QUESTION</label>
           <div className="ai-input-row">
-            <button type="button" className={`voice-mic${listening ? ' is-listening' : ''}`} onClick={toggleVoice} aria-pressed={listening} aria-label={listening ? 'Stop listening' : 'Ask with your microphone'}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="9" y="2" width="6" height="12" rx="3" />
-                <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" />
-              </svg>
-            </button>
             <input
               id="match-question"
               type="text"
@@ -139,7 +133,13 @@ export function MatchAI({ match, summariesVersion }) {
               onFocus={keepQuestionVisible}
               required
             />
-            <button type="submit" disabled={asking || !question.trim()}>{asking ? 'Asking…' : 'Ask'}</button>
+            <button type="button" className={`voice-mic${listening ? ' is-listening' : ''}`} onClick={toggleVoice} aria-pressed={listening} aria-label={listening ? 'Stop listening' : 'Ask with your microphone'}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" />
+              </svg>
+            </button>
+            <button type="submit" className="ai-submit" disabled={asking || !question.trim()}>{asking ? 'Asking…' : 'Ask'}</button>
           </div>
         </form>
         <label className="voice-speak-toggle">

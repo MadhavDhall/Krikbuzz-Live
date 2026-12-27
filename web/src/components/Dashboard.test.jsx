@@ -313,4 +313,58 @@ describe('Dashboard', () => {
     expect(unsubscribe).toHaveBeenCalledOnce();
     expect(container.querySelector('.push-control [role="status"]')?.textContent).toContain('Could not save subscription');
   });
+
+  it('opens a single Playing XI modal from both batting and bowling cards with batting order and roles', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    vi.stubGlobal('navigator', { onLine: true });
+    getMatch.mockResolvedValueOnce({
+      ...match,
+      teamA: { id: '1', name: 'Mumbai Mariners', shortName: 'MM' },
+      teamB: { id: '2', name: 'Delhi Dynamos', shortName: 'DD' },
+      battingTeam: { id: '1', name: 'Mumbai Mariners', shortName: 'MM' },
+      bowlingTeam: { id: '2', name: 'Delhi Dynamos', shortName: 'DD' },
+      battingTeamId: '1',
+      bowlingTeamId: '2',
+      squads: [
+        { teamId: '1', playerId: '12', battingOrder: 2, isCaptain: false, isKeeper: true, player: { id: '12', name: 'Pranav Sawant', role: 'wicket_keeper' } },
+        { teamId: '1', playerId: '11', battingOrder: 1, isCaptain: true, isKeeper: false, player: { id: '11', name: 'Aarav Mehta', role: 'batter' } },
+        { teamId: '2', playerId: '21', battingOrder: 1, isCaptain: true, isKeeper: false, player: { id: '21', name: 'Kabir Sandhu', role: 'all_rounder' } },
+        { teamId: '2', playerId: '22', battingOrder: 2, isCaptain: false, isKeeper: false, player: { id: '22', name: 'Samarth Arora', role: 'bowler' } },
+      ],
+    });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    const squadButtons = [...container.querySelectorAll('.squad-view-btn')];
+    expect(squadButtons).toHaveLength(2);
+
+    await act(async () => squadButtons[0].click());
+    const dialog = container.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    const teamSections = [...dialog.querySelectorAll('.squad-team-card')];
+    expect(teamSections).toHaveLength(2);
+    expect(teamSections[0].textContent).toContain('Mumbai Mariners');
+    expect(teamSections[1].textContent).toContain('Delhi Dynamos');
+    const firstTeamRows = [...teamSections[0].querySelectorAll('.squad-row')];
+    expect(firstTeamRows.map((row) => row.querySelector('.squad-order').textContent)).toEqual(['1', '2']);
+    expect(firstTeamRows[0].textContent).toContain('Aarav Mehta');
+    expect(firstTeamRows[0].textContent).toContain('Batter');
+    expect(firstTeamRows[0].textContent).toContain('C');
+    expect(firstTeamRows[1].textContent).toContain('Pranav Sawant');
+    expect(firstTeamRows[1].textContent).toContain('Wicketkeeper');
+    expect(teamSections[1].textContent).toContain('All-rounder');
+    expect(teamSections[1].textContent).toContain('Bowler');
+
+    await act(async () => dialog.querySelector('.match-modal-close').click());
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+
+    await act(async () => squadButtons[1].click());
+    const bowlingDialog = container.querySelector('[role="dialog"]');
+    const reorderedSections = [...bowlingDialog.querySelectorAll('.squad-team-card')];
+    expect(reorderedSections[0].textContent).toContain('Delhi Dynamos');
+    expect(reorderedSections[1].textContent).toContain('Mumbai Mariners');
+  });
 });
