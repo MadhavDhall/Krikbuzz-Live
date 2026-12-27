@@ -29,13 +29,56 @@ function completeDotReplay() {
   };
 }
 
+function completeReplayWithExtras() {
+  return {
+    version: 1,
+    deliveries: [1, 2].flatMap((innings) => [
+      ...Array.from({ length: innings === 1 ? 8 : 7 }, () => ({
+        innings, runsOffBat: 0, extras: 1, extraType: 'wide',
+      })),
+      ...Array.from({ length: 120 }, () => ({
+        innings, runsOffBat: 0, extras: 0, extraType: 'none',
+      })),
+    ]),
+  };
+}
+
+function completeReplayWithNoBall() {
+  return {
+    version: 1,
+    deliveries: [
+      { innings: 1, runsOffBat: 0, extras: 1, extraType: 'no_ball' },
+      ...Array.from({ length: 120 }, () => ({
+        innings: 1, runsOffBat: 0, extras: 0, extraType: 'none',
+      })),
+      ...Array.from({ length: 120 }, () => ({
+        innings: 2, runsOffBat: 0, extras: 0, extraType: 'none',
+      })),
+    ],
+  };
+}
+
+function summaryFor(facts) {
+  return {
+    summary: `The innings finished with ${facts.runs} runs. It included ${facts.extras} extras.`,
+    highlights: [`${facts.runs} runs`, `${facts.wickets} wickets`, `${facts.extras} extras`],
+  };
+}
+
 function mockedBatchClient({ failOnCall } = {}) {
   let calls = 0;
   return {
-    completeJson: vi.fn(async ({ user }) => {
+    completeJson: vi.fn(async ({ user, jsonArray }) => {
       calls += 1;
       if (calls === failOnCall) throw new Error('mock quota exhausted');
-      return JSON.parse(user).deliveries.map(({ idx }) => ({ idx, line: 'Kept out with a straight defensive bat.' }));
+      const payload = JSON.parse(user);
+      if (!jsonArray) return summaryFor(payload.innings);
+      return payload.deliveries.map(({ idx, extraType }) => ({
+        idx,
+        line: extraType === 'wide' ? 'Wide ball.'
+          : extraType === 'no_ball' ? 'No-ball.'
+            : 'Kept out with a straight defensive bat.',
+      }));
     }),
   };
 }
@@ -46,8 +89,9 @@ async function setupReplay() {
   const inputPath = join(directory, 'input.json');
   const outputPath = join(directory, 'output.json');
   const checkpointPath = join(directory, 'checkpoint.json');
+  const summariesPath = join(directory, 'summaries.json');
   await writeFile(inputPath, JSON.stringify(completeDotReplay()));
-  return { inputPath, outputPath, checkpointPath };
+  return { inputPath, outputPath, checkpointPath, summariesPath };
 }
 
 describe('resumable replay commentary generation', () => {
@@ -113,25 +157,66 @@ describe('resumable replay commentary generation', () => {
     const waitForAttempt = vi.fn();
     const result = await generateReplayCommentary({ ...paths, llm, waitForAttempt, now: () => 123 });
 
-    expect(result).toEqual({ status: 'complete', batchesGenerated: 10, deliveries: 240 });
-    expect(llm.completeJson).toHaveBeenCalledTimes(10);
-    for (const [callIndex, [prompt]] of llm.completeJson.mock.calls.entries()) {
+    expect(result).toEqual({
+      status: 'complete', batchesGenerated: 10, summariesGenerated: 2, requestsGenerated: 12, deliveries: 240,
+    });
+    expect(llm.completeJson).toHaveBeenCalledTimes(12);
+    const commentaryCalls = llm.completeJson.mock.calls.filter(([prompt]) => prompt.jsonArray);
+    const summaryCalls = llm.completeJson.mock.calls.filter(([prompt]) => !prompt.jsonArray);
+    expect(commentaryCalls).toHaveLength(10);
+    expect(summaryCalls).toHaveLength(2);
+    for (const [callIndex, [prompt]] of commentaryCalls.entries()) {
       const payload = JSON.parse(prompt.user);
       expect(prompt.jsonArray).toBe(true);
       expect(payload.deliveries.length).toBeLessThanOrEqual(24);
       expect(payload.deliveries[0]).toMatchObject({ over: expect.any(Number), phase: expect.any(String), inningsScore: expect.any(String) });
-      if (callIndex === 0) {
+      const batchInInnings = callIndex < 5 ? callIndex : callIndex - 5;
+      if (batchInInnings === 0) {
         expect(payload.recentCommentary).toEqual([]);
       } else {
         expect(payload.recentCommentary).toHaveLength(8);
-        expect(payload.recentCommentary[0]).toMatchObject({ idx: callIndex * 24 - 7, line: expect.any(String) });
+        const inningsStart = callIndex < 5 ? 1 : 121;
+        expect(payload.recentCommentary[0]).toMatchObject({
+          idx: inningsStart + batchInInnings * 24 - 8,
+          line: expect.any(String),
+        });
       }
       expect(prompt.system).toMatch(/team-neutral/i);
       expect(prompt.system).toMatch(/shot or direction when absent/i);
     }
-    expect(waitForAttempt).toHaveBeenCalledTimes(10);
+    expect(waitForAttempt).toHaveBeenCalledTimes(12);
     expect(validateReplay(JSON.parse(await readFile(paths.outputPath, 'utf8'))).deliveries).toHaveLength(240);
+    expect(JSON.parse(await readFile(paths.summariesPath, 'utf8')).innings).toHaveLength(2);
     expect(JSON.parse(await readFile(paths.checkpointPath, 'utf8'))).toMatchObject({ status: 'complete', lastAttemptAt: 123 });
+  });
+
+  it('keeps 24-delivery batches within each innings and generates two summaries', async () => {
+    const paths = await setupReplay();
+    await writeFile(paths.inputPath, JSON.stringify(completeReplayWithExtras()));
+    const llm = mockedBatchClient();
+
+    const result = await generateReplayCommentary({ ...paths, llm });
+    const commentaryCalls = llm.completeJson.mock.calls
+      .filter(([prompt]) => prompt.jsonArray)
+      .map(([prompt]) => JSON.parse(prompt.user));
+
+    expect(result).toEqual({
+      status: 'complete', batchesGenerated: 12, summariesGenerated: 2, requestsGenerated: 14, deliveries: 255,
+    });
+    expect(commentaryCalls).toHaveLength(12);
+    expect(commentaryCalls.every(({ deliveries }) => new Set(deliveries.map(({ innings }) => innings)).size === 1)).toBe(true);
+    expect(commentaryCalls.filter(({ deliveries }) => deliveries[0].innings === 1)).toHaveLength(6);
+    expect(commentaryCalls.filter(({ deliveries }) => deliveries[0].innings === 2)).toHaveLength(6);
+    expect(JSON.parse(await readFile(paths.summariesPath, 'utf8')).innings.map(({ innings }) => innings)).toEqual([1, 2]);
+  });
+
+  it('accepts standard hyphenated no-ball notation under the extra-type fact guard', async () => {
+    const paths = await setupReplay();
+    await writeFile(paths.inputPath, JSON.stringify(completeReplayWithNoBall()));
+    const result = await generateReplayCommentary({ ...paths, llm: mockedBatchClient() });
+
+    expect(result.status).toBe('complete');
+    expect(JSON.parse(await readFile(paths.outputPath, 'utf8')).deliveries[0].commentary).toBe('No-ball.');
   });
 
   it('persists complete batches and resumes after a mocked provider failure', async () => {
@@ -146,9 +231,29 @@ describe('resumable replay commentary generation', () => {
     const resumedClient = mockedBatchClient();
     const result = await generateReplayCommentary({ ...paths, llm: resumedClient, now: () => 16_000 });
     expect(result.batchesGenerated).toBe(9);
-    expect(resumedClient.completeJson).toHaveBeenCalledTimes(9);
+    expect(result.summariesGenerated).toBe(2);
+    expect(resumedClient.completeJson).toHaveBeenCalledTimes(11);
     expect(JSON.parse(resumedClient.completeJson.mock.calls[0][0].user).recentCommentary).toHaveLength(8);
     expect(result.status).toBe('complete');
+  });
+
+  it('regenerates cached summaries that contain unsupported performance claims', async () => {
+    const paths = await setupReplay();
+    const llm = mockedBatchClient();
+    await generateReplayCommentary({ ...paths, llm });
+    const checkpoint = JSON.parse(await readFile(paths.checkpointPath, 'utf8'));
+    checkpoint.completedSummaries['1'] = {
+      summary: 'The innings finished with 0 runs. An impressive partnership powered the scoring.',
+      highlights: ['0 runs', '0 wickets', '0 extras'],
+    };
+    await writeFile(paths.checkpointPath, JSON.stringify(checkpoint));
+
+    const resumedClient = mockedBatchClient();
+    const result = await generateReplayCommentary({ ...paths, llm: resumedClient });
+
+    expect(result).toMatchObject({ batchesGenerated: 0, summariesGenerated: 1, requestsGenerated: 1 });
+    expect(resumedClient.completeJson).toHaveBeenCalledOnce();
+    expect(resumedClient.completeJson.mock.calls[0][0].jsonArray).toBeUndefined();
   });
 
   it('pauses on incomplete or ungrounded batch output without writing a replay output', async () => {
@@ -176,16 +281,36 @@ describe('resumable replay commentary generation', () => {
   it('allows supplied inningsScore, over, and runsNeeded numbers while still rejecting ungrounded numbers', async () => {
     const paths = await setupReplay();
     const llm = {
-      completeJson: vi.fn(async ({ user }) => JSON.parse(user).deliveries.map((delivery) => ({
-        idx: delivery.idx,
-        line: delivery.innings === 2
-          ? `Kept out with a straight bat, ${delivery.runsNeeded} needed at ${delivery.inningsScore}.`
-          : `Kept out with a straight bat in over ${delivery.over}, score ${delivery.inningsScore}.`,
-      }))),
+      completeJson: vi.fn(async ({ user, jsonArray }) => {
+        const payload = JSON.parse(user);
+        if (!jsonArray) return summaryFor(payload.innings);
+        return payload.deliveries.map((delivery) => ({
+          idx: delivery.idx,
+          line: delivery.innings === 2
+            ? `Kept out with a straight bat, ${delivery.runsNeeded} needed at ${delivery.inningsScore}.`
+            : `Kept out with a straight bat in over ${delivery.over}, score ${delivery.inningsScore}.`,
+        }));
+      }),
     };
     const result = await generateReplayCommentary({ ...paths, llm });
     expect(result.status).toBe('complete');
     expect(result.deliveries).toBe(240);
+  });
+
+  it('pauses and withholds candidate output when a summary makes an unsupported claim', async () => {
+    const paths = await setupReplay();
+    const llm = {
+      completeJson: vi.fn(async ({ user, jsonArray }) => (
+        jsonArray
+          ? JSON.parse(user).deliveries.map(({ idx }) => ({ idx, line: 'Kept out with a straight defensive bat.' }))
+          : { summary: 'The innings closed with 0 runs. An impressive partnership powered the scoring.', highlights: ['0 runs', '0 wickets', '0 extras'] }
+      )),
+    };
+
+    await expect(generateReplayCommentary({ ...paths, llm, logger: { warn: vi.fn() } }))
+      .rejects.toThrow('summary failed the replay fact guard');
+    expect(JSON.parse(await readFile(paths.checkpointPath, 'utf8')).status).toBe('paused');
+    await expect(readFile(paths.outputPath)).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('uses an atomic Redis gate to preserve the minimum spacing across workers', async () => {

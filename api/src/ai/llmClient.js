@@ -51,7 +51,7 @@ export function createGroqClient({ apiKey, model, timeoutMs = 1500, maxCompletio
  * Creates a round-robin Groq client with a shared per-key daily reservation cap.
  * Redis failures fail closed so multiple API replicas cannot silently bypass the cap.
  * @param {{ apiKeys: string[], model: string, redisUrl: string, dailyLimit?: number, timeoutMs?: number, maxCompletionTokens?: number, fetchImpl?: typeof fetch, now?: () => number, beforeRequest?: () => Promise<void> }} options
- * @returns {{ completeJson: (prompt: { system: string, user: string, jsonArray?: boolean }) => Promise<object|Array<object>> }}
+ * @returns {{ completeJson: (prompt: { system: string, user: string, jsonArray?: boolean }) => Promise<object|Array<object>>, close: () => Promise<void> }}
  */
 export function createGroqPool({ apiKeys, model, redisUrl, dailyLimit = 90, timeoutMs = 1500, maxCompletionTokens = 512, fetchImpl = fetch, now = Date.now, beforeRequest = async () => {} }) {
   const keys = [...new Set(apiKeys.filter(Boolean))];
@@ -74,6 +74,14 @@ export function createGroqPool({ apiKeys, model, redisUrl, dailyLimit = 90, time
   }
 
   return {
+    async close() {
+      if (redis.status === 'end') return;
+      if (redis.status === 'wait') {
+        redis.disconnect();
+        return;
+      }
+      await redis.quit();
+    },
     async completeJson(prompt) {
       if (!keys.length) throw new Error('No Groq API keys configured');
       let lastError;

@@ -1,7 +1,7 @@
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createGroqClient } from '../src/ai/llmClient.js';
+import { createGroqClient, createGroqPool } from '../src/ai/llmClient.js';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/db.js';
 import { buildCommentaryFacts, checkQuestionScope, buildMatchFactSheet, verifyNumericClaims } from '../src/domain/aiFacts.js';
@@ -13,6 +13,11 @@ import { config } from '../src/config.js';
 afterEach(() => vi.restoreAllMocks());
 
 describe('Groq JSON client', () => {
+  it('closes an unused lazy Redis quota connection without connecting', async () => {
+    const pool = createGroqPool({ apiKeys: [], model: 'test-model', redisUrl: 'redis://127.0.0.1:6379' });
+    await expect(pool.close()).resolves.toBeUndefined();
+  });
+
   it('explicitly requests JSON even when the caller does not mention it', async () => {
     const fetchImpl = vi.fn().mockResolvedValue({
       ok: true,

@@ -350,18 +350,27 @@ playback. To create another example without overwriting an existing file, run
 `npm run replay:sample -- samples/another-match.json` in `api/`.
 
 Replay commentary generation is implemented as a resumable offline batch job.
-It sends at most 24 indexed delivery facts per Groq request, spaces every
-provider attempt (including key retries) by 15 seconds through a
-Redis-coordinated gate, serializes workers, and reuses the
-shared Redis per-key daily reservation pool. The output and checkpoint paths are
-explicit and separate from replay slots; generation never activates a file.
-The command requires an explicit `--allow-live-groq` flag and must only be run
-after owner approval for live provider calls. For example, from `api/`:
+It sends at most 24 indexed deliveries per Groq request and keeps each innings
+in its own batches. It then generates one grounded, team-neutral summary for
+each innings as a separate JSON sidecar; summaries are not part of the replay
+slot file. For the reviewed sample (128 and 127 deliveries), this is 6
+commentary requests per innings plus 2 summary requests. Provider attempts are
+spaced by 15 seconds through a Redis-coordinated gate, workers are serialized,
+and requests use the shared Redis per-key daily reservation pool. The CLI uses
+the primary Groq key only by default; `--use-secondary-groq` explicitly selects
+the second key. It never falls back between keys automatically, so one batch or
+summary results in at most one HTTP attempt. Output, summary, and checkpoint
+paths are explicit and separate from active replay slots; generation never
+activates a file. The command requires an explicit `--allow-live-groq` flag and
+must only be run after owner approval for live provider calls. For example,
+from `api/`:
 
 ```bash
 npm run replay:commentary -- samples/sample-match.json \
   samples/sample-match-commentary.json \
-  samples/sample-match-commentary.checkpoint.json --allow-live-groq
+  samples/sample-match-commentary.checkpoint.json \
+  samples/sample-match-commentary.innings-summaries.json \
+  --use-secondary-groq --allow-live-groq
 ```
 
 Scheduled replay jobs can be executed by the API worker when both
@@ -376,10 +385,12 @@ one candidate into replay slot 1-5. Activation is blocked while any match is
 live, and replay slot changes do not alter an already pinned running match.
 
 The job validates complete T20 input, exact indexed batch responses, concise
-team-neutral lines, and delivery-grounded dismissal/extra/boundary facts. A
-provider, quota, or validation failure pauses the checkpoint; rerunning with the
-same input and checkpoint resumes only unfinished deliveries. Put checkpoint
-and output paths on the shared replay volume when coordinating worker hosts.
+team-neutral lines, delivery-grounded dismissal/extra/boundary facts, and
+summary numeric and unsupported-performance-claim guards. A provider, quota, or
+validation failure pauses the checkpoint; rerunning with the same input and
+checkpoint resumes only unfinished delivery batches and summaries. Put
+checkpoint and output paths on the shared replay volume when coordinating
+worker hosts.
 
 The inactive live-commentary prompt uses scorecard, player, partnership,
 recent-ball, and event facts computed through that delivery. Simulator

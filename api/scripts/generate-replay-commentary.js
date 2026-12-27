@@ -8,15 +8,25 @@ async function main() {
   if (!process.argv.includes('--allow-live-groq')) {
     throw new Error('Live Groq generation is disabled; pass --allow-live-groq only after owner approval');
   }
-  const inputPath = resolve(process.argv[2] ?? 'samples/sample-match.json');
-  const outputPath = resolve(process.argv[3] ?? 'samples/sample-match-commentary.json');
-  const checkpointPath = resolve(process.argv[4] ?? `${outputPath}.checkpoint.json`);
+  const useSecondaryKey = process.argv.includes('--use-secondary-groq');
+  const args = process.argv.slice(2).filter((argument) => (
+    argument !== '--allow-live-groq' && argument !== '--use-secondary-groq'
+  ));
+  const inputPath = resolve(args[0] ?? 'samples/sample-match.json');
+  const outputPath = resolve(args[1] ?? 'samples/sample-match-commentary.json');
+  const checkpointPath = resolve(args[2] ?? `${outputPath}.checkpoint.json`);
+  const summariesPath = resolve(args[3] ?? `${outputPath}.innings-summaries.json`);
+  const apiKey = useSecondaryKey ? config.GROQ_API_KEY_2 : config.GROQ_API_KEY;
+  const keyName = useSecondaryKey ? 'GROQ_API_KEY_2' : 'GROQ_API_KEY';
+  if (!apiKey) {
+    throw new Error(`${keyName} is required for the approved, bounded replay generation run`);
+  }
   const redis = new Redis(config.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest: 1 });
   redis.on('error', () => {});
   try {
     const waitForAttempt = createReplayAttemptGate({ redis });
     const llm = createGroqPool({
-      apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2],
+      apiKeys: [apiKey],
       model: config.GROQ_COMMENTARY_MODEL,
       redisUrl: config.REDIS_URL,
       dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT,
@@ -24,11 +34,15 @@ async function main() {
       maxCompletionTokens: 1_536,
       beforeRequest: waitForAttempt,
     });
-    const lock = createReplayGenerationLock({ redis });
-    const result = await lock.run(() => generateReplayCommentary({
-      inputPath, outputPath, checkpointPath, llm,
-    }));
-    console.log(`Created unactivated replay commentary output: ${JSON.stringify(result)}`);
+    try {
+      const lock = createReplayGenerationLock({ redis });
+      const result = await lock.run(() => generateReplayCommentary({
+        inputPath, outputPath, checkpointPath, summariesPath, llm,
+      }));
+      console.log(`Created unactivated replay candidate and innings summaries: ${JSON.stringify(result)}`);
+    } finally {
+      await llm.close();
+    }
   } finally {
     await redis.quit();
   }

@@ -10,6 +10,11 @@
 
 ## Done so far
 
+- [x] Updated replay generation to keep 24-delivery batches within each innings, create two fact-guarded team-neutral innings summaries as a sidecar, resume unfinished work, and close its Redis quota connection. Focused AI and replay tests pass.
+- [x] Normalized hyphenated replay event notation in the fact guard (including `no-ball` and `run-out`) after a valid no-ball line was rejected; added regression coverage.
+- [x] Generated the reviewed sample as an unactivated 255-delivery replay candidate using innings-local batches and two summary requests; replay validation passed and replay slot 1 remains empty.
+- [x] Assessed generated commentary: all 255 lines are present and passed the delivery fact guard; 250 are unique, with 5 repeated instances and an average length of 5.8 words.
+- [x] Tightened summary grounding to reject unsupported performance claims, regenerated both innings summaries, and verified their supplied score, wicket, over, extra, and boundary facts.
 - [x] Implemented safe demo-cycle pruning after reset: retained the current cycle and previous four, removed older balls, predictions, cycle-scoped chat, and innings summaries, and preserved unscoped legacy chat.
 - [x] Added checksum-verified replay candidate activation: admin-only API/UI controls list validated candidates, copy immutable objects, and replace one slot while rejecting changes during live matches.
 - [x] Added Redis-coordinated replay worker ticks for due one-time, daily, and weekly jobs, with explicit live-Groq opt-ins, unactivated candidate output, and one-time completion state. Worker and recurrence behavior are covered by focused mocks.
@@ -99,7 +104,7 @@
 
 ## Next
 
-- Ask the owner to approve any live Groq run; then generate one unactivated candidate with the reviewed sample and assess line quality before expanding to replay slots.
+- Ask the owner whether to expand evaluation beyond this one reviewed candidate; keep replay slot 1 unchanged until a separate activation approval.
 - Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
 - Implement replay old-object retention and safe pruning after running matches stop referencing each immutable object.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
@@ -163,6 +168,7 @@ commentary generator and does not modify or activate the existing sample.
 
 ## Decisions log
 
+- Keep the 24-delivery request limit but reset batches at innings boundaries; save each generated innings summary separately so the validated replay candidate schema stays unchanged.
 - Use `Asia/Kolkata` for new replay jobs and display their times as IST, so scheduling is consistent across admin devices; retain the original timezone on existing job manifests.
 
 The entries below are historical. Later changes described above supersede
