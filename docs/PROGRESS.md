@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Activated three distinct replay candidates across slots 1-3: kept the validated manual review replay for slot 1, activated the Groq second-match replay for slot 2, and activated the separate 233-delivery replay for slot 3; rejected the demo second-match candidate because its exact delivery sequence matches slot 2 Groq after differing only in commentary. The demo was paused briefly for activation and restored to live status.
 - [x] Stopped the extra assistant-started API process that held port 3000, leaving the user's watcher untouched.
 - [x] Resumed the original second replay's checkpoint with its reconstructed, checksum-matching input and completed 250 Groq commentary lines and two Groq innings summaries under `api/replay-data/candidates/groq-second-match-20261227/`; the candidate remains unactivated.
 - [x] Started a distinct third replay input and saved 48 of 249 Groq commentary lines in `api/replay-data/candidates/groq-matches-20261227/slot-3.checkpoint.json`; generation paused on the shared daily quota, before either innings summary.

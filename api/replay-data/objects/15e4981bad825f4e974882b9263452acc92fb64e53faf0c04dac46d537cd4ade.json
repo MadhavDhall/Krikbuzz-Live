@@ -1,0 +1,2268 @@
+{
+  "version": 1,
+  "deliveries": [
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "A four to the leg side pulls the ball over the boundary."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "A leave on the off side yields no runs."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "A two‑run push to the leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A four‑run sweep to the leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A single cut to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "A single push to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "A six to the leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A three‑run drive to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A single flick to the leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A single flick to the leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "A defensive shot to the leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "A checked drive straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "A defensive shot to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A four‑run drive straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A two‑run cut to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "A leave to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "A defensive shot to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A single drive to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A four‑run drive straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A single glance to the leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "A wide adds one run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "A checked drive to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "A six to the straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A single cut to the off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A single cut to the off side, adding one run to 44/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick to the leg side for two runs, 46/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A six to the straight, 52/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance to the leg side for one run, 53/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance to the leg side for one run, 54/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A four‑run cut to the off side, 58/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A six to the straight, 64/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "A defensive shot to the leg side, no runs, 64/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A sweep to the leg side for six, 70/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "A leave to the off side, no runs, 70/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "A pull to the leg side for four, 74/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance to the leg side for one run, 75/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A sweep to the leg side for four, 79/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut to the off side for one run, 80/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "A push to the straight for one run, 81/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "A leave to the off side, no runs, 81/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A drive to the straight for one run, 82/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "A push to the straight for one run, 83/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut to the off side for two runs, 85/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick to the leg side for one run, 86/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut to the off side for four, 90/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick to the leg side for one run, 91/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance to the leg side for one run, 92/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A drive to the straight for four, 96/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "A bye for one run, 97/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "A checked drive straight for no run, 97/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut off the off side for two runs, 99/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A drive off the off side for two runs, 101/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Leaves the ball off the off side, no run, 101/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "A push straight for one run, 102/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut off the off side for one run, 103/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Defends on the leg side, no run, 103/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut off the off side for one run, 104/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut off the off side for two runs, 106/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "Pushes on the leg side for one run, 107/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A drive off the off side for two runs, 109/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Checked drive straight for no run, 109/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Checked drive straight for no run, 109/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick on the leg side for a six, 115/0."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "edge",
+      "shotDirection": "off side",
+      "commentary": "Caught off an edge on the off side, 115/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick on the leg side for two runs, 117/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance on the leg side for three runs, 120/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance on the leg side for one run, 121/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick on the leg side for one run, 122/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut off the off side for four runs, 126/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance on the leg side for one run, 127/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut off the off side for four runs, 131/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Leaves the ball off the off side, no run, 131/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "A push on the off side for two runs, 133/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance on the leg side for one run, 134/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance on the leg side for one run, 135/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "A push on the leg side for two runs, 137/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "No ball, one run awarded, 138/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut on the off side for four runs, 142/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "A lofted drive on the off side for six runs, 148/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance on the leg side for two runs, 150/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A sweep on the leg side for four runs, 154/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "A push straight for three runs, 157/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut on the off side for one run, 158/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick on the leg side for one run, 159/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick on the leg side for one run, 160/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "A checked drive straight for no run, 160/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A drive straight for one run, 161/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A glance on the leg side for one run, 162/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "A checked drive straight for no run, 162/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "A defence on the leg side for no run, 162/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "A pull on the leg side for four runs, 166/1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Caught out on the pull, 166/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball, one run awarded, 167/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick on the leg side for six runs, 173/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "A pull on the leg side for four runs, 177/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "leg_bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Leg bye, one run awarded, 178/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "A lofted drive straight for a six, 184/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A leg‑side glance for four, 188/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A straight drive for two, 190/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "A straight defence, no run, 190/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A leg‑side flick for two, 192/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "A lofted drive off‑side for a six, 198/2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Bowled, 198/3."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "A checked drive off‑side, no run, 198/3."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A leg‑side sweep for a six, 204/3."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Run‑out, 204/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A leg‑side flick for a six, 210/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A straight drive for four, 214/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A leg‑side flick for one, 215/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A leg‑side flick for three, 218/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut off‑side for one, 219/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "No‑ball, one run awarded, 220/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A leg‑side sweep for four, 224/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide, one run awarded, 225/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "A push off‑side for two, 227/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A cut off‑side for four, 231/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A drive off‑side for one, 232/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "A push straight for one, 233/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "A checked drive straight, no run, 233/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A straight drive for four, 237/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A quick glance on leg side for three, 240/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "A lofted drive off side for a six, 246/4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Run‑out on a checked drive, 246/5."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A straight drive for three, 249/5."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Run‑out on a checked drive, 249/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Three runs off the bat, no extras, score 3/0, 247 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Four runs, no extras, score 7/0, 243 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Three runs, no extras, score 10/0, 240 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, no extras, score 10/0, 240 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "stumped",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Stumped wicket, score 10/1, 240 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "lbw",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "LBW wicket, score 10/2, 240 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs, no extras, score 14/2, 236 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "One run, no extras, score 15/2, 235 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, no extras, score 15/2, 235 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Two runs, no extras, score 17/2, 233 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Three runs, no extras, score 20/2, 230 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Four runs, no extras, score 24/2, 226 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "No run, no extras, score 24/2, 226 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "One run, no extras, score 25/2, 225 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "Three runs, no extras, score 28/2, 222 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, no extras, score 28/2, 222 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Bye, one extra, score 29/2, 221 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Six runs, no extras, score 35/2, 215 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Bowled wicket, score 35/3, 215 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "One run, no extras, score 36/3, 214 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, no extras, score 36/3, 214 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "No run, no extras, score 36/3, 214 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Two runs, no extras, score 38/3, 212 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "stumped",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Stumped wicket, score 38/4, 212 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "One run, no extras, score 39/4, 211 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "No run, no extras, score 39/4, 211 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "No run, no extras, score 39/4, 211 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "One run, no extras, score 40/4, 210 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "One run, no extras, score 41/4, 209 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "One run, no extras, score 42/4, 208 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "One run, no extras, score 43/4, 207 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Two runs, no extras, score 45/4, 205 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "No run, no extras, score 45/4, 205 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "lbw",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "LBW wicket, score 45/5, 205 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "One run, no extras, score 46/5, 204 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Two runs, no extras, score 48/5, 202 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "No run, no extras, score 48/5, 202 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "No run, no extras, score 48/5, 202 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "One run, no extras, score 49/5, 201 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "No run, no extras, score 49/5, 201 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "No run, no extras, score 49/5, 201 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four runs, no extras, score 53/5, 197 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Three runs, no extras, score 56/5, 194 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "One run, no extras, score 57/5, 193 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "No run, no extras, score 57/5, 193 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "One run, no extras, score 58/5, 192 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, no extras, score 58/5, 192 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "One run, no extras, score 59/5, 191 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, score 59/5, 191 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, score 59/5, 191 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs, score 63/5, 187 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "No run, score 63/5, 187 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball, score 64/5, 186 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "No ball, score 65/5, 185 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "One run, score 66/5, 184 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "Four runs, score 70/5, 180 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "Three runs, score 73/5, 177 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "One run, score 74/5, 176 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, score 74/5, 176 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Three runs, score 77/5, 173 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four runs, score 81/5, 169 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "No run, score 81/5, 169 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Six runs, score 87/5, 163 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball, score 88/5, 162 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "One run, score 89/5, 161 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Two runs, score 91/5, 159 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, score 91/5, 159 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "One run, score 92/5, 158 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Two runs, score 94/5, 156 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Wide ball, score 95/5, 155 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "One run, score 96/5, 154 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "One run, score 97/5, 153 to win."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Two runs off the bat, score 99/5."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "No run, score 99/5."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, score 99/5."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, score 99/5."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "No run, score 99/5."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Caught out, score 99/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Two runs, score 101/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "One run, score 102/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Two runs, score 104/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "One run, score 105/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Six runs, score 111/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four runs, score 115/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "One run, score 116/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "One run, score 117/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Two runs, score 119/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "One run, score 120/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four runs, score 124/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "One run, score 125/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "One run, score 126/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "No run, score 126/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "No run, score 126/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "One run, score 127/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "One run, score 128/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "No run, score 128/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "A tidy drive, no runs added."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Another drive, no runs."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A single off a glance, score 129/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "A single from a push, score 130/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A single from a cut, score 131/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A four from a drive, score 135/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A single from a flick, score 136/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "A six from a lofted drive, score 142/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "A single from a push, score 143/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Two runs from a glance, score 145/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "A defensive ball, no runs."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Four from a glance, score 149/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A single from a cut, score 150/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Six from a pull, score 156/6."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Bowled, wicket falls, score 156/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Two runs from a cut, score 158/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A single from a cut, score 159/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Six from a lofted drive, score 165/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "A single from a push, score 166/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Two runs from a drive, score 168/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A single from a cut, score 169/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Six from a flick, score 175/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Two runs from a flick, score 177/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Four from a sweep, score 181/7."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "A wide delivered, adding an extra to the scoreboard."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "A clean checked drive off the off side, no runs added."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick to the leg side, two runs taken."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Another checked drive straight, no runs scored."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A flick to the leg side, three runs added."
+    }
+  ]
+}
