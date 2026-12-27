@@ -20,6 +20,33 @@ const replayJobSchema = z.object({
 }).strict();
 
 /**
+ * Calculates the next replay run for a pending schedule.
+ * @param {{ mode: 'one-time'|'daily'|'weekly', scheduledAt: string|null }} job
+ * @param {Date} now
+ * @returns {Date|null}
+ */
+export function getNextReplayRun(job, now = new Date()) {
+  if (!job.scheduledAt) return null;
+  const anchorMs = new Date(job.scheduledAt).getTime();
+  const nowMs = now.getTime();
+  if (!Number.isFinite(anchorMs) || !Number.isFinite(nowMs) || nowMs < anchorMs) return null;
+  if (job.mode === 'one-time') return new Date(anchorMs);
+  const intervalMs = job.mode === 'daily' ? 86_400_000 : 604_800_000;
+  const elapsed = nowMs - anchorMs;
+  return new Date(anchorMs + Math.floor(elapsed / intervalMs) * intervalMs);
+}
+
+/**
+ * Checks whether a pending replay schedule is due.
+ * @param {object} job
+ * @param {Date} now
+ * @returns {boolean}
+ */
+export function isReplayJobDue(job, now = new Date()) {
+  return job.status === 'pending' && getNextReplayRun(job, now)?.getTime() <= now.getTime();
+}
+
+/**
  * Lists replay generation job manifests from the shared replay volume.
  * @param {string} directory
  * @returns {Promise<Array<object>>}

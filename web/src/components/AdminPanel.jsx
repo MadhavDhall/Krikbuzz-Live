@@ -196,9 +196,7 @@ export function AdminPanel({ user, onSignOut }) {
     setError('');
     setNotice('');
     try {
-      const scheduledAt = replayForm.mode === 'one-time'
-        ? new Date(`${replayForm.scheduledAt}+05:30`).toISOString()
-        : null;
+      const scheduledAt = new Date(`${replayForm.scheduledAt}+05:30`).toISOString();
       const job = await createReplayJob({ ...replayForm, scheduledAt });
       setReplayJobs(await getReplayJobs());
       setNotice(`Replay job ${job.id} staged without live provider calls or slot activation.`);
@@ -301,9 +299,14 @@ export function AdminPanel({ user, onSignOut }) {
                 <option value="weekly">Weekly</option>
               </select>
             </label>
-            {replayForm.mode === 'one-time' && (
-              <label>Start time (IST)<input required type="datetime-local" value={replayForm.scheduledAt} onChange={(event) => setReplayForm({ ...replayForm, scheduledAt: event.target.value })} /></label>
-            )}
+            <label>{replayForm.mode === 'one-time' ? 'Start time (IST)' : 'First run time (IST)'}
+              <input
+                required
+                type="datetime-local"
+                value={replayForm.scheduledAt}
+                onChange={(event) => setReplayForm({ ...replayForm, scheduledAt: event.target.value })}
+              />
+            </label>
             <p className="admin-replay-timezone">All replay times use Indian Standard Time (IST, UTC+05:30).</p>
             <button type="submit" className="admin-primary" disabled={isBusy || replayForm.slotIds.length === 0}>Stage replay job</button>
           </form>

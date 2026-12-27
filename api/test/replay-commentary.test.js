@@ -6,6 +6,8 @@ import {
   cancelReplayJob,
   createReplayAttemptGate,
   generateReplayCommentary,
+  getNextReplayRun,
+  isReplayJobDue,
   listReplayJobs,
   persistReplayJob,
 } from '../src/simulator/replayCommentary.js';
@@ -48,6 +50,18 @@ async function setupReplay() {
 }
 
 describe('resumable replay commentary generation', () => {
+  it('calculates first, daily, and weekly replay run times', () => {
+    const anchor = new Date('2027-01-01T04:30:00.000Z');
+    const oneTime = { mode: 'one-time', scheduledAt: anchor.toISOString(), status: 'pending' };
+    const daily = { mode: 'daily', scheduledAt: anchor.toISOString(), status: 'pending' };
+    const weekly = { mode: 'weekly', scheduledAt: anchor.toISOString(), status: 'pending' };
+
+    expect(isReplayJobDue(oneTime, new Date('2027-01-01T04:29:59Z'))).toBe(false);
+    expect(isReplayJobDue(oneTime, anchor)).toBe(true);
+    expect(getNextReplayRun(daily, new Date('2027-01-03T05:00:00Z'))).toEqual(new Date('2027-01-03T04:30:00Z'));
+    expect(getNextReplayRun(weekly, new Date('2027-01-16T04:30:00Z'))).toEqual(new Date('2027-01-15T04:30:00Z'));
+  });
+
   it('persists and cancels replay jobs without activating replay slots', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'krikbuzz-replay-jobs-'));
     directories.push(directory);

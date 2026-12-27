@@ -30,12 +30,8 @@ adminRouter.post('/replay/jobs', asyncHandler(async (request, response) => {
   const parsed = replayJobSchema.safeParse(request.body);
   if (!parsed.success) return response.status(400).json({ error: 'Select valid replay slots and schedule; replay jobs use IST.' });
   const slotIds = [...new Set(parsed.data.slotIds)].sort();
-  const scheduledAt = parsed.data.mode === 'one-time'
-    ? parsed.data.scheduledAt
-    : null;
-  if (parsed.data.mode === 'one-time' && !scheduledAt) {
-    return response.status(400).json({ error: 'One-time replay jobs require a scheduled time.' });
-  }
+  const scheduledAt = parsed.data.scheduledAt ?? null;
+  if (!scheduledAt) return response.status(400).json({ error: 'Replay jobs require an IST start time.' });
   if (scheduledAt && !Number.isFinite(new Date(scheduledAt).getTime())) {
     return response.status(400).json({ error: 'Choose a valid scheduled time.' });
   }
