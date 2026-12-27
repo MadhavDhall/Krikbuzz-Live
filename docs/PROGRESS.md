@@ -43,6 +43,9 @@
 - [x] Reduced the remaining roadmap to a final verification and demo check; deferred nonessential follow-up work so the project has a clear finish line.
 - [x] Added the Phase 10 evaluation API contract suite: health, auth, matches and replay, predictions, chat, Match AI, push, and admin replay routes are covered with mounted-status assertions; all 121 API tests pass.
 - [x] Completed Phase 10: documented the architecture, one-command Docker stack, core API contract, environment variables, demo credential setup, measured the 50-client WebSocket benchmark on the two-instance Compose stack, and added a two-minute live demo script.
+- [x] Added [ARCHITECTURE.md](../ARCHITECTURE.md) with the system diagram, request flow, Prisma data model, and scaling trade-offs.
+- [x] Added README test-login, feature-status, and AI-provider usage-log sections for submission readiness.
+- [x] Verified the GitHub repository is public, the live HTTPS deployment responds, likely-secret patterns are absent from the current tree and reachable history, and the full API and web suites pass.
 - [x] Measured the latest 50-client benchmark with 0 initial missing receivers, 0 reconnect missing receivers, p50 130 ms, p95 137 ms, p99 203 ms, and max 203 ms; results are recorded in `docs/BENCHMARKS.md`.
 - [x] Expanded replay review with a local staged-candidate audit: it reports validated delivery and commentary counts, line uniqueness, repetition, average length, and over-length lines without provider calls or slot activation; verified against the 255-delivery reviewed candidate.
 - [x] Added safe replay immutable-object pruning after candidate activation: preserve active slot objects and every database match reference, remove only unreferenced objects, and return pruning counts from the admin activation response.

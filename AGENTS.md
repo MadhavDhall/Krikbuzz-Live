@@ -18,6 +18,7 @@ incrementally over five days.
 - `api/prisma/`: Prisma schema and generated database migrations.
 - `web/`: frontend application.
 - `docs/`: project progress and decisions.
+- `ARCHITECTURE.md`: system diagram, data model, request flow, and trade-offs.
 - `docker-compose.yml`: local PostgreSQL and Redis services.
 
 The API accepts the optional `CORS_ORIGIN` environment variable for the web

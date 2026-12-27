@@ -43,6 +43,52 @@ Demo credentials are not hard-coded. To seed a local fan account, set
 `users.is_admin` column; never use an email or role from environment variables
 to grant admin access.
 
+### Test logins
+
+| Environment | Account | Password | Purpose |
+| --- | --- | --- | --- |
+| Public live demo | Create a fan account through `/auth/signup` | Choose a private password | Fan chat, predictions, leaderboard, Match AI |
+| Local Docker stack | Set `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` before seeding | Values supplied by the local developer | Repeatable local fan testing |
+| Local deterministic test fan | Set the seed account to `fan@example.com` and `change-me-locally` | `change-me-locally` | Local-only test account; never seed these values into public production |
+| Admin | Use a database-backed account with `is_admin=true` | Existing account password | `/admin`, match controls, replay activation, and push testing |
+
+The public demo does not publish an admin password. Admin status is never
+controlled by an email allowlist or signup role field.
+
+### Feature status
+
+| Feature | Status |
+| --- | --- |
+| Authentication, fan/admin roles, profiles | Complete |
+| Ball simulator, scorecards, match directory, replay | Complete |
+| WebSocket live updates and reconnect catch-up | Complete |
+| Docker Compose, two API replicas, Redis Pub/Sub, Nginx | Complete |
+| AWS EC2 HTTPS/WSS deployment | Complete |
+| Predictions and live leaderboard | Complete |
+| Cycle-scoped fan chat and moderation | Complete |
+| Grounded Match AI, recaps, and template fallback | Complete |
+| Offline PWA scorecard | Complete |
+| Opt-in VAPID wicket push | Complete |
+| Browser voice Ask the match | Complete |
+| Admin replay staging, audit, activation controls | Complete |
+| Replay provider generation | Complete with explicit opt-in and quota controls |
+
+### AI usage log
+
+- Primary chat moderation: Gemini Decisions API (`gemini-decision-2`, API
+  version `v1beta`) with a `0.7` block threshold.
+- Moderation fallback: Groq round-robin across up to three configured keys.
+- Match AI answers and innings summaries: Groq-compatible chat completions
+  behind the deterministic fact sheet and numeric claim verifier.
+- Local reliability: the local profanity filter remains available, and provider
+  failures fail open for chat without allowing AI to invent match statistics.
+- Replay generation: offline admin-staged CLI and worker jobs, using at most
+  24 deliveries per batch, only after explicit live-provider opt-in.
+- Live per-ball Groq commentary is disabled; replay/legacy template commentary
+  remains the fallback.
+- Quota: Redis reserves up to `GROQ_DAILY_REQUEST_LIMIT` requests per key per
+  UTC day and coordinates providers across API replicas.
+
 ### Core API contract
 
 | Area | Endpoints |
@@ -74,6 +120,8 @@ to grant admin access.
 
 See [LIVE-DEMO.md](docs/LIVE-DEMO.md) for the competition run sheet and
 [BENCHMARKS.md](docs/BENCHMARKS.md) for the measured WebSocket load results.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the system diagram, data model, and
+scaling trade-offs.
 
 ## How to run locally
 
