@@ -90,7 +90,7 @@ replicas. Push endpoints are limited to supported browser push services.
 - Self-host fonts with `@fontsource-variable/inter` and `@fontsource/barlow-condensed` 500/700; use tabular numerals for live values.
 - Below 1024px, use one Live/Prediction/Ask bottom tab bar and one floating chat instance. At 1024px and above, use a left live column and a right sticky Prediction/Ask column with no bottom bar.
 - Replay matches reject manual delivery overrides; legacy matches retain them.
-- Optional AI environment variables: `GEMINI_API_KEY` for primary chat moderation; `GROQ_API_KEY` and `GROQ_API_KEY_2` for moderation fallback and other AI features; `GROQ_DAILY_REQUEST_LIMIT` for the Redis-shared per-key daily reservation cap; and `GROQ_MODERATION_MODEL`, `GROQ_COMMENTARY_MODEL`, and `GROQ_ANSWER_MODEL` for model selection.
+- Optional AI environment variables: `GEMINI_API_KEY` for primary chat moderation; `GROQ_API_KEY`, `GROQ_API_KEY_2`, and `GROQ_API_KEY_3` for moderation fallback and other AI features; `GROQ_DAILY_REQUEST_LIMIT` for the Redis-shared per-key daily reservation cap; and `GROQ_MODERATION_MODEL`, `GROQ_COMMENTARY_MODEL`, and `GROQ_ANSWER_MODEL` for model selection.
 - Seed and rerun fictional teams/players with `npm run db:seed` in `api/` (`api/prisma/seed.js`) or the deploy migration/seed workflow described in the README.
 
 - The frontend is mobile-first. Design and verify phone layouts before desktop

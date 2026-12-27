@@ -94,6 +94,7 @@ export function startReplayWorker({
       });
     },
   });
+  redis.once('ready', () => void runner.runOnce());
   runner.start();
   return () => {
     runner.stop();

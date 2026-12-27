@@ -134,7 +134,11 @@ describe('resumable replay commentary generation', () => {
       status: 'pending',
       createdAt: '2026-12-26T18:30:15.000Z',
     });
-    const redis = { set: vi.fn(async () => 'OK') };
+    const claimed = new Set();
+    const redis = {
+      set: vi.fn(async (key) => (claimed.has(key) ? null : (claimed.add(key), 'OK'))),
+      del: vi.fn(async (key) => { claimed.delete(key); return 1; }),
+    };
     const generate = vi.fn(async () => { throw new Error('Groq quota exhausted'); });
     const logger = { error: vi.fn() };
 
@@ -143,6 +147,8 @@ describe('resumable replay commentary generation', () => {
     expect(saved?.status).toBe('pending');
     expect(saved?.lastError).toBe('Groq quota exhausted');
     expect(saved?.lastAttemptAt).toBeTruthy();
+    expect(redis.del).toHaveBeenCalledOnce();
+    expect(claimed.size).toBe(0);
   });
 
   it('generates distinct match deliveries per slot and preserves existing slot inputs on resume', async () => {

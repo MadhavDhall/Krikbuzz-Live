@@ -24,7 +24,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     redisUrl: config.REDIS_URL,
     directory: config.REPLAY_DIR,
     inputPath: config.REPLAY_INPUT_PATH,
-    apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2],
+    apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2, config.GROQ_API_KEY_3],
     model: config.GROQ_COMMENTARY_MODEL,
     dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT,
     intervalMs: config.REPLAY_WORKER_INTERVAL_MS,

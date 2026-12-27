@@ -10,6 +10,11 @@
 
 ## Done so far
 
+- [x] Extended Groq configuration and round-robin pools to include `GROQ_API_KEY_3` for moderation, match AI, commentary replay workers, and replay generation; Compose, env examples, README, and project guide now document all three keys.
+- [x] Staged a distinct second demo replay candidate for slot 2 with 250 deliveries and 157 unique shot-aware local commentary lines; it is separate from active slot 1 and remains unactivated while the live demo is pinned to its replay source.
+- [x] Compared slot 1 and the second candidate: the first 20 delivery outcomes and shot metadata differ, and replay validation/audit confirmed 250 deliveries with no invalid facts or over-length lines.
+- [x] Attempted resumable Groq commentary generation for the second candidate; the primary key hit `429`, the secondary key paused on an ungrounded delivery, and the fact guard prevented an unverified generated file from replacing the validated local candidate.
+- [x] Fixed stuck replay job recovery: shortened `runReplayJobTick` Redis lease from 1 hour to 5 minutes, released the Redis lock on job failure so retries proceed, and triggered an immediate worker tick when Redis connects.
 - [x] Locked predictions for the currently active over on both backend and frontend: `submitPrediction` (`api/src/services/predictionService.js`) now checks `over: { gte: over }` and blocks premature second-innings picks before the first-innings final over starts, `Dashboard.jsx` immediately advances `openOver` when a `ball` WebSocket event arrives, and `PredictionPanel.jsx` disables bucket buttons if balls or over progress show the target over has started.
 - [x] Added a `Playing XI` button to both the `Batting` and `Bowling` scorecard cards in `web/src/components/Dashboard.jsx` that opens a single `PlayingXIModal` (`web/src/components/PlayingXIModal.jsx`) displaying both teams' Playing XI sorted by batting order, with player roles (`Batter`, `Bowler`, `All-rounder`, `Wicketkeeper`) and captain/keeper badges; added unit tests in `web/src/components/Dashboard.test.jsx`.
 - [x] Redesigned the Ask the match input composer and Match AI card accents in `web/src/components/MatchAI.jsx` and `web/src/index.css` into a unified `12px`-radius `#FAF8F4`/`#FFFFFF` input bar with `#073D36` focus and primary submit styling, `#E7E3DA` borders, and fixed the `.ai-input-row button` specificity conflict that caused `.voice-mic` to overlap the input.
@@ -118,7 +123,10 @@
 
 ## Next
 
-- No required implementation remains. Optional follow-ups are quota tests,
+- Activate the staged second replay candidate for slot 2 after the current live
+  demo completes or is paused through admin controls; it is not activated now
+  because a live match remains pinned to slot 1.
+- Optional follow-ups are quota tests,
   replay evaluation, documentation polish, and load benchmarking.
 The existing WebSocket benchmark's latency attribution is unreliable; fix it
 before using its results to claim performance numbers.

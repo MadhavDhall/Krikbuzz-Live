@@ -62,7 +62,7 @@ export function isReplayJobDue(job, now = new Date()) {
  * @param {{ directory: string, redis: { set: Function }, now?: Date, generate: (job: object, runAt: Date) => Promise<void>, logger?: Pick<Console, 'error'>, leaseMs?: number }} options
  * @returns {Promise<{ claimed: number, skipped: number }>}
  */
-export async function runReplayJobTick({ directory, redis, now = new Date(), generate, logger = console, leaseMs = 3_600_000 }) {
+export async function runReplayJobTick({ directory, redis, now = new Date(), generate, logger = console, leaseMs = 300_000 }) {
   const jobs = await listReplayJobs(directory);
   let claimed = 0;
   let skipped = 0;
@@ -105,6 +105,11 @@ export async function runReplayJobTick({ directory, redis, now = new Date(), gen
           lastError: error?.message ? String(error.message).slice(0, 300) : 'Replay generation failed',
           lastAttemptAt: new Date().toISOString(),
         }).catch(() => {});
+      }
+      if (typeof redis.eval === 'function') {
+        await redis.eval(RELEASE_REPLAY_LOCK, 1, key, token).catch(() => {});
+      } else if (typeof redis.del === 'function') {
+        await redis.del(key).catch(() => {});
       }
     }
   }

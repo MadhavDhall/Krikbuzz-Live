@@ -91,7 +91,7 @@ export const moderateMessage = createModerator({
   scorer: config.GEMINI_API_KEY && config.NODE_ENV !== 'test'
     ? createGeminiDecisionClient({ apiKey: config.GEMINI_API_KEY })
     : null,
-  llm: (config.GROQ_API_KEY || config.GROQ_API_KEY_2) && config.NODE_ENV !== 'test'
-    ? createGroqPool({ apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2], model: config.GROQ_MODERATION_MODEL, redisUrl: config.REDIS_URL, dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT })
+  llm: (config.GROQ_API_KEY || config.GROQ_API_KEY_2 || config.GROQ_API_KEY_3) && config.NODE_ENV !== 'test'
+    ? createGroqPool({ apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2, config.GROQ_API_KEY_3], model: config.GROQ_MODERATION_MODEL, redisUrl: config.REDIS_URL, dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT })
     : null,
 });

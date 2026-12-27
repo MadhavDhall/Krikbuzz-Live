@@ -243,11 +243,11 @@ Return JSON only with this shape: {"summary":"...","highlights":["...","...","..
 }
 
 const defaultAIService = createAIService({
-  llm: (config.GROQ_API_KEY || config.GROQ_API_KEY_2) && config.NODE_ENV !== 'test'
-    ? createGroqPool({ apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2], model: config.GROQ_ANSWER_MODEL, redisUrl: config.REDIS_URL, dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT, timeoutMs: 3000 })
+  llm: (config.GROQ_API_KEY || config.GROQ_API_KEY_2 || config.GROQ_API_KEY_3) && config.NODE_ENV !== 'test'
+    ? createGroqPool({ apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2, config.GROQ_API_KEY_3], model: config.GROQ_ANSWER_MODEL, redisUrl: config.REDIS_URL, dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT, timeoutMs: 3000 })
     : null,
-  commentaryLlm: (config.GROQ_API_KEY || config.GROQ_API_KEY_2) && config.NODE_ENV !== 'test'
-    ? createGroqPool({ apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2], model: config.GROQ_COMMENTARY_MODEL, redisUrl: config.REDIS_URL, dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT, timeoutMs: 3000 })
+  commentaryLlm: (config.GROQ_API_KEY || config.GROQ_API_KEY_2 || config.GROQ_API_KEY_3) && config.NODE_ENV !== 'test'
+    ? createGroqPool({ apiKeys: [config.GROQ_API_KEY, config.GROQ_API_KEY_2, config.GROQ_API_KEY_3], model: config.GROQ_COMMENTARY_MODEL, redisUrl: config.REDIS_URL, dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT, timeoutMs: 3000 })
     : null,
 });
 

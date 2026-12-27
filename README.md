@@ -304,7 +304,7 @@ threats, links and floods).
 Set `GEMINI_API_KEY` in `api/.env` to score messages that pass the local filter
 with Gemini Decisions (`gemini-decision-2`, API version `v1beta`). A score of
 `0.7` or higher returns HTTP `422`. Optionally set `GROQ_API_KEY` and
-`GROQ_API_KEY_2` for the Groq fallback (`GROQ_MODERATION_MODEL`, default
+`GROQ_API_KEY_2` and optionally `GROQ_API_KEY_3` for the Groq fallback (`GROQ_MODERATION_MODEL`, default
 `openai/gpt-oss-20b`), which is used
 when Gemini is unset or unavailable. If both providers are unavailable, the
 local filter's decision stands. Restart the API after changing `.env`; the dev
@@ -415,7 +415,7 @@ summaries are generated after innings and match endings and stored in the databa
 Apply the pending Prisma migration and regenerate the client before restarting
 the API (`npx prisma migrate deploy && npm run db:generate` in `api/`).
 
-Set `GROQ_API_KEY` (and optionally `GROQ_API_KEY_2`) to enable LLM synthesis.
+Set `GROQ_API_KEY` (and optionally `GROQ_API_KEY_2` and `GROQ_API_KEY_3`) to enable LLM synthesis.
 Groq calls rotate round-robin across configured keys. Redis atomically reserves
 up to `GROQ_DAILY_REQUEST_LIMIT` requests per key per UTC day (default `90`),
 shared by both API replicas; exhausted keys are skipped, and a Groq `429`

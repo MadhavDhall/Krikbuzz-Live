@@ -1,0 +1,2268 @@
+{
+  "version": 1,
+  "deliveries": [
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A pull shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A leave from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: The batter adds two or three runs from a push shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A sweep shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A single from a push shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: A pull shot down leg side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: The batter adds two or three runs from a drive shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A defence from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "A crisp exchange: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A defence from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "The bowler adjusts: A drive shot through straight beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A leave from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "Under the lights: A defence from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A single from a drive shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Momentum check: A drive shot through straight beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "In the middle of it: Wide ball at 4.3."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A lofted drive shot down straight carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Under the lights: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A sweep shot down leg side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "In the middle of it: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A cut shot through off side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: A flick shot down leg side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Crucial action: A defence from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A sweep shot down leg side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A leave from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A pull shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "In the middle of it: A sweep shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A single from a push shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A leave from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: A single from a push shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A cut shot through off side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "The bowler adjusts: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Crucial action: A drive shot through straight beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Under the lights: Bye opportunity yields 1 extra."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a drive shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A leave from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "The bowler adjusts: A single from a push shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Crucial action: A defence from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Under the lights: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A single from a push shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a drive shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "In the middle of it: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "The bowler adjusts: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: A flick shot down leg side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "edge",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: caught wicket attempting a edge."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: The batter adds two or three runs from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A cut shot through off side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "The bowler adjusts: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: A cut shot through off side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A leave from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "Under the lights: The batter adds two or three runs from a push shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a push shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "In the middle of it: No-ball adds an extra at 13.4."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A cut shot through off side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: A lofted drive shot down off side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Crucial action: The batter adds two or three runs from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A sweep shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: The batter adds two or three runs from a push shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "In the middle of it: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "The bowler adjusts: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Crucial action: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: A defence from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A pull shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: caught wicket attempting a pull."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "In the middle of it: Wide ball at 16.1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "The bowler adjusts: A flick shot down leg side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: A pull shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "leg_bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Crucial action: Leg bye yields 1 extra."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: A lofted drive shot down straight carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: A glance shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Momentum check: The batter adds two or three runs from a drive shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "A crisp exchange: A defence from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "In the middle of it: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A lofted drive shot down off side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: bowled wicket attempting a leave."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A sweep shot down leg side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: run out wicket attempting a defence."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A flick shot down leg side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A crisp exchange: A drive shot through straight beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "In the middle of it: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "The bowler adjusts: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Crucial action: No-ball adds an extra at 19.1."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A sweep shot through leg side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Tight contest: Wide ball at 19.2."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: The batter adds two or three runs from a push shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: A cut shot through off side beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A single from a drive shot toward off side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "The bowler adjusts: A single from a push shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Crucial action: A drive shot through straight beats the field for four."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: The batter adds two or three runs from a glance shot toward leg side."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A lofted drive shot down off side carries for six."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: run out wicket attempting a checked drive."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a drive shot toward straight."
+    },
+    {
+      "innings": 1,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "run_out",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: run out wicket attempting a checked drive."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A drive shot through straight beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Under the lights: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "stumped",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: stumped wicket attempting a defence."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "lbw",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: lbw wicket attempting a defence."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A sweep shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "In the middle of it: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A pull shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a drive shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "bye",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "The bowler adjusts: Bye opportunity yields 1 extra."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A lofted drive shot down straight carries for six."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: bowled wicket attempting a leave."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "stumped",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: stumped wicket attempting a checked drive."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A single from a drive shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A defence from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Crucial action: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A single from a push shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A single from a push shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "The bowler adjusts: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "lbw",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: lbw wicket attempting a defence."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Crucial action: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: The batter adds two or three runs from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "The bowler adjusts: A defence from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: A glance shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Crucial action: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Under the lights: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "In the middle of it: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Crucial action: A sweep shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: A defence from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Tight contest: Wide ball at 9.5."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "no_ball",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Momentum check: No-ball adds an extra at 9.5."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A crisp exchange: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A drive shot through off side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: The batter adds two or three runs from a push shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: A single from a drive shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: The batter adds two or three runs from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: A sweep shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A defence from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A flick shot down leg side carries for six."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "In the middle of it: Wide ball at 11.2."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "leg side",
+      "commentary": "The bowler adjusts: A single from a push shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: A single from a push shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: The batter adds two or three runs from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "Momentum check: Wide ball at 12.1."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "In the middle of it: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Under the lights: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Tight contest: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "caught",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Momentum check: caught wicket attempting a lofted drive."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A single from a drive shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "Crucial action: A lofted drive shot down straight carries for six."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A glance shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A single from a drive shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "In the middle of it: A single from a push shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "The bowler adjusts: A glance shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Crucial action: A single from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: A defence from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A leave from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A defence from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Crucial action: A single from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: A single from a push shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "off side",
+      "commentary": "Momentum check: A drive shot through off side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: A single from a flick shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: A lofted drive shot down off side carries for six."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A single from a push shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "A change of tempo: The batter adds two or three runs from a glance shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "defence",
+      "shotDirection": "straight",
+      "commentary": "Crucial action: A defence from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "glance",
+      "shotDirection": "leg side",
+      "commentary": "Under the lights: A glance shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "pull",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A pull shot down leg side carries for six."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "wicketType": "bowled",
+      "shotType": "leave",
+      "shotDirection": "off side",
+      "commentary": "A crisp exchange: bowled wicket attempting a leave."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "In the middle of it: The batter adds two or three runs from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "The bowler adjusts: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "lofted drive",
+      "shotDirection": "straight",
+      "commentary": "A change of tempo: A lofted drive shot down straight carries for six."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "push",
+      "shotDirection": "off side",
+      "commentary": "Crucial action: A single from a push shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "drive",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: The batter adds two or three runs from a drive shot toward straight."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 1,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "cut",
+      "shotDirection": "off side",
+      "commentary": "Tight contest: A single from a cut shot toward off side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 6,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Momentum check: A flick shot down leg side carries for six."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "A crisp exchange: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 4,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "sweep",
+      "shotDirection": "leg side",
+      "commentary": "In the middle of it: A sweep shot through leg side beats the field for four."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 1,
+      "extraType": "wide",
+      "shotType": null,
+      "shotDirection": null,
+      "commentary": "The bowler adjusts: Wide ball at 20.3."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "off side",
+      "commentary": "A change of tempo: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 2,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Crucial action: The batter adds two or three runs from a flick shot toward leg side."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 0,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "checked drive",
+      "shotDirection": "straight",
+      "commentary": "Under the lights: A checked drive from the batter produces no run."
+    },
+    {
+      "innings": 2,
+      "runsOffBat": 3,
+      "extras": 0,
+      "extraType": "none",
+      "shotType": "flick",
+      "shotDirection": "leg side",
+      "commentary": "Tight contest: The batter adds two or three runs from a flick shot toward leg side."
+    }
+  ]
+}
