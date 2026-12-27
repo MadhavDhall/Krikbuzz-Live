@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Deployed GitHub revision `8736cc1` to the existing EC2 instance, backed up PostgreSQL, applied three additive migrations, and verified healthy replicas, HTTPS/WSS, push endpoint, and an advancing live match.
+- [x] Replaced the EC2 database with a local snapshot and copied all replay data, including three active slots; verified a live delivery and commentary against its replay.
 - [x] Moved the latest ball commentary above the tab-specific columns so one live-updating card remains visible in Live, Predict & ranks, and Ask the match on phones and desktops.
 - [x] Kept the match centre mounted during reconnect and cycle snapshot loading, refreshed missed match/chat/recap/prediction data on subscription, and retried an initially offline load when the browser comes online.
 - [x] Preserved directory cards during failed background refreshes, prevented duplicate reconnecting sockets, and guarded against out-of-order match snapshot responses.
@@ -202,6 +204,7 @@ pruning have focused tests. Additional quota tests are optional follow-up work.
 
 ## Decisions log
 
+- Back up the old production database before the requested replacement and rotate the session secret; this preserves recovery and prevents old tokens from matching imported users.
 - Share one latest-commentary card across match views instead of duplicating it; this keeps live updates consistent.
 - Keep the last match snapshot visible until its replacement arrives; a genuine cycle change still resets cycle-scoped panels to avoid mixing match data.
 - Use connection and lifecycle effects rather than memoization for recovery; memoization cannot prevent a view from unmounting.
