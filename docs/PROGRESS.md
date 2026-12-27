@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Added the Phase 10 evaluation API contract suite: health, auth, matches and replay, predictions, chat, Match AI, push, and admin replay routes are covered with mounted-status assertions; all 113 API tests pass.
 - [x] Expanded replay review with a local staged-candidate audit: it reports validated delivery and commentary counts, line uniqueness, repetition, average length, and over-length lines without provider calls or slot activation; verified against the 255-delivery reviewed candidate.
 - [x] Added safe replay immutable-object pruning after candidate activation: preserve active slot objects and every database match reference, remove only unreferenced objects, and return pruning counts from the admin activation response.
 - [x] Updated replay generation to keep 24-delivery batches within each innings, create two fact-guarded team-neutral innings summaries as a sidecar, resume unfinished work, and close its Redis quota connection. Focused AI and replay tests pass.
@@ -106,7 +107,7 @@
 
 ## Next
 
-- Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
+- Check migration status for each remaining target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
 - Implement replay old-object retention and safe pruning after running matches stop referencing each immutable object.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
 - Review npm dependency advisories reported during the web build (`3 moderate, 3 high, 3 critical`).
