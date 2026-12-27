@@ -10,6 +10,8 @@
 
 ## Done so far
 
+- [x] Updated `replayWorker.js` (`ensureSlotInputFile` + `api/src/simulator/sampleMatch.js`) to generate distinct, resumable match deliveries per job run and slot instead of reusing `sample-match.json`, and cancelled the pending replay job.
+- [x] Rotated `demo` and scheduled matches across only the currently activated replay slots (`listAvailableReplaySlots`), and persisted job-level `lastError` / `lastAttemptAt` in `runReplayJobTick` for display in `AdminPanel`.
 - [x] Added replay generation job progress reporting (`listReplayJobsWithProgress` + `/api/admin/status` worker state) and live progress bars, per-slot status/ball/summary counts, worker opt-in notice, and 5s auto-refresh in `AdminPanel`; added API and web tests.
 - [x] Fixed `generateSummary` numeric guardrail in `api/src/services/aiService.js` to include `bestPartnership.runs` and `bestPartnership.balls` from `storyFacts`, preventing valid innings summary stands from being rejected; added a regression test in `api/test/ai.test.js`.
 - [x] Completed the final end-to-end demo check: created a fan account, followed live score updates, submitted and locked a prediction, posted and saw a chat message, and received a grounded Match AI score answer.

@@ -85,6 +85,24 @@ export async function readReplaySlot(directory, slot) {
 }
 
 /**
+ * Lists all populated replay slots (1-5) in ascending slot order.
+ * @param {string} directory
+ * @returns {Promise<Array<{ slot: number, digest: string }>>}
+ */
+export async function listAvailableReplaySlots(directory) {
+  const slots = [];
+  for (const slot of [1, 2, 3, 4, 5]) {
+    try {
+      const digest = await readReplaySlot(directory, slot);
+      if (digest) slots.push({ slot, digest });
+    } catch {
+      // Ignore corrupt slot pointers here; loadReplay handles validation on selection.
+    }
+  }
+  return slots;
+}
+
+/**
  * Lists candidate replay files under the shared candidates directory.
  * @param {string} directory
  * @returns {Promise<Array<{ path: string, slotId: number, replay: object }>>}

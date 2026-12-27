@@ -26,6 +26,8 @@ const replayJobSchema = z.object({
   timeZone: z.string().trim().min(1).max(100),
   status: z.enum(['pending', 'cancelled', 'completed']),
   createdAt: z.string().datetime({ offset: true }),
+  lastError: z.string().nullable().optional(),
+  lastAttemptAt: z.string().datetime({ offset: true }).nullable().optional(),
 }).strict();
 
 /**
@@ -85,14 +87,25 @@ export async function runReplayJobTick({ directory, redis, now = new Date(), gen
     claimed += 1;
     try {
       await generate(job, runAt);
-      if (job.mode === 'one-time') {
-        const latest = (await listReplayJobs(directory)).find((candidate) => candidate.id === job.id);
-        if (latest?.status === 'pending') {
-          await persistReplayJob(directory, { ...latest, status: 'completed' });
-        }
+      const latest = (await listReplayJobs(directory)).find((candidate) => candidate.id === job.id);
+      if (latest) {
+        await persistReplayJob(directory, {
+          ...latest,
+          status: job.mode === 'one-time' && latest.status === 'pending' ? 'completed' : latest.status,
+          lastError: null,
+          lastAttemptAt: new Date().toISOString(),
+        });
       }
     } catch (error) {
       logger.error(`Replay job ${job.id} failed`, error);
+      const latest = (await listReplayJobs(directory)).find((candidate) => candidate.id === job.id);
+      if (latest) {
+        await persistReplayJob(directory, {
+          ...latest,
+          lastError: error?.message ? String(error.message).slice(0, 300) : 'Replay generation failed',
+          lastAttemptAt: new Date().toISOString(),
+        }).catch(() => {});
+      }
     }
   }
   return { claimed, skipped };
@@ -154,40 +167,61 @@ export async function listReplayJobsWithProgress(directory, inputPath = null) {
           slotId,
           status: job.status === 'cancelled' ? 'cancelled' : 'pending',
           completedDeliveries: 0,
+          totalDeliveries: totals.totalDeliveries,
           completedSummaries: 0,
           error: null,
           lastAttemptAt: null,
         };
       }
+      const slotInputTotals = await readInputTotals(join(jobCandidatesDir, latestRunAt, `slot-${slotId}.input.json`));
+      const slotTotalDeliveries = slotInputTotals.totalDeliveries ?? totals.totalDeliveries;
       const checkpointFile = join(jobCandidatesDir, latestRunAt, `slot-${slotId}.checkpoint.json`);
       try {
         const raw = JSON.parse(await readFile(checkpointFile, 'utf8'));
         const parsed = checkpointSchema.safeParse(raw);
         if (!parsed.success) {
-          return { slotId, status: 'pending', completedDeliveries: 0, completedSummaries: 0, error: null, lastAttemptAt: null };
+          return {
+            slotId,
+            status: 'pending',
+            completedDeliveries: 0,
+            totalDeliveries: slotTotalDeliveries,
+            completedSummaries: 0,
+            error: null,
+            lastAttemptAt: null,
+          };
         }
         const cp = parsed.data;
         return {
           slotId,
           status: cp.status,
           completedDeliveries: Object.keys(cp.completed).length,
+          totalDeliveries: slotTotalDeliveries,
           completedSummaries: Object.keys(cp.completedSummaries ?? {}).length,
           error: cp.error,
           lastAttemptAt: cp.lastAttemptAt,
         };
       } catch (error) {
         if (error.code === 'ENOENT') {
-          return { slotId, status: 'pending', completedDeliveries: 0, completedSummaries: 0, error: null, lastAttemptAt: null };
+          return {
+            slotId,
+            status: 'pending',
+            completedDeliveries: 0,
+            totalDeliveries: slotTotalDeliveries,
+            completedSummaries: 0,
+            error: null,
+            lastAttemptAt: null,
+          };
         }
         throw error;
       }
     }));
 
+    const slotTotalSum = slots.reduce((sum, slot) => sum + (slot.totalDeliveries ?? 0), 0);
     return {
       ...job,
       progress: {
         latestRunAt,
-        totalDeliveries: totals.totalDeliveries,
+        totalDeliveries: slotTotalSum > 0 ? Math.round(slotTotalSum / slots.length) : totals.totalDeliveries,
         totalSummaries: totals.totalSummaries,
         completedSlots: slots.filter((slot) => slot.status === 'complete').length,
         slots,

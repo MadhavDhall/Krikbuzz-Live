@@ -15,6 +15,7 @@ vi.mock('../lib/admin.js', () => ({
   getReplayJobs: vi.fn(async () => [{
     id: 'job-1', mode: 'one-time', slotIds: [1], status: 'pending',
     timeZone: 'Asia/Kolkata', scheduledAt: '2027-01-01T04:30:00.000Z',
+    lastError: 'Groq quota exhausted',
     progress: {
       latestRunAt: '2027-01-01T04-30-00.000Z',
       totalDeliveries: 255,
@@ -54,6 +55,7 @@ it('uses IST for replay entry and display regardless of browser timezone', async
   expect(section.textContent).toContain('0/1 slots complete');
   expect(section.textContent).toContain('48/255 deliveries');
   expect(section.textContent).toContain('Slot 1: running · 48/255 balls · 0/2 summaries');
+  expect(section.textContent).toContain('Job error: Groq quota exhausted');
   expect(section.querySelectorAll('input[type="checkbox"]')).toHaveLength(5);
   expect(section.querySelector('input[maxlength="100"]')).toBeNull();
 

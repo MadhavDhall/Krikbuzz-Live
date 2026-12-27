@@ -13,6 +13,7 @@ import {
   runReplayJobTick,
 } from '../src/simulator/replayCommentary.js';
 import { validateReplay } from '../src/simulator/replay.js';
+import { ensureSlotInputFile } from '../src/simulator/replayWorker.js';
 
 const directories = [];
 
@@ -119,6 +120,45 @@ describe('resumable replay commentary generation', () => {
     expect(generate).toHaveBeenCalledTimes(1);
     expect(generate.mock.calls[0][0]).toMatchObject({ id: job.id, slotIds: [2, 4] });
     expect((await listReplayJobs(directory)).find(({ id }) => id === job.id)?.status).toBe('completed');
+  });
+
+  it('records lastError on the job manifest when replay generation throws', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'krikbuzz-replay-job-err-'));
+    directories.push(directory);
+    const job = await persistReplayJob(directory, {
+      id: '33333333-3333-4333-8333-333333333333',
+      slotIds: [2],
+      mode: 'one-time',
+      scheduledAt: '2027-01-01T04:30:00.000Z',
+      timeZone: 'Asia/Kolkata',
+      status: 'pending',
+      createdAt: '2026-12-26T18:30:15.000Z',
+    });
+    const redis = { set: vi.fn(async () => 'OK') };
+    const generate = vi.fn(async () => { throw new Error('Groq quota exhausted'); });
+    const logger = { error: vi.fn() };
+
+    await runReplayJobTick({ directory, redis, now: new Date('2027-01-01T05:00:00Z'), generate, logger });
+    const saved = (await listReplayJobs(directory)).find(({ id }) => id === job.id);
+    expect(saved?.status).toBe('pending');
+    expect(saved?.lastError).toBe('Groq quota exhausted');
+    expect(saved?.lastAttemptAt).toBeTruthy();
+  });
+
+  it('generates distinct match deliveries per slot and preserves existing slot inputs on resume', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'krikbuzz-replay-slot-input-'));
+    directories.push(directory);
+    const job = { id: '44444444-4444-4444-8444-444444444444' };
+    const runAt = new Date('2027-01-01T04:30:00.000Z');
+
+    const slot1Path = await ensureSlotInputFile(directory, job, runAt, 1);
+    const slot2Path = await ensureSlotInputFile(directory, job, runAt, 2);
+    const slot1First = await readFile(slot1Path, 'utf8');
+    const slot2First = await readFile(slot2Path, 'utf8');
+    expect(slot1First).not.toBe(slot2First);
+
+    const slot1Resumed = await ensureSlotInputFile(directory, job, runAt, 1);
+    expect(await readFile(slot1Resumed, 'utf8')).toBe(slot1First);
   });
 
   it('calculates first, daily, and weekly replay run times', () => {

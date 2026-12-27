@@ -379,7 +379,10 @@ export function AdminPanel({ user, onSignOut }) {
                 const totalDeliveries = job.progress?.totalDeliveries;
                 const totalSummaries = job.progress?.totalSummaries ?? 2;
                 const doneDeliveries = slots.reduce((sum, slot) => sum + (slot.completedDeliveries ?? 0), 0);
-                const targetDeliveries = totalDeliveries ? totalDeliveries * Math.max(1, job.slotIds.length) : 0;
+                const targetDeliveries = slots.reduce(
+                  (sum, slot) => sum + (slot.totalDeliveries ?? totalDeliveries ?? 0),
+                  0,
+                );
                 const pct = targetDeliveries > 0 ? Math.min(100, Math.round((doneDeliveries / targetDeliveries) * 100)) : 0;
                 return (
                   <div key={job.id} className="admin-replay-job">
@@ -388,6 +391,11 @@ export function AdminPanel({ user, onSignOut }) {
                       <small>{job.status} · {job.scheduledAt ? `${replayTimeFormatter.format(new Date(job.scheduledAt))} IST` : 'No one-time date'}
                         {job.timeZone !== 'Asia/Kolkata' && ` · Original timezone: ${job.timeZone}`}
                       </small>
+                      {job.lastError && (
+                        <small className="admin-replay-slot-badge is-paused" role="status">
+                          Job error: {job.lastError}
+                        </small>
+                      )}
                       {job.progress && (
                         <div className="admin-replay-progress">
                           <div className="admin-replay-progress-summary">
@@ -400,14 +408,17 @@ export function AdminPanel({ user, onSignOut }) {
                             <progress max={targetDeliveries} value={doneDeliveries} aria-label={`Progress for job ${job.id}`} />
                           )}
                           <div className="admin-replay-slot-progress">
-                            {slots.map((slot) => (
-                              <small key={slot.slotId} className={`admin-replay-slot-badge is-${slot.status}`}>
-                                Slot {slot.slotId}: {slot.status}
-                                {totalDeliveries ? ` · ${slot.completedDeliveries}/${totalDeliveries} balls` : ''}
-                                {` · ${slot.completedSummaries}/${totalSummaries} summaries`}
-                                {slot.error ? ` · ${slot.error}` : ''}
-                              </small>
-                            ))}
+                            {slots.map((slot) => {
+                              const slotTotal = slot.totalDeliveries ?? totalDeliveries;
+                              return (
+                                <small key={slot.slotId} className={`admin-replay-slot-badge is-${slot.status}`}>
+                                  Slot {slot.slotId}: {slot.status}
+                                  {slotTotal ? ` · ${slot.completedDeliveries}/${slotTotal} balls` : ''}
+                                  {` · ${slot.completedSummaries}/${totalSummaries} summaries`}
+                                  {slot.error ? ` · ${slot.error}` : ''}
+                                </small>
+                              );
+                            })}
                           </div>
                         </div>
                       )}

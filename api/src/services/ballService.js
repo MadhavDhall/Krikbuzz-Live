@@ -8,7 +8,7 @@ import { aiService } from './aiService.js';
 import { dispatchWicketPush } from './pushService.js';
 import { createHash } from 'node:crypto';
 import { config } from '../config.js';
-import { loadReplay, readReplaySlot } from '../simulator/replay.js';
+import { listAvailableReplaySlots, loadReplay } from '../simulator/replay.js';
 
 function serviceError(message, status) {
   return Object.assign(new Error(message), { status });
@@ -103,18 +103,22 @@ async function appendDelivery(tx, matchId, override, random, allowPaused) {
     if (alreadyStarted) {
       replaySource = 'legacy';
     } else {
-      const slot = matchId === 'demo'
-        ? ((match.cycle - 1) % 5) + 1
-        : (createHash('sha256').update(matchId).digest()[0] % 5) + 1;
-      try {
-        replaySource = await readReplaySlot(config.REPLAY_DIR, slot);
-        if (replaySource) await loadReplay(config.REPLAY_DIR, replaySource);
-        else console.warn(`Replay slot ${slot} is unavailable; match ${matchId} will use the legacy simulator`);
-      } catch (error) {
-        console.error(`Replay slot ${slot} is invalid; match ${matchId} will use the legacy simulator`, error);
-        replaySource = null;
+      const availableSlots = await listAvailableReplaySlots(config.REPLAY_DIR);
+      if (availableSlots.length === 0) {
+        console.warn(`No replay slots are activated; match ${matchId} will use the legacy simulator`);
+        replaySource = 'legacy';
+      } else {
+        const chosen = matchId === 'demo'
+          ? availableSlots[(match.cycle - 1) % availableSlots.length]
+          : availableSlots[createHash('sha256').update(matchId).digest()[0] % availableSlots.length];
+        try {
+          await loadReplay(config.REPLAY_DIR, chosen.digest);
+          replaySource = chosen.digest;
+        } catch (error) {
+          console.error(`Replay slot ${chosen.slot} is invalid; match ${matchId} will use the legacy simulator`, error);
+          replaySource = 'legacy';
+        }
       }
-      replaySource ||= 'legacy';
     }
   }
   if (replaySource !== 'legacy' && override !== null) {
