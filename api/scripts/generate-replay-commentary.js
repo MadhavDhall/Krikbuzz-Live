@@ -21,7 +21,7 @@ async function main() {
       redisUrl: config.REDIS_URL,
       dailyLimit: config.GROQ_DAILY_REQUEST_LIMIT,
       timeoutMs: 15_000,
-      maxCompletionTokens: 1_200,
+      maxCompletionTokens: 1_536,
       beforeRequest: waitForAttempt,
     });
     const lock = createReplayGenerationLock({ redis });

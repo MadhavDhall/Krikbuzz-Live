@@ -66,21 +66,29 @@ describe('resumable replay commentary generation', () => {
     expect(await cancelReplayJob(directory, job.id)).toBeNull();
   });
 
-  it('requests at most 12 indexed team-neutral deliveries per batch and writes a complete unactivated output', async () => {
+  it('requests at most 24 indexed team-neutral deliveries per batch with recent commentary and match context', async () => {
     const paths = await setupReplay();
     const llm = mockedBatchClient();
     const waitForAttempt = vi.fn();
     const result = await generateReplayCommentary({ ...paths, llm, waitForAttempt, now: () => 123 });
 
-    expect(result).toEqual({ status: 'complete', batchesGenerated: 20, deliveries: 240 });
-    expect(llm.completeJson).toHaveBeenCalledTimes(20);
-    for (const [prompt] of llm.completeJson.mock.calls) {
+    expect(result).toEqual({ status: 'complete', batchesGenerated: 10, deliveries: 240 });
+    expect(llm.completeJson).toHaveBeenCalledTimes(10);
+    for (const [callIndex, [prompt]] of llm.completeJson.mock.calls.entries()) {
+      const payload = JSON.parse(prompt.user);
       expect(prompt.jsonArray).toBe(true);
-      expect(JSON.parse(prompt.user).deliveries.length).toBeLessThanOrEqual(12);
+      expect(payload.deliveries.length).toBeLessThanOrEqual(24);
+      expect(payload.deliveries[0]).toMatchObject({ over: expect.any(Number), phase: expect.any(String), inningsScore: expect.any(String) });
+      if (callIndex === 0) {
+        expect(payload.recentCommentary).toEqual([]);
+      } else {
+        expect(payload.recentCommentary).toHaveLength(8);
+        expect(payload.recentCommentary[0]).toMatchObject({ idx: callIndex * 24 - 7, line: expect.any(String) });
+      }
       expect(prompt.system).toMatch(/team-neutral/i);
       expect(prompt.system).toMatch(/shot or direction when absent/i);
     }
-    expect(waitForAttempt).toHaveBeenCalledTimes(20);
+    expect(waitForAttempt).toHaveBeenCalledTimes(10);
     expect(validateReplay(JSON.parse(await readFile(paths.outputPath, 'utf8'))).deliveries).toHaveLength(240);
     expect(JSON.parse(await readFile(paths.checkpointPath, 'utf8'))).toMatchObject({ status: 'complete', lastAttemptAt: 123 });
   });
@@ -92,12 +100,13 @@ describe('resumable replay commentary generation', () => {
       .rejects.toThrow('mock quota exhausted');
     const paused = JSON.parse(await readFile(paths.checkpointPath, 'utf8'));
     expect(paused.status).toBe('paused');
-    expect(Object.keys(paused.completed)).toHaveLength(12);
+    expect(Object.keys(paused.completed)).toHaveLength(24);
 
     const resumedClient = mockedBatchClient();
     const result = await generateReplayCommentary({ ...paths, llm: resumedClient, now: () => 16_000 });
-    expect(result.batchesGenerated).toBe(19);
-    expect(resumedClient.completeJson).toHaveBeenCalledTimes(19);
+    expect(result.batchesGenerated).toBe(9);
+    expect(resumedClient.completeJson).toHaveBeenCalledTimes(9);
+    expect(JSON.parse(resumedClient.completeJson.mock.calls[0][0].user).recentCommentary).toHaveLength(8);
     expect(result.status).toBe('complete');
   });
 
@@ -121,6 +130,21 @@ describe('resumable replay commentary generation', () => {
       .rejects.toThrow('fact guard');
     expect(JSON.parse(await readFile(paths.checkpointPath, 'utf8')).status).toBe('paused');
     await expect(readFile(paths.outputPath)).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('allows supplied inningsScore, over, and runsNeeded numbers while still rejecting ungrounded numbers', async () => {
+    const paths = await setupReplay();
+    const llm = {
+      completeJson: vi.fn(async ({ user }) => JSON.parse(user).deliveries.map((delivery) => ({
+        idx: delivery.idx,
+        line: delivery.innings === 2
+          ? `Kept out with a straight bat, ${delivery.runsNeeded} needed at ${delivery.inningsScore}.`
+          : `Kept out with a straight bat in over ${delivery.over}, score ${delivery.inningsScore}.`,
+      }))),
+    };
+    const result = await generateReplayCommentary({ ...paths, llm });
+    expect(result.status).toBe('complete');
+    expect(result.deliveries).toBe(240);
   });
 
   it('uses an atomic Redis gate to preserve the minimum spacing across workers', async () => {

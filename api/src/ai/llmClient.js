@@ -18,14 +18,14 @@ return 1
  */
 export function createGroqClient({ apiKey, model, timeoutMs = 1500, maxCompletionTokens = 512, fetchImpl = fetch }) {
   return {
-    async completeJson({ system, user, jsonArray = false }) {
+    async completeJson({ system, user, jsonArray = false, maxCompletionTokens: requestMaxTokens = maxCompletionTokens }) {
       const response = await fetchImpl(GROQ_URL, {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model,
           temperature: 0,
-          max_completion_tokens: maxCompletionTokens,
+          max_completion_tokens: requestMaxTokens,
           ...(!jsonArray && { response_format: { type: 'json_object' } }),
           // Only the reasoning models accept this; low effort keeps chat responsive.
           ...(model.includes('gpt-oss') && { reasoning_effort: 'low' }),

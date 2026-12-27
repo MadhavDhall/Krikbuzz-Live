@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Increased replay commentary batch size from 12 to 24 deliveries (with 1536 max completion tokens), added recent completed commentary lines plus per-delivery match context (over, phase, innings score, target/runs needed) to batch prompts, and whitelisted those supplied context numbers in the replay fact guard.
 - [x] Refined replay job controls with compact touch-friendly slot checkboxes and fixed new replay job schedules to IST, including time entry and display independent of the browser timezone.
 - [x] Added the approved replay job staging slice: admin-only API and UI controls persist one-time, daily, or weekly replay-generation manifests for slots 1-5 on the shared replay volume, with cancellation and no provider calls or slot activation.
 - [x] Consolidated the agreed replay continuation requirements and marked the older master plan and commentary decisions as historical.
