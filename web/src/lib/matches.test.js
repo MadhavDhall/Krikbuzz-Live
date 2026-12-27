@@ -61,3 +61,31 @@ it('keeps the match-wide cursor when a new cycle starts and reconnects', () => {
     vi.useRealTimers();
   }
 });
+
+it('does not open a second socket when online fires while a connection is in progress', () => {
+  vi.useFakeTimers();
+  const sockets = [];
+  class MockWebSocket {
+    constructor() {
+      this.listeners = {};
+      sockets.push(this);
+    }
+    addEventListener(type, handler) { this.listeners[type] = handler; }
+    close() {}
+  }
+  vi.stubGlobal('WebSocket', MockWebSocket);
+  const stream = openMatchStream('demo', vi.fn());
+  try {
+    window.dispatchEvent(new Event('online'));
+    expect(sockets).toHaveLength(1);
+    sockets[0].listeners.close();
+    window.dispatchEvent(new Event('online'));
+    expect(sockets).toHaveLength(2);
+    window.dispatchEvent(new Event('online'));
+    vi.advanceTimersByTime(1000);
+    expect(sockets).toHaveLength(2);
+  } finally {
+    stream.close();
+    vi.useRealTimers();
+  }
+});

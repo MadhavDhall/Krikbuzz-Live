@@ -195,7 +195,7 @@ export function openMatchStream(matchId, onEvent, initialSince = 0) {
   }
 
   function goOnline() {
-    if (!stopped && socket?.readyState !== WebSocket.OPEN) {
+    if (!stopped && timer !== undefined) {
       window.clearTimeout(timer);
       timer = undefined;
       retryDelay = 1000;

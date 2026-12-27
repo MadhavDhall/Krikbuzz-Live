@@ -559,6 +559,7 @@ export function Dashboard({ user, onSignOut }) {
   const navigate = useNavigate();
   const [matches, setMatches] = useState([]);
   const [matchesLoading, setMatchesLoading] = useState(true);
+  const [matchesError, setMatchesError] = useState('');
   const [match, setMatch] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -605,9 +606,9 @@ export function Dashboard({ user, onSignOut }) {
         const nextMatches = await getMatches();
         if (!active) return;
         setMatches(nextMatches);
-        setError('');
+        setMatchesError('');
       } catch (loadError) {
-        if (active) setError(loadError.message);
+        if (active) setMatchesError(loadError.message);
       } finally {
         if (active) setMatchesLoading(false);
       }
@@ -615,11 +616,13 @@ export function Dashboard({ user, onSignOut }) {
 
     void refreshMatches();
     const timer = setInterval(refreshMatches, 15000);
+    window.addEventListener('online', refreshMatches);
     return () => {
       active = false;
       clearInterval(timer);
+      window.removeEventListener('online', refreshMatches);
     };
-  }, []);
+  }, [retryVersion]);
 
   useEffect(() => {
     if (!selectedId) {
@@ -628,13 +631,19 @@ export function Dashboard({ user, onSignOut }) {
     }
     let active = true;
     let stream;
+    let startingStream = false;
+    let onlineWhileStarting = false;
     let latestCycle = 0;
+    let requestNumber = 0;
+    let appliedRequest = 0;
     const commentaryUpdates = new Map();
 
     async function updateMatch() {
+      const request = ++requestNumber;
       try {
         const nextMatch = await getMatch(selectedId);
-        if (!active || nextMatch.cycle < latestCycle) return null;
+        if (!active || nextMatch.cycle < latestCycle || request < appliedRequest) return null;
+        appliedRequest = request;
         latestCycle = nextMatch.cycle;
         let resolvedMatch;
         setMatch((current) => {
@@ -653,7 +662,7 @@ export function Dashboard({ user, onSignOut }) {
         setError('');
         return nextMatch;
       } catch (loadError) {
-        if (active) {
+        if (active && request >= appliedRequest) {
           if (loadError.status === 404) {
             try {
               const availableMatches = await getMatches();
@@ -684,6 +693,12 @@ export function Dashboard({ user, onSignOut }) {
     }
 
     async function refreshMatch() {
+      if (stream) return;
+      if (startingStream) {
+        onlineWhileStarting = true;
+        return;
+      }
+      startingStream = true;
       const nextMatch = await updateMatch();
       if (active && nextMatch) {
         const initialSince = nextMatch.recentBalls?.reduce(
@@ -703,6 +718,7 @@ export function Dashboard({ user, onSignOut }) {
             void updateMatch();
             void reloadChat(selectedId);
             setSummariesVersion((version) => version + 1);
+            setResultsVersion((version) => version + 1);
           }
           if (event.type === 'chat' && active) addChat(selectedId, [event.message]);
           if (event.type === 'commentary' && active && Number.isSafeInteger(event.seq) && typeof event.commentary === 'string') {
@@ -724,8 +740,6 @@ export function Dashboard({ user, onSignOut }) {
           if (event.type === 'match_reset' && active && event.cycle > latestCycle) {
             latestCycle = event.cycle;
             commentaryUpdates.clear();
-            setMatch(null);
-            setIsLoading(true);
           }
           if (event.type === 'ball' && active && event.ball) {
             setMatch((current) => {
@@ -760,17 +774,25 @@ export function Dashboard({ user, onSignOut }) {
           )) void updateMatch();
         }, initialSince);
       }
+      startingStream = false;
+      if (active && onlineWhileStarting && !stream) {
+        onlineWhileStarting = false;
+        void refreshMatch();
+      }
     }
 
     setIsLoading(true);
     void refreshMatch();
+    window.addEventListener('online', refreshMatch);
     return () => {
       active = false;
+      window.removeEventListener('online', refreshMatch);
       stream?.close();
     };
   }, [selectedId, addChat, reloadChat, retryVersion, navigate]);
 
   const currentInnings = activeMatch?.innings?.[activeMatch.currentInnings - 1];
+  const visibleError = selectedId ? error : matchesError;
 
   return (
     <main className="dashboard match-dashboard">
@@ -788,19 +810,20 @@ export function Dashboard({ user, onSignOut }) {
             Offline — showing the last saved score
           </div>
         )}
-        {error && (
+        {visibleError && (
           <div className="match-error" role="alert">
-            <span>{error}</span>
+            <span>{visibleError}</span>
             <button type="button" onClick={() => {
               setError('');
+              setMatchesError('');
               setIsLoading(true);
               setRetryVersion((version) => version + 1);
             }}>Retry</button>
           </div>
         )}
-        {!selectedId && !error && (matchesLoading
+        {!selectedId && (matchesLoading && !matches.length
           ? <p className="match-loading" role="status">Loading matches…</p>
-          : <MatchDirectory matches={matches} />)}
+          : (matches.length > 0 || !matchesError) && <MatchDirectory matches={matches} />)}
         {activeMatch && (
           <>
             <Link to="/" className="directory-back" onClick={() => setIsChatOpen(false)}>← All matches</Link>
@@ -812,9 +835,9 @@ export function Dashboard({ user, onSignOut }) {
               onSeeAll={() => setDetailsModal('overs')}
               currentOver={getCurrentOver(activeMatch, activeMatch.score)}
             />
+            <LatestDelivery ball={activeMatch.recentBalls?.[0]} squads={activeMatch.squads} />
             <div className="match-layout">
               <div className={`live-column${view === 'live' ? ' is-selected' : ''}`}>
-                <LatestDelivery ball={activeMatch.recentBalls?.[0]} squads={activeMatch.squads} />
                 {(view === 'live' || isDesktop) && (
                   <BallFeed
                     balls={(activeMatch.recentBalls ?? []).slice(0, 10)}

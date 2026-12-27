@@ -10,6 +10,9 @@
 
 ## Done so far
 
+- [x] Moved the latest ball commentary above the tab-specific columns so one live-updating card remains visible in Live, Predict & ranks, and Ask the match on phones and desktops.
+- [x] Kept the match centre mounted during reconnect and cycle snapshot loading, refreshed missed match/chat/recap/prediction data on subscription, and retried an initially offline load when the browser comes online.
+- [x] Preserved directory cards during failed background refreshes, prevented duplicate reconnecting sockets, and guarded against out-of-order match snapshot responses.
 - [x] Preserved balls across demo cycles and exposed all retained balls after the match-wide cursor over HTTP and WebSocket; WebSocket ball events now include top-level `seq`, and signup/login return bearer tokens alongside the existing cookie.
 - [x] Kept the web match view scoped to its current cycle, preserved the reconnect cursor across resets, and added live-match fallback for missing match routes.
 - [x] Verified seven actual demo cycles on disposable PostgreSQL and Redis, including retention beyond five cycles, cross-cycle HTTP/WebSocket replay, current-cycle snapshots, live events, authentication, and the remaining evaluation endpoints. All 124 API tests, 25 web tests, and the web production build passed.
@@ -135,6 +138,8 @@
 
 ## Next
 
+- Check the updated commentary placement on a physical phone after deployment.
+- Verify offline/online recovery on a physical device against the deployed app after the frontend changes are deployed.
 - Keep match records when retaining their ball history; previously pruned deliveries can only be restored from a backup.
 - Resume the third replay checkpoint when the Groq UTC-day allowance resets, then generate distinct fourth and fifth candidates if quota remains.
 - Review generated replay candidates before activating any slots; activation remains blocked while a match is live.
@@ -195,6 +200,9 @@ pruning have focused tests. Additional quota tests are optional follow-up work.
 
 ## Decisions log
 
+- Share one latest-commentary card across match views instead of duplicating it; this keeps live updates consistent.
+- Keep the last match snapshot visible until its replacement arrives; a genuine cycle change still resets cycle-scoped panels to avoid mixing match data.
+- Use connection and lifecycle effects rather than memoization for recovery; memoization cannot prevent a view from unmounting.
 - Retain ball records across demo resets and replay by match-wide sequence while rendering only the current cycle; this preserves reconnect history without mixing scorecards.
 - Preserve the existing HttpOnly cookie while returning the same JWT in the auth response; this meets bearer-client requirements without breaking the web session.
 - Kept the contract check read-only against the existing match and used disposable services for writes; no application behavior was changed during the audit.

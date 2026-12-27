@@ -117,6 +117,123 @@ describe('Dashboard', () => {
     expect(openMatchStream).toHaveBeenCalledWith('demo', expect.any(Function), 200);
   });
 
+  it('keeps the existing match and draft visible while reconnecting and loading a new cycle', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    await act(async () => [...container.querySelectorAll('.view-switch button')]
+      .find((button) => button.textContent === 'Ask the match').click());
+    await act(async () => container.querySelector('.ai-suggestions button').click());
+    const input = container.querySelector('#match-question');
+    const onEvent = openMatchStream.mock.calls[0][1];
+    let resolveSnapshot;
+    getMatch.mockReturnValueOnce(new Promise((resolve) => { resolveSnapshot = resolve; }));
+
+    await act(async () => {
+      onEvent({ type: 'connection', status: 'reconnecting' });
+      onEvent({ type: 'match_reset', cycle: 2 });
+    });
+    expect(container.querySelector('#match-question')).toBe(input);
+    expect(input.value).toBe('What is the current score?');
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42 for 1');
+    expect(container.querySelector('.match-skeleton')).toBeNull();
+
+    await act(async () => resolveSnapshot({ ...match, cycle: 2, score: { ...score, runs: 50 } }));
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('50 for 1');
+  });
+
+  it('refreshes match data without replacing the current view after resubscribing', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+    await act(async () => [...container.querySelectorAll('.view-switch button')]
+      .find((button) => button.textContent === 'Ask the match').click());
+    await act(async () => container.querySelector('.ai-suggestions button').click());
+    const input = container.querySelector('#match-question');
+    getMatch.mockResolvedValueOnce({ ...match, score: { ...score, runs: 50 } });
+
+    await act(async () => openMatchStream.mock.calls[0][1]({ type: 'subscribed' }));
+
+    expect(container.querySelector('#match-question')).toBe(input);
+    expect(input.value).toBe('What is the current score?');
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('50 for 1');
+  });
+
+  it('retries an initial offline match load when the browser comes online', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => JSON.stringify(match)), setItem: vi.fn() });
+    getMatch.mockRejectedValueOnce(new Error('Offline'));
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42 for 1');
+    expect(openMatchStream).not.toHaveBeenCalled();
+
+    getMatch.mockResolvedValueOnce({ ...match, score: { ...score, runs: 50 } });
+    await act(async () => window.dispatchEvent(new Event('online')));
+    expect(openMatchStream).toHaveBeenCalledOnce();
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('50 for 1');
+  });
+
+  it('retries after an in-flight initial load fails if the connection returned meanwhile', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    let rejectInitial;
+    getMatch.mockReturnValueOnce(new Promise((resolve, reject) => { rejectInitial = reject; }));
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    await act(async () => window.dispatchEvent(new Event('online')));
+    await act(async () => rejectInitial(new Error('Offline')));
+    expect(getMatch).toHaveBeenCalledTimes(2);
+    expect(openMatchStream).toHaveBeenCalledOnce();
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42 for 1');
+  });
+
+  it('does not replace a newer snapshot with an older response', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+    const onEvent = openMatchStream.mock.calls[0][1];
+    let resolveOlder;
+    getMatch.mockReturnValueOnce(new Promise((resolve) => { resolveOlder = resolve; }));
+    getMatch.mockResolvedValueOnce({ ...match, score: { ...score, runs: 50 } });
+
+    await act(async () => {
+      onEvent({ type: 'subscribed' });
+      onEvent({ type: 'match_status' });
+    });
+    await act(async () => resolveOlder({ ...match, score: { ...score, runs: 45 } }));
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('50 for 1');
+  });
+
+  it('keeps directory entries visible when a background refresh fails', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(renderDashboard({ name: 'Fan' })));
+    const card = container.querySelector('.match-directory-card');
+    getMatches.mockRejectedValueOnce(new Error('Offline'));
+
+    await act(async () => window.dispatchEvent(new Event('online')));
+    expect(container.querySelector('.match-directory-card')).toBe(card);
+    expect(container.textContent).toContain('Offline');
+  });
+
   it('opens a live match when the requested match does not exist', async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
@@ -241,13 +358,22 @@ describe('Dashboard', () => {
       root.render(renderDashboard({ name: 'Fan', email: 'fan@example.test' }));
     });
     await act(async () => container.querySelector('.match-directory-card').click());
-    const askTab = [...container.querySelectorAll('.view-switch button')].find((button) => button.textContent === 'Ask the match');
-    await act(async () => askTab.click());
+    const latest = container.querySelector('.latest-delivery');
+    expect(latest.closest('.live-column')).toBeNull();
+    for (const tab of ['Predict & ranks', 'Ask the match']) {
+      await act(async () => [...container.querySelectorAll('.view-switch button')]
+        .find((button) => button.textContent === tab).click());
+      expect(container.querySelectorAll('.latest-delivery')).toHaveLength(1);
+      expect(latest.textContent).toContain('9.2');
+      expect(latest.textContent).toContain('Latest boundary.');
+      expect(latest.textContent).not.toContain('Previous dot.');
+      expect(container.querySelector('.ball-feed')).toBeNull();
+    }
 
-    expect(container.querySelector('.latest-delivery')?.textContent).toContain('9.2');
-    expect(container.querySelector('.latest-delivery')?.textContent).toContain('Latest boundary.');
-    expect(container.querySelector('.latest-delivery')?.textContent).not.toContain('Previous dot.');
-    expect(container.querySelector('.ball-feed')).toBeNull();
+    await act(async () => openMatchStream.mock.calls[0][1]({
+      type: 'commentary', seq: 2, commentary: 'Updated boundary.',
+    }));
+    expect(latest.textContent).toContain('Updated boundary.');
   });
 
   it('keeps the overs action visible and adjusts full over cards to the available width', async () => {
