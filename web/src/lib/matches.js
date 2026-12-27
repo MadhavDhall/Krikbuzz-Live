@@ -166,9 +166,6 @@ export function openMatchStream(matchId, onEvent, initialSince = 0) {
             onEvent({ type: 'connection', status: 'catching-up', count: catchingUpCount });
           }
         }
-        if (event.type === 'match_reset' && Number.isSafeInteger(event.cycle)) {
-          since = 0;
-        }
         if (!deduplicate(event)) return;
         // The server sends presence once this socket has joined the room, so anything
         // fetched from now on cannot miss a live event.
@@ -214,9 +211,6 @@ export function openMatchStream(matchId, onEvent, initialSince = 0) {
       window.removeEventListener('online', goOnline);
       window.clearTimeout(timer);
       socket?.close();
-    },
-    resetCursor(nextSince = 0) {
-      since = Number.isSafeInteger(nextSince) ? nextSince : 0;
     },
   };
 }

@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dashboard } from './Dashboard.jsx';
-import { getMatch, getMatches, getPushPublicKey, subscribeToPush } from '../lib/matches.js';
+import { getMatch, getMatches, getPushPublicKey, openMatchStream, subscribeToPush } from '../lib/matches.js';
 
 const score = {
   runs: 42, wickets: 1, overs: '5.0', runRate: 8.4, requiredRunRate: null,
@@ -102,6 +102,51 @@ describe('Dashboard', () => {
     await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
 
     expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42 for 1');
+  });
+
+  it('starts the stream after the match-wide snapshot cursor when the current cycle has no balls', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    getMatch.mockResolvedValueOnce({ ...match, cycle: 2, lastSeq: 200, recentBalls: [] });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/demo')));
+
+    expect(openMatchStream).toHaveBeenCalledWith('demo', expect.any(Function), 200);
+  });
+
+  it('opens a live match when the requested match does not exist', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    getMatch.mockRejectedValueOnce(Object.assign(new Error('Match not found'), { status: 404 }));
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/missing')));
+
+    expect(getMatch).toHaveBeenCalledWith('demo');
+    expect(container.querySelector('[aria-label="Current match score"]')?.textContent).toContain('42 for 1');
+  });
+
+  it('reports when a missing match has no live replacement', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
+    getMatch.mockRejectedValueOnce(Object.assign(new Error('Match not found'), { status: 404 }));
+    getMatches.mockResolvedValue([{ ...match, status: 'completed' }]);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    try {
+      await act(async () => root.render(renderDashboard({ name: 'Fan' }, '/matches/missing')));
+      expect(container.textContent).toContain('No live matches are currently available.');
+    } finally {
+      getMatches.mockReset();
+      getMatches.mockResolvedValue([match, { ...match, id: 'finished', title: 'Previous match', status: 'completed', resultText: 'Won by 5 runs' }]);
+    }
   });
 
   it.each([

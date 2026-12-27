@@ -10,6 +10,11 @@
 
 ## Done so far
 
+- [x] Preserved balls across demo cycles and exposed all retained balls after the match-wide cursor over HTTP and WebSocket; WebSocket ball events now include top-level `seq`, and signup/login return bearer tokens alongside the existing cookie.
+- [x] Kept the web match view scoped to its current cycle, preserved the reconnect cursor across resets, and added live-match fallback for missing match routes.
+- [x] Verified seven actual demo cycles on disposable PostgreSQL and Redis, including retention beyond five cycles, cross-cycle HTTP/WebSocket replay, current-cycle snapshots, live events, authentication, and the remaining evaluation endpoints. All 124 API tests, 25 web tests, and the web production build passed.
+- [x] Reviewed the proposed full-history replay design: ball sequences already span demo cycles, but deleting a match cascades to its balls and resetting the web cursor to zero would replay all retained history; previously pruned balls require a backup to recover.
+- [x] Checked the submission API contract using all 121 API tests and an isolated PostgreSQL/Redis end-to-end run. Health, matches, bearer authorization, all prediction buckets, leaderboard, chat, Ask fallback, admin simulation, and current-cycle replay worked; signup/login omit the required response token, WebSocket ball events omit top-level `seq`, and replay omits older cycles.
 - [x] Activated three distinct replay candidates across slots 1-3: kept the validated manual review replay for slot 1, activated the Groq second-match replay for slot 2, and activated the separate 233-delivery replay for slot 3; rejected the demo second-match candidate because its exact delivery sequence matches slot 2 Groq after differing only in commentary. The demo was paused briefly for activation and restored to live status.
 - [x] Stopped the extra assistant-started API process that held port 3000, leaving the user's watcher untouched.
 - [x] Resumed the original second replay's checkpoint with its reconstructed, checksum-matching input and completed 250 Groq commentary lines and two Groq innings summaries under `api/replay-data/candidates/groq-second-match-20261227/`; the candidate remains unactivated.
@@ -130,6 +135,7 @@
 
 ## Next
 
+- Keep match records when retaining their ball history; previously pruned deliveries can only be restored from a backup.
 - Resume the third replay checkpoint when the Groq UTC-day allowance resets, then generate distinct fourth and fifth candidates if quota remains.
 - Review generated replay candidates before activating any slots; activation remains blocked while a match is live.
 - Optional follow-ups are quota tests,
@@ -189,6 +195,9 @@ pruning have focused tests. Additional quota tests are optional follow-up work.
 
 ## Decisions log
 
+- Retain ball records across demo resets and replay by match-wide sequence while rendering only the current cycle; this preserves reconnect history without mixing scorecards.
+- Preserve the existing HttpOnly cookie while returning the same JWT in the auth response; this meets bearer-client requirements without breaking the web session.
+- Kept the contract check read-only against the existing match and used disposable services for writes; no application behavior was changed during the audit.
 - Keep Groq-generated replay candidates separate from the local template candidate and active slots, so neither is overwritten before review.
 - Verified all 113 API tests, 18 web tests, and the Vite production build without code changes; no release-blocking issues found.
 - Use the existing tests, build, and one core demo check as the finish line; defer further improvements unless they block release.

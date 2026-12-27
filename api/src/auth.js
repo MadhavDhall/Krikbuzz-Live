@@ -58,8 +58,9 @@ export const signup = asyncHandler(async (request, response) => {
     const user = await prisma.user.create({
       data: { email: normalizedEmail, passwordHash, name: name.trim() },
     });
-    setSessionCookie(response, createToken(user));
-    return response.status(201).json({ user: publicUser(user) });
+    const token = createToken(user);
+    setSessionCookie(response, token);
+    return response.status(201).set('Cache-Control', 'no-store').json({ token, user: publicUser(user) });
   } catch (databaseError) {
     if (databaseError.code === 'P2002') return response.status(409).json({ error: 'Email is already registered' });
     throw databaseError;
@@ -72,8 +73,9 @@ export const login = asyncHandler(async (request, response) => {
   const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
   if (!user) return response.status(401).json({ error: 'Invalid email or password' });
   if (!(await bcrypt.compare(request.body.password, user.passwordHash))) return response.status(401).json({ error: 'Invalid email or password' });
-  setSessionCookie(response, createToken(user));
-  return response.json({ user: publicUser(user) });
+  const token = createToken(user);
+  setSessionCookie(response, token);
+  return response.set('Cache-Control', 'no-store').json({ token, user: publicUser(user) });
 });
 
 /** @param {import('express').Request} _request @param {import('express').Response} response @returns {void} */

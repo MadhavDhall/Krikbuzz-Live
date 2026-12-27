@@ -83,8 +83,10 @@ this CA or the local VAPID keys for a public deployment.
 
 ## Phase 1 auth flow
 
-Open `http://localhost:5173` to use the responsive signup/login UI. The API
-stores the JWT in an HttpOnly cookie and validates it against
+Open `http://localhost:5173` to use the responsive signup/login UI. Signup and
+login return `{ token, user }` and also set an HttpOnly session cookie; API
+clients may send the token as `Authorization: Bearer <token>`. Responses with
+tokens are not cacheable. The web app validates its cookie against
 `GET /api/auth/me` on reload. The web client keeps only the fan's id, name,
 email and the database-provided role in React Context. Signup always creates a
 `fan`; admin access is controlled only by the database `users.is_admin` column.
@@ -109,7 +111,10 @@ ball feed. Match details refresh when the WebSocket feed reports an update.
 Set `RUN_SIMULATOR=true` in `api/.env` to automatically start and simulate the
 demo and scheduled matches. The demo keeps the ID `demo` and rotates through
 all 30 ordered pairings of the six seeded teams after each completed cycle.
-Only the current cycle is shown; older cycle data remains stored.
+Only the current cycle is shown in match details. Balls from all retained
+cycles remain available for replay; balls pruned before this change cannot be
+recovered without a backup. Match records must not be deleted to preserve their
+balls, because the database cascades match deletions.
 The default interval is 3000 ms; `SIMULATOR_INTERVAL_MS` accepts values from
 250 to 3000 ms. Only enable the simulator on one API process when running
 multiple instances. Redis must be available for simulator coordination.
@@ -133,7 +138,7 @@ management, and chat moderation tools are not available yet.
 | --- | --- |
 | `GET /api/matches?cursor=<id>` | Paginated match list with current scores and `nextCursor` |
 | `GET /api/matches/:id` | Match details, both innings scorecards, squads, and recent balls |
-| `GET /api/matches/:id/balls?since=<seq>` | Current-cycle ball replay after the match-wide sequence cursor |
+| `GET /api/matches/:id/balls?since=<seq>` | All retained balls for this match after the match-wide sequence cursor, across cycles |
 | `POST /api/matches/:id/simulate` | Admin-only single delivery or deterministic override |
 | `GET /api/admin/status` | Admin-only simulator configuration |
 | `GET /api/admin/teams` | Admin-only available teams and player counts |
@@ -146,7 +151,11 @@ management, and chat moderation tools are not available yet.
 The match centre uses `ws://localhost:3000/ws?matchId=demo&since=<seq>` locally.
 The hub replay-catches missed balls from the database, then streams Redis Pub/Sub
 events across API replicas. Browser reconnects reuse the latest ball sequence
-to avoid gaps and duplicates. Match-detail reads use a short-lived Redis cache
+to avoid gaps and duplicates. Each ball event includes top-level `type: "ball"`
+and integer `seq`, plus the complete `ball` (including its `cycle`). The UI
+starts from the current-cycle snapshot and does not display previous cycles.
+If a requested match is missing, it opens the first available live match, or
+shows an error when none is live. Match-detail reads use a short-lived Redis cache
 that is invalidated after every delivery or demo-cycle reset.
 
 Run the 50-client benchmark while the API and Redis/PostgreSQL services are running:
@@ -278,7 +287,8 @@ it locks when the over's first ball is recorded.
 Overs are scored after the sixth legal ball. If an innings ends mid-over, the
 runs scored so far count; picks for overs that were never bowled are void. Each
 new demo-match cycle starts fresh: chat, picks and leaderboard show only the
-current cycle. Earlier records remain in the database.
+current cycle. Older demo-cycle chat, picks, and summaries are pruned after five
+cycles; ball records are retained.
 
 | Endpoint | Purpose |
 | --- | --- |

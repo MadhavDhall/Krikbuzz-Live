@@ -35,17 +35,55 @@ export function attachWebSocketHub({ server, bus, heartbeatMs = 30000 }) {
     for (const socket of room) sendSocket(socket, payload);
   }
 
+  async function sendBall(socket, matchId, ball) {
+    if (ball.seq <= socket.sentSeq) return true;
+    if (socket.readyState !== WebSocket.OPEN) return false;
+    const payload = JSON.stringify(jsonSafe({ type: 'ball', matchId, seq: ball.seq, ball }));
+    await new Promise((resolve, reject) => {
+      socket.send(payload, (error) => error ? reject(error) : resolve());
+    });
+    socket.sentSeq = ball.seq;
+    return true;
+  }
+
+  function enqueueEvent(socket, event) {
+    socket.deliveryQueue = socket.deliveryQueue.then(async () => {
+      if (socket.readyState !== WebSocket.OPEN) return;
+      if (event.type !== 'ball') {
+        sendSocket(socket, JSON.stringify(event));
+        return;
+      }
+      const seq = event.ball?.seq;
+      if (!Number.isSafeInteger(seq)) throw new Error('Invalid ball sequence in realtime event');
+      if (seq <= socket.sentSeq) return;
+      if (seq > socket.sentSeq + 1) {
+        const missed = await prisma.ball.findMany({
+          where: { matchId: socket.matchId, seq: { gt: socket.sentSeq, lte: seq } },
+          orderBy: { seq: 'asc' },
+        });
+        if (missed.at(-1)?.seq !== seq) throw new Error('Realtime ball was not found in storage');
+        for (const ball of missed) {
+          if (!await sendBall(socket, socket.matchId, ball)) return;
+        }
+        return;
+      }
+      await sendBall(socket, socket.matchId, event.ball);
+    }).catch((error) => {
+      console.error('WebSocket delivery failed', error);
+      socket.close(1011, 'Realtime delivery failed');
+    });
+  }
+
   function broadcast(matchId, event) {
     const room = rooms.get(matchId);
     if (!room) return;
-    const payload = JSON.stringify(jsonSafe(event));
+    const safeEvent = jsonSafe(event);
     for (const socket of room) {
       if (socket.realtimeState !== 'live') {
-        socket.pendingEvents ??= [];
-        socket.pendingEvents.push(payload);
+        socket.pendingEvents.push(safeEvent);
         continue;
       }
-      sendSocket(socket, payload);
+      enqueueEvent(socket, safeEvent);
     }
   }
 
@@ -53,6 +91,7 @@ export function attachWebSocketHub({ server, bus, heartbeatMs = 30000 }) {
     socket.isAlive = true;
     socket.pendingEvents = [];
     socket.realtimeState = 'buffering';
+    socket.deliveryQueue = Promise.resolve();
     socket.on('pong', () => { socket.isAlive = true; });
 
     void (async () => {
@@ -63,43 +102,35 @@ export function attachWebSocketHub({ server, bus, heartbeatMs = 30000 }) {
         socket.close(1008, 'matchId and a valid since cursor are required');
         return;
       }
-      const match = await prisma.match.findUnique({ where: { id: matchId }, select: { id: true, cycle: true } });
+      const match = await prisma.match.findUnique({ where: { id: matchId }, select: { id: true } });
       if (!match) {
         socket.close(1008, 'Match not found');
         return;
       }
+      if (socket.readyState !== WebSocket.OPEN) return;
 
       const since = Number(sinceValue);
       const room = roomFor(matchId);
       socket.matchId = matchId;
       socket.sentSeq = since;
-      socket.seenEvents = new Set();
       room.add(socket);
       broadcastPresence(matchId);
 
-      const catchUp = await prisma.ball.findMany({
-        where: { matchId, cycle: match.cycle, seq: { gt: since } },
-        orderBy: { seq: 'asc' },
-      });
-      const catchUpPayloads = catchUp.map((ball) => {
-        socket.sentSeq = Math.max(socket.sentSeq, ball.seq);
-        socket.seenEvents.add(`ball:${ball.seq}`);
-        return JSON.stringify(jsonSafe({ type: 'ball', matchId, ball }));
-      });
-      for (const payload of catchUpPayloads) sendSocket(socket, payload);
+      while (socket.readyState === WebSocket.OPEN) {
+        const catchUp = await prisma.ball.findMany({
+          where: { matchId, seq: { gt: socket.sentSeq } },
+          orderBy: { seq: 'asc' },
+          take: 250,
+        });
+        for (const ball of catchUp) {
+          if (!await sendBall(socket, matchId, ball)) return;
+        }
+        if (catchUp.length < 250) break;
+      }
 
       socket.realtimeState = 'live';
       const pending = socket.pendingEvents.splice(0);
-      for (const payload of pending) {
-        const event = JSON.parse(payload);
-        if (event.type === 'ball') {
-          if (event.ball?.seq <= socket.sentSeq) continue;
-          if (socket.seenEvents.has(`ball:${event.ball.seq}`)) continue;
-          socket.sentSeq = event.ball.seq;
-          socket.seenEvents.add(`ball:${event.ball.seq}`);
-        }
-        sendSocket(socket, payload);
-      }
+      for (const event of pending) enqueueEvent(socket, event);
     })().catch((error) => {
       socket.close(1011, 'Realtime setup failed');
       console.error('WebSocket setup failed', error);

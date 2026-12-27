@@ -89,10 +89,10 @@ matchesRouter.get('/:id/balls', asyncHandler(async (request, response) => {
     return response.status(400).json({ error: 'since must be a non-negative integer' });
   }
 
-  const match = await prisma.match.findUnique({ where: { id: request.params.id }, select: { id: true, cycle: true } });
+  const match = await prisma.match.findUnique({ where: { id: request.params.id }, select: { id: true } });
   if (!match) return response.status(404).json({ error: 'Match not found' });
   const balls = await prisma.ball.findMany({
-    where: { matchId: match.id, cycle: match.cycle, seq: { gt: since } },
+    where: { matchId: match.id, seq: { gt: since } },
     orderBy: { seq: 'asc' },
   });
   response.json(jsonSafe({ balls }));

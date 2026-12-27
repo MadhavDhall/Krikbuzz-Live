@@ -300,9 +300,6 @@ export async function restartCompletedMatch(matchId) {
     if (nextCycle > 5) {
       const pruneBeforeCycle = nextCycle - 4;
       await Promise.all([
-        tx.ball.deleteMany({
-          where: { matchId, cycle: { lt: pruneBeforeCycle } },
-        }),
         tx.prediction.deleteMany({
           where: { matchId, cycle: { lt: pruneBeforeCycle } },
         }),

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { describeBall } from '../lib/balls.js';
 import { currentOverNumber, finishedOverNumber } from '../lib/overs.js';
 import { getMatch, getMatches, getPushPublicKey, openMatchStream, subscribeToPush, unsubscribeFromPush } from '../lib/matches.js';
@@ -556,6 +556,7 @@ function PushBell({ matchId }) {
 /** @param {{ user: object, onSignOut: () => void }} props @returns {JSX.Element} */
 export function Dashboard({ user, onSignOut }) {
   const { matchId: selectedId = '' } = useParams();
+  const navigate = useNavigate();
   const [matches, setMatches] = useState([]);
   const [matchesLoading, setMatchesLoading] = useState(true);
   const [match, setMatch] = useState(null);
@@ -653,6 +654,21 @@ export function Dashboard({ user, onSignOut }) {
         return nextMatch;
       } catch (loadError) {
         if (active) {
+          if (loadError.status === 404) {
+            try {
+              const availableMatches = await getMatches();
+              if (!active) return null;
+              const liveMatch = availableMatches.find((item) => item.status === 'live' && item.id !== selectedId);
+              if (liveMatch) {
+                navigate(`/matches/${encodeURIComponent(liveMatch.id)}`, { replace: true });
+                return null;
+              }
+              setError('Match not found. No live matches are currently available.');
+            } catch (matchError) {
+              if (active) setError(matchError.message);
+            }
+            return null;
+          }
           setError(loadError.message);
           try {
             const cached = localStorage.getItem(`krikbuzz-score:${selectedId}`);
@@ -672,8 +688,8 @@ export function Dashboard({ user, onSignOut }) {
       if (active && nextMatch) {
         const initialSince = nextMatch.recentBalls?.reduce(
           (highest, ball) => Math.max(highest, Number(ball.seq) || 0),
-          0,
-        ) ?? 0;
+          nextMatch.lastSeq ?? 0,
+        ) ?? (nextMatch.lastSeq ?? 0);
         stream = openMatchStream(selectedId, (event) => {
           if (event.type === 'connection' && active) {
             setConnection((current) => ({
@@ -708,7 +724,6 @@ export function Dashboard({ user, onSignOut }) {
           if (event.type === 'match_reset' && active && event.cycle > latestCycle) {
             latestCycle = event.cycle;
             commentaryUpdates.clear();
-            stream?.resetCursor(0);
             setMatch(null);
             setIsLoading(true);
           }
@@ -738,7 +753,11 @@ export function Dashboard({ user, onSignOut }) {
               return { ...current, recentBalls, overBalls, openOver };
             });
           }
-          if (active && (event.type === 'ball' || event.type === 'match_reset' || event.type === 'match_status')) void updateMatch();
+          if (active && (
+            (event.type === 'ball' && event.ball?.cycle >= latestCycle)
+            || event.type === 'match_reset'
+            || event.type === 'match_status'
+          )) void updateMatch();
         }, initialSince);
       }
     }
@@ -749,7 +768,7 @@ export function Dashboard({ user, onSignOut }) {
       active = false;
       stream?.close();
     };
-  }, [selectedId, addChat, reloadChat, retryVersion]);
+  }, [selectedId, addChat, reloadChat, retryVersion, navigate]);
 
   const currentInnings = activeMatch?.innings?.[activeMatch.currentInnings - 1];
 

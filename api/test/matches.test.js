@@ -49,7 +49,8 @@ describe('match API contract', () => {
   it('validates and replays the global ball sequence in ascending order', async () => {
     prisma.match.findUnique = vi.fn().mockResolvedValue({ id: 'demo', cycle: 3 });
     prisma.ball.findMany = vi.fn().mockResolvedValue([
-      { id: 12n, matchId: 'demo', seq: 4, strikerId: 1n, nonStrikerId: 2n, bowlerId: 9n, dismissedPlayerId: null },
+      { id: 12n, matchId: 'demo', cycle: 2, seq: 4, strikerId: 1n, nonStrikerId: 2n, bowlerId: 9n, dismissedPlayerId: null },
+      { id: 13n, matchId: 'demo', cycle: 3, seq: 5, strikerId: 1n, nonStrikerId: 2n, bowlerId: 9n, dismissedPlayerId: null },
     ]);
 
     const invalid = await request(createApp()).get('/api/matches/demo/balls?since=1.5');
@@ -57,9 +58,12 @@ describe('match API contract', () => {
 
     const response = await request(createApp()).get('/api/matches/demo/balls?since=3');
     expect(response.status).toBe(200);
-    expect(response.body.balls).toMatchObject([{ seq: 4, strikerId: '1', nonStrikerId: '2', bowlerId: '9' }]);
+    expect(response.body.balls).toMatchObject([
+      { cycle: 2, seq: 4, strikerId: '1', nonStrikerId: '2', bowlerId: '9' },
+      { cycle: 3, seq: 5 },
+    ]);
     expect(prisma.ball.findMany.mock.calls[0][0]).toMatchObject({
-      where: { matchId: 'demo', cycle: 3, seq: { gt: 3 } },
+      where: { matchId: 'demo', seq: { gt: 3 } },
       orderBy: { seq: 'asc' },
     });
 
@@ -199,7 +203,7 @@ describe('match API contract', () => {
     expect(tx.matchSquad.createMany.mock.calls[0][0].data).toHaveLength(22);
   });
 
-  it('prunes old demo-cycle data while preserving unscoped chat', async () => {
+  it('retains balls while pruning old cycle-scoped data and preserving unscoped chat', async () => {
     const completedMatch = {
       id: 'demo',
       status: 'completed',
@@ -235,9 +239,7 @@ describe('match API contract', () => {
 
     await restartCompletedMatch('demo');
 
-    expect(tx.ball.deleteMany).toHaveBeenCalledWith({
-      where: { matchId: 'demo', cycle: { lt: 4 } },
-    });
+    expect(tx.ball.deleteMany).not.toHaveBeenCalled();
     expect(tx.prediction.deleteMany).toHaveBeenCalledWith({
       where: { matchId: 'demo', cycle: { lt: 4 } },
     });

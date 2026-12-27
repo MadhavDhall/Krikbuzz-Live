@@ -40,13 +40,17 @@ session and the database-backed `is_admin` flag. The web admin portal lives at
 `POST /api/admin/matches`; scheduled fixtures start automatically when the
 simulator is enabled. The demo retains its ID and cycles through all 30 ordered
 team pairings. Match lists are paginated by `GET /api/matches?cursor=<id>`;
-match details, ball replay, and the home page show only the latest cycle.
+match details and the home page show only the latest cycle. Ball replay and
+WebSocket catch-up return all retained cycles after the match-wide sequence;
+ball records are not pruned. Do not delete match records while their balls must
+be retained, because the database cascades match deletion.
 Predictions use `POST /api/matches/:id/predictions`,
 `GET /api/matches/:id/predictions/me`, and `GET /api/matches/:id/leaderboard`.
 Over scoring runs after the delivery is committed and is idempotent, so fan
 traffic never blocks or rolls back a ball write.
 Picks, leaderboard, and chat history are scoped to the current match cycle;
-older records remain stored. Prediction and chat POSTs accept an optional
+older demo-cycle picks, chat, and summaries are pruned after five cycles.
+Prediction and chat POSTs accept an optional
 expected `cycle` and return `409` if it is stale. Chat history returns
 `{ cycle, messages }`; legacy chat without a known cycle remains archived.
 Fan chat uses `GET`/`POST /api/matches/:id/chat` and a `chat` WebSocket event.
@@ -108,7 +112,7 @@ replicas. Push endpoints are limited to supported browser push services.
   for security, performance, maintainability, or developer experience. Explain the
   reason before or alongside the change.
 - Do not create database tables or auth code until planned.
-- Authentication uses bcrypt password hashes, JWT bearer tokens, and a users table with `joined_at` and `is_admin`.
+- Authentication uses bcrypt password hashes, JWT bearer tokens returned by signup/login (also stored in an HttpOnly cookie), and a users table with `joined_at` and `is_admin`.
 - Admin status is controlled only by the database `is_admin` column; no admin email or secret is read from environment variables.
 - Use Prisma ORM and Prisma migrations for database access and schema changes; do not add raw SQL for application queries unless explicitly justified.
 - Use Zod for request validation; keep route definitions in route modules and mount them from `app.js`.

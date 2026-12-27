@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { getMatches, subscribeToPush } from './matches.js';
+import { getMatches, openMatchStream, subscribeToPush } from './matches.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -18,6 +18,7 @@ it('sends the browser subscription in the API-supported shape', async () => {
     ok: true,
     json: async () => ({ subscribed: true }),
   });
+
   vi.stubGlobal('fetch', fetchMock);
   const subscription = {
     toJSON: () => ({
@@ -33,4 +34,30 @@ it('sends the browser subscription in the API-supported shape', async () => {
     endpoint: 'https://push.example.test/device',
     keys: { p256dh: 'public', auth: 'auth' },
   });
+});
+
+it('keeps the match-wide cursor when a new cycle starts and reconnects', () => {
+  vi.useFakeTimers();
+  const sockets = [];
+  class MockWebSocket {
+    static OPEN = 1;
+    constructor(url) {
+      this.url = url;
+      this.listeners = {};
+      sockets.push(this);
+    }
+    addEventListener(type, handler) { this.listeners[type] = handler; }
+    close() {}
+  }
+  vi.stubGlobal('WebSocket', MockWebSocket);
+  const stream = openMatchStream('demo', vi.fn(), 100);
+  try {
+    sockets[0].listeners.message({ data: JSON.stringify({ type: 'match_reset', cycle: 2, seq: 100 }) });
+    sockets[0].listeners.close();
+    vi.advanceTimersByTime(1000);
+    expect(sockets[1].url).toContain('matchId=demo&since=100');
+  } finally {
+    stream.close();
+    vi.useRealTimers();
+  }
 });

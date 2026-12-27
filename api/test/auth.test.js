@@ -31,7 +31,9 @@ describe('auth integration contract', () => {
     expect(response.status).toBe(201);
     expect(response.body.user).toMatchObject({ id: '7', role: 'fan', isAdmin: false });
     expect(response.headers['set-cookie'][0]).toContain('krikbuzz_session=');
-    expect(response.body).not.toHaveProperty('token');
+    expect(jwt.verify(response.body.token, config.JWT_SECRET).sub).toBe('7');
+    expect(response.headers['set-cookie'][0]).toContain(`krikbuzz_session=${response.body.token}`);
+    expect(response.headers['cache-control']).toBe('no-store');
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('isAdmin');
   });
 
@@ -48,6 +50,8 @@ describe('auth integration contract', () => {
     const valid = await request(createApp()).post('/api/auth/login').send({ email: fan.email, password: 'password123' });
     expect(valid.status).toBe(200);
     expect(valid.body.user.role).toBe('fan');
+    expect(jwt.verify(valid.body.token, config.JWT_SECRET).sub).toBe('7');
+    expect(valid.headers['set-cookie'][0]).toContain(`krikbuzz_session=${valid.body.token}`);
     expect(valid.headers['set-cookie'][0]).toContain('krikbuzz_session=');
 
     const invalid = await request(createApp()).post('/api/auth/login').send({ email: fan.email, password: 'wrong-password' });
