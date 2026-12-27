@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { z } from 'zod';
 import { resolveDelivery } from '../domain/delivery.js';
@@ -140,6 +140,43 @@ export async function activateReplayCandidate({ directory, candidatePath, slot }
   await writeBytesAtomic(join(root, 'objects', `${digest}.json`), bytes);
   await writeJsonAtomic(join(root, 'slots', `${slot}.json`), { digest });
   return { digest, slot };
+}
+
+/**
+ * Removes unreferenced immutable replay objects while preserving active slots and match references.
+ * @param {{ directory: string, protectedDigests?: Array<string|null|undefined> }} options
+ * @returns {Promise<{ removed: number, retained: number }>}
+ */
+export async function pruneReplayObjects({ directory, protectedDigests = [] }) {
+  const root = resolve(directory);
+  const protectedSet = new Set();
+  for (const digest of protectedDigests) {
+    if (typeof digest === 'string' && /^[a-f0-9]{64}$/u.test(digest)) protectedSet.add(digest);
+  }
+  for (let slot = 1; slot <= 5; slot += 1) {
+    const digest = await readReplaySlot(root, slot);
+    if (digest) protectedSet.add(digest);
+  }
+
+  const objectDirectory = join(root, 'objects');
+  let names;
+  try {
+    names = await readdir(objectDirectory);
+  } catch (error) {
+    if (error.code === 'ENOENT') return { removed: 0, retained: protectedSet.size };
+    throw error;
+  }
+
+  let removed = 0;
+  for (const name of names) {
+    const digestMatch = name.match(/^([a-f0-9]{64})\.json$/u);
+    if (!digestMatch) continue;
+    const digest = digestMatch[1];
+    if (protectedSet.has(digest)) continue;
+    await unlink(join(objectDirectory, name));
+    removed += 1;
+  }
+  return { removed, retained: protectedSet.size };
 }
 
 async function writeBytesAtomic(path, bytes) {

@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, rmdir, rm, unlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rmdir, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { activateReplayCandidate, listReplayCandidates, loadReplay, readReplaySlot, validateReplay } from '../src/simulator/replay.js';
+import { activateReplayCandidate, listReplayCandidates, loadReplay, pruneReplayObjects, readReplaySlot, validateReplay } from '../src/simulator/replay.js';
 
 function completeReplay() {
   return {
@@ -76,6 +76,33 @@ describe('replay files', () => {
       await rmdir(join(directory, 'objects'));
       await rmdir(join(directory, 'slots'));
       await rmdir(directory);
+    }
+  });
+
+  it('prunes unreferenced immutable objects but preserves slots and match references', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'krikbuzz-replay-prune-'));
+    const retainedDigest = 'a'.repeat(64);
+    const referencedDigest = 'b'.repeat(64);
+    const obsoleteDigest = 'c'.repeat(64);
+    try {
+      await mkdir(join(directory, 'objects'), { recursive: true });
+      await mkdir(join(directory, 'slots'), { recursive: true });
+      await writeFile(join(directory, 'objects', `${retainedDigest}.json`), '{}');
+      await writeFile(join(directory, 'objects', `${referencedDigest}.json`), '{}');
+      await writeFile(join(directory, 'objects', `${obsoleteDigest}.json`), '{}');
+      await writeFile(join(directory, 'slots', '1.json'), JSON.stringify({ digest: retainedDigest }));
+
+      const result = await pruneReplayObjects({
+        directory,
+        protectedDigests: [referencedDigest],
+      });
+
+      expect(result).toEqual({ removed: 1, retained: 2 });
+      await expect(readFile(join(directory, 'objects', `${retainedDigest}.json`), 'utf8')).resolves.toBe('{}');
+      await expect(readFile(join(directory, 'objects', `${referencedDigest}.json`), 'utf8')).resolves.toBe('{}');
+      await expect(readFile(join(directory, 'objects', `${obsoleteDigest}.json`), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
     }
   });
 });

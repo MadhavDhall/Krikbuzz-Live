@@ -8,7 +8,7 @@ import { requireAdmin } from '../middleware/roles.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { pauseMatch, startMatch } from '../services/matchControl.js';
 import { cancelReplayJob, listReplayJobs, persistReplayJob } from '../simulator/replayCommentary.js';
-import { activateReplayCandidate, listReplayCandidates } from '../simulator/replay.js';
+import { activateReplayCandidate, listReplayCandidates, pruneReplayObjects } from '../simulator/replay.js';
 
 export const adminRouter = Router();
 const jsonSafe = (value) => JSON.parse(JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? String(item) : item));
@@ -77,7 +77,15 @@ adminRouter.post('/replay/candidates/activate', asyncHandler(async (request, res
       candidatePath: parsed.data.candidatePath,
       slot: parsed.data.slotId,
     });
-    response.status(201).json({ activation: result });
+    const matchReferences = await prisma.match.findMany({
+      where: { replaySource: { not: null } },
+      select: { replaySource: true },
+    });
+    const pruning = await pruneReplayObjects({
+      directory: config.REPLAY_DIR,
+      protectedDigests: matchReferences.map((match) => match.replaySource),
+    });
+    response.status(201).json({ activation: result, pruning });
   } catch (error) {
     return response.status(400).json({ error: error.message });
   }

@@ -10,6 +10,7 @@
 
 ## Done so far
 
+- [x] Added safe replay immutable-object pruning after candidate activation: preserve active slot objects and every database match reference, remove only unreferenced objects, and return pruning counts from the admin activation response.
 - [x] Updated replay generation to keep 24-delivery batches within each innings, create two fact-guarded team-neutral innings summaries as a sidecar, resume unfinished work, and close its Redis quota connection. Focused AI and replay tests pass.
 - [x] Normalized hyphenated replay event notation in the fact guard (including `no-ball` and `run-out`) after a valid no-ball line was rejected; added regression coverage.
 - [x] Generated the reviewed sample as an unactivated 255-delivery replay candidate using innings-local batches and two summary requests; replay validation passed and replay slot 1 remains empty.
@@ -104,7 +105,7 @@
 
 ## Next
 
-- Ask the owner whether to expand evaluation beyond this one reviewed candidate; keep replay slot 1 unchanged until a separate activation approval.
+- Expand replay evaluation beyond the reviewed candidate now that the owner approved it; keep replay slot 1 unchanged until a separate activation approval.
 - Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
 - Implement replay old-object retention and safe pruning after running matches stop referencing each immutable object.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
@@ -168,6 +169,8 @@ commentary generator and does not modify or activate the existing sample.
 
 ## Decisions log
 
+- Preserve replay immutable objects referenced by any match or active slot during pruning; only remove unreferenced objects after activation, keeping the safety boundary independent of live status.
+- Expand replay evaluation beyond the one reviewed candidate, but keep slot 1 unchanged until separate activation approval.
 - Keep the 24-delivery request limit but reset batches at innings boundaries; save each generated innings summary separately so the validated replay candidate schema stays unchanged.
 - Use `Asia/Kolkata` for new replay jobs and display their times as IST, so scheduling is consistent across admin devices; retain the original timezone on existing job manifests.
 
