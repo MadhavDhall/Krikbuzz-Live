@@ -95,11 +95,10 @@
 
 ## Next
 
-- Implement the replay job worker, recurring schedule times, safe cross-replica coordination and reviewed slot activation; staged manifests do not execute yet.
+- Implement the replay job worker, recurring schedule times, safe cross-replica coordination, and reviewed slot activation; staged manifests do not execute yet.
 - Ask the owner to approve any live Groq run; then generate one unactivated candidate with the reviewed sample and assess line quality before expanding to replay slots.
-- Add admin-only scheduled generation, slot staging/activation, archive/pruning, and authenticated archive visibility in later phases.
 - Check migration status for each target environment and apply pending migrations only with appropriate approval; the local database was verified up to date.
-- Complete replay generation and admin scheduling, cycle archives and pruning, and authenticated archive visibility; no production replay files have been generated.
+- Complete replay generation, admin scheduling, and safe old-cycle pruning; no production replay files have been generated.
 - Verify the match brief and responsive over cards with a live match on phone and desktop.
 - Apply the new scheduling migration and enable the simulator on exactly one API instance before using automatic starts.
 - Complete Phase 10: final evaluation-contract suite, multi-instance benchmark, architecture/API documentation, and the 2-minute live demo script.
@@ -151,18 +150,14 @@ commentary generator and does not modify or activate the existing sample.
    Persist jobs and coordinate workers across replicas. Stage and validate each
    replacement before activation; retain old immutable files until no running
    match references them. Use the shared persistent replay volume.
-4. Add durable demo-cycle archives containing teams, both final scores and
-   wickets, result, and summaries. Keep detailed data for the current demo
-   cycle and previous four; prune older balls, predictions, and cycle-scoped
-   chat only after safely archiving. Keep unscoped legacy chat and any history
-   that cannot be reconstructed reliably. Scheduled matches remain single-cycle.
-5. Add an admin archive view and a global visibility switch, off by default.
-   Only signed-in users may view archives when enabled; enforce this on the API.
-   Preserve Ask AI grounding in current-cycle, already-emitted match data.
-5. Test quota reservation/failure behavior with mocks, concurrent worker
+2. Keep detailed demo-cycle data for the current cycle and previous four; safely
+   prune older balls, predictions, and cycle-scoped chat while keeping unscoped
+   legacy chat intact. Scheduled matches remain single-cycle. Preserve Ask AI
+   grounding in current-cycle, already-emitted match data.
+3. Test quota reservation/failure behavior with mocks, concurrent worker
    exclusion, immutable activation, running-match continuity, replay sequencing,
-   safe pruning, and archive permissions; continue to avoid unapproved live
-   provider calls, deployments, and database changes.
+   and safe pruning; continue to avoid unapproved live provider calls,
+   deployments, and database changes.
 
 ## Decisions log
 
